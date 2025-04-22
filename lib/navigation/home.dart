@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 // Your theme colors here
-import '../font.dart';
 import 'homeTopBar.dart';
+import '../font.dart';
 
 // Home screen wrapper with top tabs
 class HomeScreen extends StatelessWidget {
@@ -18,26 +17,24 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              "Home",
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).textTheme.bodyMedium!.color,
-              ),
-            ),
+            Text("Home", style: AppTextStyles.header),
             const SizedBox(height: 20),
-            
+
             // Search Bar (from your original code)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Theme.of(context).colorScheme.primary.withOpacity(0.3)),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+                ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.search, color: Theme.of(context).colorScheme.primary),
+                  Icon(
+                    Icons.search,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   SizedBox(width: 10),
                   Expanded(
                     child: TextField(
@@ -51,10 +48,10 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            
+
             // Top TabBar
             HomeTabBar(),
-            
+
             // Tab content (will be rendered by the child)
             child,
           ],

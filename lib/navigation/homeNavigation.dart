@@ -24,17 +24,23 @@ class _HomeNavigationState extends State<HomeNavigation> {
     return Scaffold(
       body: widget.child,
       bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.white,
+        selectedItemColor: Colors.black,
+        unselectedItemColor: Colors.grey,
         currentIndex: _currentIndex,
         onTap: (index) {
           _currentIndex = index;
           context.go(_tabs[index].$1);
         },
-        items: _tabs
-            .map((tab) => BottomNavigationBarItem(
-                  icon: Icon(tab.$3),
-                  label: tab.$2,
-                ))
-            .toList(),
+        items:
+            _tabs
+                .map(
+                  (tab) => BottomNavigationBarItem(
+                    icon: Icon(tab.$3),
+                    label: tab.$2,
+                  ),
+                )
+                .toList(),
       ),
     );
   }

@@ -1,70 +1,70 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:voyago/screens/hotDeals.dart';
-import 'package:voyago/screens/packages.dart';
 import 'home.dart';
-import '../screens/profile.dart';
+import '../screens/hotDeals.dart';
+import '../screens/packages.dart';
+import '../screens/hotels.dart';
+import '../screens/rental.dart';
+import '../screens/transportation.dart';
 import '../screens/saved.dart';
 import '../screens/weather.dart';
-import '../screens/packageOfferDetails.dart';
-import '../screens/rental.dart';
+import '../screens/profile.dart';
+import '../screens/packageDetails.dart';
 import 'homeNavigation.dart';
-import 'homeTopBar.dart';
-
-final _rootNavigatorKey = GlobalKey<NavigatorState>();
-final _buttomNavigatorKey = GlobalKey<NavigatorState>();
-final _topNavigatorKey = GlobalKey<NavigatorState>();
 
 final GoRouter router = GoRouter(
-    initialLocation: '/home/hot-deals',
-    routes: [
-      ShellRoute(
-        builder: (context, state, child) {
-          return HomeNavigation(child: child);
-        },
-        routes: [
-          // Home section with nested tabs
-          ShellRoute(
-            builder: (context, state, child) {
-              return HomeScreen(child: child);
-            },
-            routes: [
-              GoRoute(
-                path: '/home/hot-deals',
-                builder: (context, state) => const HotDeals(tabName: 'Hot Deals'),
-              ),
-              GoRoute(
-                path: '/home/packages',
-                builder: (context, state) => const HotDeals(tabName: 'Packages'),
-              ),
-              GoRoute(
-                path: '/home/hotels',
-                builder: (context, state) => const HotDeals(tabName: 'Hotels'),
-              ),
-              GoRoute(
-                path: '/home/rental',
-                builder: (context, state) => const HotDeals(tabName: 'Rental'),
-              ),
-              GoRoute(
-                path: '/home/transportations',
-                builder: (context, state) => const HotDeals(tabName: 'Transportations'),
-              ),
-            ],
-          ),
-          // Other bottom nav sections
-          GoRoute(
-            path: '/saved',
-            builder: (context, state) => const SavedScreen(),
-          ),
-          GoRoute(
-            path: '/profile',
-            builder: (context, state) => const ProfileScreen(),
-          ),
-          GoRoute(
-            path: '/rental',
-            builder: (context, state) => RentalScreen(),
-          ),
-        ],
-      ),
-    ],
-  );
+  initialLocation: '/home/hot-deals',
+  routes: [
+    ShellRoute(
+      builder: (context, state, child) {
+        return HomeNavigation(child: child);
+      },
+      routes: [
+        // Home section with nested tabs
+        ShellRoute(
+          builder: (context, state, child) {
+            return HomeScreen(child: child);
+          },
+          routes: [
+            GoRoute(
+              path: '/home/hot-deals',
+              builder: (context, state) => const HotDeals(tabName: 'Hot Deals'),
+            ),
+            GoRoute(
+              path: '/home/packages',
+              builder: (context, state) => const PackagesScreen(),
+            ),
+            GoRoute(
+              path: '/home/hotels',
+              builder: (context, state) => const HotelsScreen(),
+            ),
+            GoRoute(
+              path: '/home/rental',
+              builder: (context, state) => RentalScreen(),
+            ),
+            GoRoute(
+              path: '/home/transportation',
+              builder: (context, state) => const TransportationScreen(),
+            ),
+          ],
+        ),
+        // Other bottom nav sections
+        GoRoute(
+          path: '/saved',
+          builder: (context, state) => const SavedScreen(),
+        ),
+        GoRoute(
+          path: '/weather',
+          builder: (context, state) => const WeatherScreen(),
+        ),
+        GoRoute(
+          path: '/profile',
+          builder: (context, state) => const ProfileScreen(),
+        ),
+        GoRoute(
+          path: '/packageDetails',
+          builder: (context, state) => PackageDetailsScreen(),
+        ),
+      ],
+    ),
+  ],
+);
