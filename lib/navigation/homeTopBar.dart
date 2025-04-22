@@ -9,7 +9,7 @@ class HomeTabBar extends StatelessWidget {
     ('/home/packages', 'Packages'),
     ('/home/hotels', 'Hotels'),
     ('/home/rental', 'Rental'),
-    ('/home/transportations', 'Transportations'),
+    ('/home/transportation', 'Transportation'),
   ];
 
   @override

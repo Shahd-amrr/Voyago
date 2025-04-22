@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:auto_route/auto_route.dart';
-// Your theme colors herff
 
 class RentalScreen extends StatelessWidget {
-  final List<Map<String, dynamic>> rentalProperties = [
+  const RentalScreen({Key? key}) : super(key: key);
+
+  final List<Map<String, dynamic>> rentalProperties = const [
     {
       "title": "Private Room in Apartment Luxury, Clea...",
       "details": "1 Bedroom • Sleeps 2 • 1 Bathroom",
@@ -33,36 +33,29 @@ class RentalScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Home')),
+      appBar: AppBar(title: const Text('Rental')),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Where are you going?',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            'Hot Deals • Packages • Hotels • Rentals • Transportations',
-            style: TextStyle(fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
+          // Use Expanded to give the ListView proper constraints
           Expanded(
             child: ListView.builder(
               itemCount: rentalProperties.length,
               itemBuilder: (context, index) {
                 final property = rentalProperties[index];
                 return Card(
-                  margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                  margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                   child: ListTile(
-                    title: Text(property['title']),
-                    subtitle: Text('${property['details']}\nPrice: ${property['price']}'),
-                    trailing: Icon(Icons.star, color: Colors.amber),
+                    title: Text(
+                      property['title'] as String,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      '${property['details']}\nPrice: ${property['price']}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: const Icon(Icons.star, color: Colors.amber),
                     onTap: () {
                       // Add action to navigate or view details
                     },
@@ -73,21 +66,8 @@ class RentalScreen extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.wb_sunny), label: 'Weather'),
-          BottomNavigationBarItem(icon: Icon(Icons.bookmark), label: 'Saved'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
-        ],
-        selectedItemColor: Colors.blue,
-        unselectedItemColor: Colors.grey,
-        onTap: (index) {
-          // Handle bottom navigation
-        },
-      ),
       floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.add),
+        child: const Icon(Icons.add),
         onPressed: () {
           // Handle add rent action
         },

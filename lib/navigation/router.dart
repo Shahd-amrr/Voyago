@@ -19,35 +19,47 @@ final GoRouter router = GoRouter(
         return HomeNavigation(child: child);
       },
       routes: [
-        // Home section with nested tabs
-        ShellRoute(
-          builder: (context, state, child) {
-            return HomeScreen(child: child);
-          },
+        // Home with its tab bar
+        GoRoute(
+          path: '/home',
+          builder: (context, state) => HomeScreen(
+            child: const HotDeals(tabName: 'Hot Deals'),
+          ),
           routes: [
             GoRoute(
-              path: '/home/hot-deals',
-              builder: (context, state) => const HotDeals(tabName: 'Hot Deals'),
+              path: 'hot-deals',
+              builder: (context, state) => HomeScreen(
+                child: const HotDeals(tabName: 'Hot Deals'),
+              ),
             ),
             GoRoute(
-              path: '/home/packages',
-              builder: (context, state) => const PackagesScreen(),
+              path: 'packages',
+              builder: (context, state) => HomeScreen(
+                child: const PackagesScreen(),
+              ),
             ),
             GoRoute(
-              path: '/home/hotels',
-              builder: (context, state) => const HotelsScreen(),
+              path: 'hotels',
+              builder: (context, state) => HomeScreen(
+                child: const HotelsScreen(),
+              ),
             ),
             GoRoute(
-              path: '/home/rental',
-              builder: (context, state) => RentalScreen(),
+              path: 'rental',
+              builder: (context, state) => HomeScreen(
+                child: RentalScreen(),
+              ),
             ),
             GoRoute(
-              path: '/home/transportation',
-              builder: (context, state) => const TransportationScreen(),
+              path: 'transportation',
+              builder: (context, state) => HomeScreen(
+                child: const TransportationScreen(),
+              ),
             ),
           ],
         ),
-        // Other bottom nav sections
+        
+        // Other bottom nav sections - direct routes
         GoRoute(
           path: '/saved',
           builder: (context, state) => const SavedScreen(),

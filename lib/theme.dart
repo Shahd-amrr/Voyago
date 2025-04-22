@@ -38,7 +38,7 @@ final ThemeData lightTheme = ThemeData(
   ),
   colorScheme: const ColorScheme.light(
     primary: AppColors.Plum,
-    surface: AppColors.AfricanViolet,
+    surface: AppColors.SmokyWhite,
   ),
 );
 
@@ -62,7 +62,7 @@ final ThemeData darkTheme = ThemeData(
     bodySmall: AppTextStyles.smallText.copyWith(color: AppColors.CodGray),
   ),
   colorScheme: const ColorScheme.dark(
-    primary: AppColors.darkPrimary,
+    primary: AppColors.Plum,
     surface: AppColors.SmokyWhite,
   ),
 );
