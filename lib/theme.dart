@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'font.dart';
 
 class AppColors {
   // Light Theme Colors
@@ -26,9 +27,10 @@ final ThemeData lightTheme = ThemeData(
   primaryColor: AppColors.Plum,
   scaffoldBackgroundColor: AppColors.SmokyWhite,
   appBarTheme: const AppBarTheme(
-    backgroundColor: AppColors.AfricanViolet,
+    backgroundColor: AppColors.SmokyWhite,
     elevation: 0,
     iconTheme: IconThemeData(color: AppColors.Plum),
+    actionsIconTheme: IconThemeData(color: AppColors.Thistle), // Unselected icon color
     titleTextStyle: TextStyle(color: AppColors.Fedora, fontSize: 20),
   ),
   textTheme: const TextTheme(
@@ -43,18 +45,24 @@ final ThemeData lightTheme = ThemeData(
 final ThemeData darkTheme = ThemeData(
   brightness: Brightness.dark,
   primaryColor: AppColors.darkPrimary,
-  scaffoldBackgroundColor: AppColors.darkBackground,
+  scaffoldBackgroundColor: AppColors.SmokyWhite,
   appBarTheme: const AppBarTheme(
-    backgroundColor: AppColors.darkBackground,
+    backgroundColor: AppColors.SmokyWhite,
     elevation: 0,
     iconTheme: IconThemeData(color: AppColors.darkPrimary),
+    actionsIconTheme: IconThemeData(color: AppColors.Thistle), // Unselected icon color
     titleTextStyle: TextStyle(color: AppColors.darkText, fontSize: 20),
   ),
-  textTheme: const TextTheme(
-    bodyMedium: TextStyle(color: AppColors.darkText),
+  textTheme: TextTheme(
+    displayLarge: AppTextStyles.header.copyWith(color: AppColors.CodGray),
+    titleLarge: AppTextStyles.title.copyWith(color: AppColors.CodGray),
+    titleMedium: AppTextStyles.subtitleBold.copyWith(color: AppColors.CodGray),
+    bodyMedium: AppTextStyles.text.copyWith(color: AppColors.CodGray),
+    labelLarge: AppTextStyles.labelText.copyWith(color: AppColors.CodGray),
+    bodySmall: AppTextStyles.smallText.copyWith(color: AppColors.CodGray),
   ),
   colorScheme: const ColorScheme.dark(
     primary: AppColors.darkPrimary,
-    surface: AppColors.darkBackground,
+    surface: AppColors.SmokyWhite,
   ),
 );

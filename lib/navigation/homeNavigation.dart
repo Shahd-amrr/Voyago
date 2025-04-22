@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'router.dart';
+import '../theme.dart';
 // Your theme colors here
 
 class HomeNavigationScreen extends StatelessWidget {
@@ -27,8 +28,9 @@ class HomeNavigationScreen extends StatelessWidget {
           bottomNavigationBar: BottomNavigationBar(
             currentIndex: tabsRouter.activeIndex,
             onTap: tabsRouter.setActiveIndex,
-            selectedItemColor: const Color(0xFF9B59B6),
+            selectedItemColor:  Theme.of(context).colorScheme.primary,
             unselectedItemColor: const Color(0xFF9B59B6).withOpacity(0.4),
+            backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
             showUnselectedLabels: true,
             items: const [
               BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),

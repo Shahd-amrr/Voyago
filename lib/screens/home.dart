@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:auto_route/auto_route.dart';
 // Your theme colors here
+import '../font.dart';
+
+
 
 
 @RoutePage()
@@ -21,10 +24,8 @@ class HomeScreen extends StatelessWidget {
           children: [
             Text(
               "Home",
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: textColor,
+              style: AppTextStyles.header.copyWith(
+                color: textColor
               ),
             ),
             const SizedBox(height: 20),
