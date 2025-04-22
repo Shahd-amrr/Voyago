@@ -8,9 +8,6 @@ class PackagesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Packages")),
-      body: const Center(child: Text("Packages Screen here.")),
-    );
+    return Scaffold(body: const Center(child: Text("Packages Screen here.")));
   }
 }

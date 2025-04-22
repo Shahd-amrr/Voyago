@@ -22,43 +22,35 @@ final GoRouter router = GoRouter(
         // Home with its tab bar
         GoRoute(
           path: '/home',
-          builder: (context, state) => HomeScreen(
-            child: const HotDeals(tabName: 'Hot Deals'),
-          ),
+          builder:
+              (context, state) =>
+                  HomeScreen(child: const HotDeals(tabName: 'Hot Deals')),
           routes: [
             GoRoute(
               path: 'hot-deals',
-              builder: (context, state) => HomeScreen(
-                child: const HotDeals(tabName: 'Hot Deals'),
-              ),
+              builder:
+                  (context, state) =>
+                      HomeScreen(child: const HotDeals(tabName: 'Hot Deals')),
             ),
             GoRoute(
               path: 'packages',
-              builder: (context, state) => HomeScreen(
-                child: const PackagesScreen(),
-              ),
+              builder: (context, state) => const PackagesScreen(),
             ),
             GoRoute(
               path: 'hotels',
-              builder: (context, state) => HomeScreen(
-                child: const HotelsScreen(),
-              ),
+              builder: (context, state) => const HotelsScreen(),
             ),
             GoRoute(
               path: 'rental',
-              builder: (context, state) => HomeScreen(
-                child: RentalScreen(),
-              ),
+              builder: (context, state) => RentalScreen(),
             ),
             GoRoute(
               path: 'transportation',
-              builder: (context, state) => HomeScreen(
-                child: const TransportationScreen(),
-              ),
+              builder: (context, state) => const TransportationScreen(),
             ),
           ],
         ),
-        
+
         // Other bottom nav sections - direct routes
         GoRoute(
           path: '/saved',

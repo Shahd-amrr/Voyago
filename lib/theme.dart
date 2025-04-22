@@ -11,11 +11,6 @@ class AppColors {
   static const SmokyWhite = Color(0xFFF2F2F2);
   static const Platinum = Color(0xFFD9D9D9);
 
-
-
-
-
-
   // Dark Theme Colors
   static const darkPrimary = Color(0xFF8E44AD);
   static const darkBackground = Color(0xFF1C1C1E);
@@ -30,12 +25,12 @@ final ThemeData lightTheme = ThemeData(
     backgroundColor: AppColors.SmokyWhite,
     elevation: 0,
     iconTheme: IconThemeData(color: AppColors.Plum),
-    actionsIconTheme: IconThemeData(color: AppColors.Thistle), // Unselected icon color
+    actionsIconTheme: IconThemeData(
+      color: AppColors.Thistle,
+    ), // Unselected icon color
     titleTextStyle: TextStyle(color: AppColors.Fedora, fontSize: 20),
   ),
-  textTheme: const TextTheme(
-    bodyMedium: TextStyle(color: AppColors.CodGray),
-  ),
+  textTheme: const TextTheme(bodyMedium: TextStyle(color: AppColors.CodGray)),
   colorScheme: const ColorScheme.light(
     primary: AppColors.Plum,
     surface: AppColors.SmokyWhite,
@@ -50,7 +45,9 @@ final ThemeData darkTheme = ThemeData(
     backgroundColor: AppColors.SmokyWhite,
     elevation: 0,
     iconTheme: IconThemeData(color: AppColors.darkPrimary),
-    actionsIconTheme: IconThemeData(color: AppColors.Thistle), // Unselected icon color
+    actionsIconTheme: IconThemeData(
+      color: AppColors.Thistle,
+    ), // Unselected icon color
     titleTextStyle: TextStyle(color: AppColors.darkText, fontSize: 20),
   ),
   textTheme: TextTheme(

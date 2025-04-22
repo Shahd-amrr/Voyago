@@ -6,9 +6,6 @@ class HotelsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Hotels")),
-      body: const Center(child: Text("Hotels Screen here.")),
-    );
+    return Scaffold(body: const Center(child: Text("Hotels Screen here.")));
   }
 }

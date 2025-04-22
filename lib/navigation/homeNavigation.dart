@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../theme.dart';
 
 class HomeNavigation extends StatefulWidget {
   final Widget child;
@@ -27,7 +26,8 @@ class _HomeNavigationState extends State<HomeNavigation> {
       body: widget.child,
       bottomNavigationBar: BottomNavigationBar(
         selectedItemColor: Theme.of(context).primaryColor,
-        unselectedItemColor: Theme.of(context).appBarTheme.actionsIconTheme?.color,
+        unselectedItemColor:
+            Theme.of(context).appBarTheme.actionsIconTheme?.color,
         //type: BottomNavigationBarType.fixed,
         currentIndex: _currentIndex,
         onTap: (index) {
