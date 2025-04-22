@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'navigation/router.dart'; // your auto_route configuration file
+import 'navigation/router.dart'; // Updated import for go_router configuration
 import 'theme.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -13,14 +13,12 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appRouter = AppRouter();
-
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: appThemeMode,
-      routerConfig: appRouter.config(),
+      routerConfig: router, // Using go_router configuration
     );
   }
 }

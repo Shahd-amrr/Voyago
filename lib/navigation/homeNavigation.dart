@@ -1,46 +1,41 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'router.dart';
-import '../theme.dart';
-// Your theme colors here
+import 'package:go_router/go_router.dart';
 
-class HomeNavigationScreen extends StatelessWidget {
-  const HomeNavigationScreen({super.key});
+class HomeNavigation extends StatefulWidget {
+  final Widget child;
+
+  const HomeNavigation({Key? key, required this.child}) : super(key: key);
+
+  @override
+  State<HomeNavigation> createState() => _HomeNavigationState();
+}
+
+class _HomeNavigationState extends State<HomeNavigation> {
+  int _currentIndex = 0;
+
+  static final List<(String path, String label, IconData icon)> _tabs = [
+    ('/home/hot-deals', 'Home', Icons.home),
+    ('/saved', 'Saved', Icons.favorite_border),
+    ('/profile', 'Profile', Icons.person),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return AutoTabsRouter(
-      routes: const [
-        HomeRoute(),
-        WeatherRoute(),
-        SavedRoute(),
-        ProfileRoute(),
-      ],
-      transitionBuilder: (context, child, animation) => FadeTransition(
-        opacity: animation,
-        child: child,
+    return Scaffold(
+      body: widget.child,
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          _currentIndex = index;
+          context.go(_tabs[index].$1);
+        },
+        items: _tabs
+            .map((tab) => BottomNavigationBarItem(
+                  icon: Icon(tab.$3),
+                  label: tab.$2,
+                ))
+            .toList(),
       ),
-      builder: (context, child) {
-        final tabsRouter = AutoTabsRouter.of(context);
-
-        return Scaffold(
-          body: child,
-          bottomNavigationBar: BottomNavigationBar(
-            currentIndex: tabsRouter.activeIndex,
-            onTap: tabsRouter.setActiveIndex,
-            selectedItemColor:  Theme.of(context).colorScheme.primary,
-            unselectedItemColor: const Color(0xFF9B59B6).withOpacity(0.4),
-            backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-            showUnselectedLabels: true,
-            items: const [
-              BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-              BottomNavigationBarItem(icon: Icon(Icons.cloud), label: 'Weather'),
-              BottomNavigationBarItem(icon: Icon(Icons.favorite_border), label: 'Saved'),
-              BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
-            ],
-          ),
-        );
-      },
     );
   }
 }
