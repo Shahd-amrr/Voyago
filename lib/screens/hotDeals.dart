@@ -83,7 +83,7 @@ class HotDeals extends StatelessWidget {
                               ),
                             ),
                             onPressed: () {
-                              context.push('/rental');
+                              context.push('/packageDetails');
                             },
                             child: const Text("View Deal"),
                           ),
