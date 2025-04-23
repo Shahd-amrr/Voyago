@@ -34,19 +34,23 @@ final GoRouter router = GoRouter(
             ),
             GoRoute(
               path: 'packages',
-              builder: (context, state) => const PackagesScreen(),
+              builder:
+                  (context, state) => HomeScreen(child: const PackagesScreen()),
             ),
             GoRoute(
               path: 'hotels',
-              builder: (context, state) => const HotelsScreen(),
+              builder:
+                  (context, state) => HomeScreen(child: const HotelsScreen()),
             ),
             GoRoute(
               path: 'rental',
-              builder: (context, state) => RentalScreen(),
+              builder: (context, state) => HomeScreen(child: RentalScreen()),
             ),
             GoRoute(
               path: 'transportation',
-              builder: (context, state) => const TransportationScreen(),
+              builder:
+                  (context, state) =>
+                      HomeScreen(child: const TransportationScreen()),
             ),
           ],
         ),
