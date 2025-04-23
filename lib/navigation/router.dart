@@ -44,7 +44,8 @@ final GoRouter router = GoRouter(
             ),
             GoRoute(
               path: 'rental',
-              builder: (context, state) => HomeScreen(child: RentalScreen()),
+              builder:
+                  (context, state) => HomeScreen(child: const RentalScreen()),
             ),
             GoRoute(
               path: 'transportation',
