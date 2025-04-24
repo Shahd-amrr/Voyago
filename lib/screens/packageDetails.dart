@@ -40,7 +40,7 @@ class PackageDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Package packageData = package!;
-    if (packageData == null) {
+    if (package == null) {
       return _buildErrorScreen(context);
     } else {
       return Scaffold(
