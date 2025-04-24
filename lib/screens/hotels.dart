@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/hotel.dart';
+import '../theme.dart';
 
 class HotelCard extends StatelessWidget {
   final Hotel hotel;
@@ -15,12 +16,12 @@ class HotelCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.grey[100],
+          color: AppColors.SmokyWhite,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
+              color: Colors.black.withOpacity(0.10),
+              blurRadius: 15,
               offset: const Offset(0, 5),
             ),
           ],
@@ -42,10 +43,10 @@ class HotelCard extends StatelessWidget {
                     return Container(
                       width: 120,
                       height: 120,
-                      color: Colors.grey[300],
+                      color: AppColors.Platinum, 
                       child: const Icon(
                         Icons.image_not_supported,
-                        color: Colors.grey,
+                        color: AppColors.Fedora,
                       ),
                     );
                   },
@@ -60,7 +61,7 @@ class HotelCard extends StatelessWidget {
                     // Location
                     Text(
                       hotel.location,
-                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                      style: TextStyle(fontSize: 14, color:AppColors.Fedora),
                     ),
                     const SizedBox(height: 4),
                     // Hotel Name
@@ -104,7 +105,7 @@ List<Hotel> dummyHotels = [
     id: "h1",
     name: "The London West Hollywood at Beverly",
     location: "West Hollywood, California",
-    imageUrl: "https://example.com/london-west.jpg",
+    imageUrl: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/17/94/ce/the-london-west-hollywood.jpg?w=900&h=-1&s=1",
     rating: 4.7,
     price: 299.99,
     amenities: ["Pool", "Spa", "Restaurant", "Free WiFi"],
@@ -114,12 +115,47 @@ List<Hotel> dummyHotels = [
     id: "h2",
     name: "Travelodge London City",
     location: "London, England",
-    imageUrl: "https://example.com/travelodge.jpg",
+    imageUrl: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/17/bb/85/exterior.jpg?w=900&h=500&s=1",
     rating: 4.2,
     price: 149.50,
     amenities: ["Breakfast", "24/7 Front Desk", "Pet Friendly"],
     description: "Budget-friendly accommodation in central London",
   ),
+    Hotel(
+    id: "h3",
+    name: "Crowne plaza istanbule-Florya,An lhg Hotel",
+    location: "Istanbule,Turkiye",
+    imageUrl: "https://imgcy.trivago.com/c_fill,d_dummy.jpeg,e_sharpen:60,f_auto,h_534,q_40,w_800/partner-images/ae/f6/328fb134eb0b6d1f5cdab0988c1fb4b97af9cb25e9a6dffbcb642a8f9da6.jpeg",
+    rating: 4.2,
+    price: 166.6,
+    amenities: ["Breakfast", "24/7 Front Desk", "Pet Friendly"],
+    description: "Budget-friendly accommodation in central London",
+
+  ),
+    Hotel(
+    id: "h4",
+    name: "Grand Hotel Seeschlösschen Sea Retreat & SPA",
+    location: "Schleswig-Holstein, Germany",
+    imageUrl: "https://example.com/travelodge.jpg",
+    rating: 4.2,
+    price: 166.6,
+    amenities: ["Breakfast", "24/7 Front Desk", "Pet Friendly"],
+    description: "Budget-friendly accommodation in central London",
+
+  ),
+
+   Hotel(
+    id: "h5",
+    name: "Hotel Clover Asoke",
+    location: "Bangkok 10110, Thailand",
+    imageUrl: "https://example.com/travelodge.jpg",
+    rating: 5,
+    price: 1800,
+    amenities: ["Breakfast", "24/7 Front Desk", "Pet Friendly"],
+    description: "Budget-friendly accommodation in central London",
+
+  ),
+
   // Add other hotels...
 ];
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme.dart';
 import '../models/RentalProperty.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../functions/chooseIcon.dart';
@@ -17,12 +18,12 @@ class PropertyCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.grey[100],
+          color:AppColors.SmokyWhite,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
+              color: Colors.black.withOpacity(0.10),
+              blurRadius: 15,
               offset: const Offset(0, 5),
             ),
           ],
@@ -48,10 +49,10 @@ class PropertyCard extends StatelessWidget {
                           return Container(
                             width: 120,
                             height: 100,
-                            color: Colors.grey[300],
+                            color: AppColors.Platinum,
                             child: const Icon(
                               Icons.image_not_supported,
-                              color: Colors.grey,
+                              color: AppColors.Fedora,
                             ),
                           );
                         },
@@ -73,7 +74,7 @@ class PropertyCard extends StatelessWidget {
               ),
               const SizedBox(width: 16),
               // Property Details + Price
-              Expanded(
+              Flexible(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -133,7 +134,7 @@ class PropertyCard extends StatelessWidget {
                           Text(
                             'View on Maps',
                             style: TextStyle(
-                              color: Colors.purple[400],
+                              color: AppColors.Plum,
                               decoration: TextDecoration.underline,
                             ),
                           ),
@@ -170,9 +171,10 @@ final List<Property> properties = [
     sleeps: 2,
     bathrooms: 1,
     price: 300.00,
-    imageUrl: "https://example.com/private-room.jpg",
+    imageUrl: "https://cf.bstatic.com/xdata/images/hotel/max1024x768/197661960.jpg?k=d3bfc41559cec51cebde94f8f81d35e691b6eb487743bce63d74c564c50e5cb0&o=&hp=1",
     rating: 4.5,
-    location: "123 Luxury Street, City",
+    location: "DreamPark",
+    //location: "123 Luxury Street, City",
   ),
   Property(
     id: "2",
@@ -185,25 +187,69 @@ final List<Property> properties = [
     rating: 4.8,
     location: "456 Ocean Avenue, City",
   ),
+  Property(
+    id: "3",
+    title: "Stunning! 5- 4 BR-Oceanfront-Apartment...",
+    bedrooms: 4,
+    sleeps: 10,
+    bathrooms: 2,
+    price: 300.60,
+    imageUrl: "https://media.vrbo.com/lodging/39000000/38750000/38743700/38743669/d414c0fe.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill",
+    rating: 4.2,
+    location: "456 Ocean Avenue, City",
+  ),
 ];
 
 class RentalScreen extends StatelessWidget {
   const RentalScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListView.builder(
-        itemCount: properties.length,
-        itemBuilder: (context, index) {
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    body: ListView.builder(
+      itemCount: properties.length + 1, // +1 for the button at the top
+      padding: const EdgeInsets.all(16),
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          // The "Add Rent" button as the first item
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16.0),
+            child: ElevatedButton(
+              onPressed: () {
+                // Handle add rent tap
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.Plum,
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                elevation: 15,
+                shadowColor: Colors.black.withOpacity(0.10),
+              ),
+              child: const Text(
+                'Add Rent',
+                style: TextStyle(
+                  color: AppColors.SmokyWhite,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
+            ),
+          );
+        } else {
+          final property = properties[index - 1]; // adjust for button at index 0
           return PropertyCard(
-            property: properties[index],
+            property: property,
             onTap: () {
-              // Add tap handling if needed
+              // Handle property tap
             },
           );
-        },
-      ),
-    );
-  }
+        }
+      },
+    ),
+  );
+}
+
+
 }
