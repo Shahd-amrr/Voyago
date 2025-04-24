@@ -127,13 +127,13 @@ class _DetailScreenState extends State<DetailScreen> {
                   SizedBox(height: 10),
 
                   // Details section
-                  if (item is Hotel || item is Property)
-                    _buildDetailsSection(item),
-                  if (item is Hotel || item is Property) SizedBox(height: 10),
+                  _buildDetailsSection(item),
+                  SizedBox(height: 10),
 
                   // Details section
-                  _buildAmenitiesSection(item),
-                  SizedBox(height: 10),
+                  if (item is Hotel || item is Property)
+                    _buildAmenitiesSection(item),
+                  if (item is Hotel || item is Property) SizedBox(height: 10),
 
                   // Preview section
                   _buildPreviewSection(item),

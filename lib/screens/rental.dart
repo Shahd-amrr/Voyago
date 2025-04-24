@@ -1,46 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
-import '../models/RentalProperty.dart';
 import '../cards/propertyCard.dart';
-
-final List<Property> properties = [
-  Property(
-    id: "1",
-    title: "Private Room in apartment Luxury, Clean...",
-    bedrooms: 1,
-    sleeps: 2,
-    bathrooms: 1,
-    price: 300.00,
-    mainImageUrl:
-        "https://cf.bstatic.com/xdata/images/hotel/max1024x768/197661960.jpg?k=d3bfc41559cec51cebde94f8f81d35e691b6eb487743bce63d74c564c50e5cb0&o=&hp=1",
-    rating: 4.5,
-    location: "DreamPark",
-    //location: "123 Luxury Street, City",
-  ),
-  Property(
-    id: "2",
-    title: "Waterfront Penthouse Apt. with a Stunning View...",
-    bedrooms: 4,
-    sleeps: 10,
-    bathrooms: 2,
-    price: 500.13,
-    mainImageUrl: "https://example.com/penthouse.jpg",
-    rating: 4.8,
-    location: "456 Ocean Avenue, City",
-  ),
-  Property(
-    id: "3",
-    title: "Stunning! 5- 4 BR-Oceanfront-Apartment...",
-    bedrooms: 4,
-    sleeps: 10,
-    bathrooms: 2,
-    price: 300.60,
-    mainImageUrl:
-        "https://media.vrbo.com/lodging/39000000/38750000/38743700/38743669/d414c0fe.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill",
-    rating: 4.2,
-    location: "456 Ocean Avenue, City",
-  ),
-];
+import '../database/dummyData.dart';
 
 class RentalScreen extends StatelessWidget {
   const RentalScreen({super.key});
@@ -49,7 +10,8 @@ class RentalScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: ListView.builder(
-        itemCount: properties.length + 1, // +1 for the button at the top
+        itemCount:
+            DummyData.properties.length + 1, // +1 for the button at the top
         padding: const EdgeInsets.symmetric(vertical: 16),
         itemBuilder: (context, index) {
           if (index == 0) {
@@ -81,7 +43,7 @@ class RentalScreen extends StatelessWidget {
             );
           } else {
             final property =
-                properties[index - 1]; // adjust for button at index 0
+                DummyData.properties[index - 1]; // adjust for button at index 0
             return PropertyCard(
               property: property,
               onTap: () {
