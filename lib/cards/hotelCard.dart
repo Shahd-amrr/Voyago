@@ -34,7 +34,7 @@ class HotelCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
-                  hotel.imageUrl,
+                  hotel.mainImageUrl ?? '',
                   width: 120,
                   height: 120,
                   fit: BoxFit.cover,
@@ -59,13 +59,13 @@ class HotelCard extends StatelessWidget {
                   children: [
                     // Location
                     Text(
-                      hotel.location,
+                      hotel.location!,
                       style: TextStyle(fontSize: 14, color: AppColors.Fedora),
                     ),
                     const SizedBox(height: 4),
                     // Hotel Name
                     Text(
-                      hotel.name,
+                      hotel.title!,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -78,9 +78,9 @@ class HotelCard extends StatelessWidget {
                     Row(
                       children: List.generate(5, (index) {
                         return Icon(
-                          index < hotel.rating.floor()
+                          index < hotel.rating!.floor()
                               ? Icons.star
-                              : (index < hotel.rating
+                              : (index < (hotel.rating ?? 0.0)
                                   ? Icons.star_half
                                   : Icons.star_border),
                           color: Colors.amber,

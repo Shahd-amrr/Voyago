@@ -35,7 +35,7 @@ class PackageCard extends StatelessWidget {
                   children: [
                     // Agency name
                     Text(
-                      travelPackage.agencyName,
+                      travelPackage.provider ?? '',
                       style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                     ),
                     const SizedBox(height: 4),
@@ -63,7 +63,7 @@ class PackageCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
-                  travelPackage.imageUrl,
+                  travelPackage.mainImageUrl!,
                   width: 133,
                   height: 70,
                   fit: BoxFit.cover,

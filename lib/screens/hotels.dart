@@ -7,7 +7,7 @@ List<Hotel> dummyHotels = [
     id: "h1",
     name: "The London West Hollywood at Beverly",
     location: "West Hollywood, California",
-    imageUrl:
+    mainImageUrl:
         "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/17/94/ce/the-london-west-hollywood.jpg?w=900&h=-1&s=1",
     rating: 4.7,
     price: 299.99,
@@ -18,7 +18,7 @@ List<Hotel> dummyHotels = [
     id: "h2",
     name: "Travelodge London City",
     location: "London, England",
-    imageUrl:
+    mainImageUrl:
         "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/17/bb/85/exterior.jpg?w=900&h=500&s=1",
     rating: 4.2,
     price: 149.50,
@@ -29,7 +29,7 @@ List<Hotel> dummyHotels = [
     id: "h3",
     name: "Crowne plaza istanbule-Florya,An lhg Hotel",
     location: "Istanbule,Turkiye",
-    imageUrl:
+    mainImageUrl:
         "https://imgcy.trivago.com/c_fill,d_dummy.jpeg,e_sharpen:60,f_auto,h_534,q_40,w_800/partner-images/ae/f6/328fb134eb0b6d1f5cdab0988c1fb4b97af9cb25e9a6dffbcb642a8f9da6.jpeg",
     rating: 4.2,
     price: 166.6,
@@ -40,7 +40,7 @@ List<Hotel> dummyHotels = [
     id: "h4",
     name: "Grand Hotel Seeschlösschen Sea Retreat & SPA",
     location: "Schleswig-Holstein, Germany",
-    imageUrl: "https://example.com/travelodge.jpg",
+    mainImageUrl: "https://example.com/travelodge.jpg",
     rating: 4.2,
     price: 166.6,
     amenities: ["Breakfast", "24/7 Front Desk", "Pet Friendly"],
@@ -51,7 +51,7 @@ List<Hotel> dummyHotels = [
     id: "h5",
     name: "Hotel Clover Asoke",
     location: "Bangkok 10110, Thailand",
-    imageUrl: "https://example.com/travelodge.jpg",
+    mainImageUrl: "https://example.com/travelodge.jpg",
     rating: 5,
     price: 1800,
     amenities: ["Breakfast", "24/7 Front Desk", "Pet Friendly"],

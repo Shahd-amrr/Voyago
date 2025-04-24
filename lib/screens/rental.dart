@@ -11,7 +11,7 @@ final List<Property> properties = [
     sleeps: 2,
     bathrooms: 1,
     price: 300.00,
-    imageUrl:
+    mainImageUrl:
         "https://cf.bstatic.com/xdata/images/hotel/max1024x768/197661960.jpg?k=d3bfc41559cec51cebde94f8f81d35e691b6eb487743bce63d74c564c50e5cb0&o=&hp=1",
     rating: 4.5,
     location: "DreamPark",
@@ -24,7 +24,7 @@ final List<Property> properties = [
     sleeps: 10,
     bathrooms: 2,
     price: 500.13,
-    imageUrl: "https://example.com/penthouse.jpg",
+    mainImageUrl: "https://example.com/penthouse.jpg",
     rating: 4.8,
     location: "456 Ocean Avenue, City",
   ),
@@ -35,7 +35,7 @@ final List<Property> properties = [
     sleeps: 10,
     bathrooms: 2,
     price: 300.60,
-    imageUrl:
+    mainImageUrl:
         "https://media.vrbo.com/lodging/39000000/38750000/38743700/38743669/d414c0fe.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill",
     rating: 4.2,
     location: "456 Ocean Avenue, City",
