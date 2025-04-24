@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class HomeTabBar extends StatelessWidget {
-  HomeTabBar({Key? key}) : super(key: key);
+  HomeTabBar({super.key});
 
   final List<(String path, String label)> _tabs = [
     ('/home/hot-deals', 'Hot Deals'),

@@ -5,7 +5,7 @@ import '../theme.dart';
 // Example tab content
 class HotDeals extends StatelessWidget {
   final String tabName;
-  const HotDeals({Key? key, required this.tabName}) : super(key: key);
+  const HotDeals({super.key, required this.tabName});
 
   @override
   Widget build(BuildContext context) {

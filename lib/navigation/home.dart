@@ -4,8 +4,8 @@ import '../font.dart';
 
 class HomeScreen extends StatelessWidget {
   final Widget child;
-  const HomeScreen({Key? key, required this.child}) : super(key: key);
-  
+  const HomeScreen({super.key, required this.child});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -21,14 +21,16 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Text("Home", style: AppTextStyles.header),
                   const SizedBox(height: 20),
-                  
+
                   // Search Bar
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withOpacity(0.3),
                       ),
                     ),
                     child: Row(
@@ -50,13 +52,13 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  
+
                   // Top TabBar
                   HomeTabBar(),
                 ],
               ),
             ),
-            
+
             // Content area with Expanded to take remaining space
             Expanded(
               child: Padding(

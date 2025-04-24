@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 class HomeNavigation extends StatefulWidget {
   final Widget child;
 
-  const HomeNavigation({Key? key, required this.child}) : super(key: key);
+  const HomeNavigation({super.key, required this.child});
 
   @override
   State<HomeNavigation> createState() => _HomeNavigationState();
@@ -13,35 +13,33 @@ class HomeNavigation extends StatefulWidget {
 class _HomeNavigationState extends State<HomeNavigation> {
   int _currentIndex = 0;
 
-  static final List<({
-    String path,
-    String label,
-    IconData icon,
-    IconData selectedIcon
-  })> _tabs = [
+  static final List<
+    ({String path, String label, IconData icon, IconData selectedIcon})
+  >
+  _tabs = [
     (
       path: '/home/hot-deals',
       label: 'Home',
       icon: Icons.home_outlined,
-      selectedIcon: Icons.home
+      selectedIcon: Icons.home,
     ),
     (
       path: '/saved',
       label: 'Saved',
       icon: Icons.favorite_border,
-      selectedIcon: Icons.favorite
+      selectedIcon: Icons.favorite,
     ),
     (
       path: '/weather',
       label: 'Weather',
       icon: Icons.cloud_outlined,
-      selectedIcon: Icons.cloud
+      selectedIcon: Icons.cloud,
     ),
     (
       path: '/profile',
       label: 'Profile',
       icon: Icons.person_outline,
-      selectedIcon: Icons.person
+      selectedIcon: Icons.person,
     ),
   ];
 
@@ -60,20 +58,21 @@ class _HomeNavigationState extends State<HomeNavigation> {
           });
           context.go(_tabs[index].path);
         },
-        items: _tabs
-            .asMap()
-            .entries
-            .map(
-              (entry) => BottomNavigationBarItem(
-                icon: Icon(
-                  _currentIndex == entry.key
-                      ? entry.value.selectedIcon
-                      : entry.value.icon,
-                ),
-                label: entry.value.label,
-              ),
-            )
-            .toList(),
+        items:
+            _tabs
+                .asMap()
+                .entries
+                .map(
+                  (entry) => BottomNavigationBarItem(
+                    icon: Icon(
+                      _currentIndex == entry.key
+                          ? entry.value.selectedIcon
+                          : entry.value.icon,
+                    ),
+                    label: entry.value.label,
+                  ),
+                )
+                .toList(),
       ),
     );
   }
