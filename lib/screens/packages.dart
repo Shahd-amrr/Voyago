@@ -15,9 +15,15 @@ class PackagesScreen extends StatelessWidget {
       itemCount: DummyData.dummyPackages.length,
       itemBuilder:
           (context, index) => PackageCard(
-            travelPackage: DummyData.dummyPackages[index],
+            id: DummyData.dummyPackages[index].id,
+            image: DummyData.dummyPackages[index].mainImageUrl,
+            title: DummyData.dummyPackages[index].title,
+            top: DummyData.dummyPackages[index].provider,
+            buttom: DummyData.dummyPackages[index].duration,
             onTap: () {
-              context.push('/details/${DummyData.dummyPackages[index].id}');
+              context.push(
+                '/details/${DummyData.dummyPackages[index].id}/Package',
+              );
             },
           ),
     );

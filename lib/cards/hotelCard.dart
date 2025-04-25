@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
-import '../models/hotel.dart';
 import '../theme.dart';
 
 class HotelCard extends StatelessWidget {
-  final Hotel hotel;
+  final String id;
+  final String image;
+  final String title;
+  final String subTitle;
+  final double rating;
   final Function()? onTap;
 
-  const HotelCard({super.key, required this.hotel, this.onTap});
+  const HotelCard({
+    super.key,
+    required this.id,
+    this.image = "",
+    this.title = "",
+    this.rating = 0,
+    this.subTitle = "",
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +45,7 @@ class HotelCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
-                  hotel.mainImageUrl ?? '',
+                  image,
                   width: 120,
                   height: 120,
                   fit: BoxFit.cover,
@@ -59,13 +70,13 @@ class HotelCard extends StatelessWidget {
                   children: [
                     // Location
                     Text(
-                      hotel.location!,
+                      subTitle,
                       style: TextStyle(fontSize: 14, color: AppColors.Fedora),
                     ),
                     const SizedBox(height: 4),
                     // Hotel Name
                     Text(
-                      hotel.title!,
+                      title,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -78,9 +89,9 @@ class HotelCard extends StatelessWidget {
                     Row(
                       children: List.generate(5, (index) {
                         return Icon(
-                          index < hotel.rating!.floor()
+                          index < rating.floor()
                               ? Icons.star
-                              : (index < (hotel.rating ?? 0.0)
+                              : (index < rating
                                   ? Icons.star_half
                                   : Icons.star_border),
                           color: Colors.amber,

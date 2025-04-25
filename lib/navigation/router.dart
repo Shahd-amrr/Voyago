@@ -3,7 +3,6 @@ import 'home.dart';
 import '../screens/allScreens.dart';
 import '../screens/packages.dart';
 import 'homeNavigation.dart';
-import '../models/package.dart';
 
 final GoRouter router = GoRouter(
   initialLocation: '/home/hot-deals',
@@ -88,10 +87,12 @@ final GoRouter router = GoRouter(
           builder: (context, state) => const SuggestionScreen(),
         ),
         GoRoute(
-          path: '/details/:id',
+          path: '/details/:id/:type',
           builder: (context, state) {
-            final packageId = state.pathParameters['id']!;
-            return DetailScreen(itemID: packageId);
+            return DetailScreen(
+              itemID: state.pathParameters['id']!,
+              type: state.pathParameters['type']!,
+            );
           },
         ),
         GoRoute(

@@ -2,45 +2,30 @@ import 'detailItem.dart';
 import 'review.dart';
 
 class Package extends DetailItem {
-  final String destination;
-  final String country;
   final int days;
   final int nights;
 
   Package({
     required super.id,
-    required String mainImageUrl,
-    required double price,
-    required this.destination,
-    required this.country,
+    required String super.mainImageUrl,
+    required double super.price,
+    required String super.city,
+    required String super.country,
     required this.days,
     required this.nights,
-    String? description,
-    String? provider,
-    double? rating,
-    String? weather,
-    bool isFavorite = false,
-    List<String>? imagesUrl,
-    List<Review>? reviews,
-    List<String>? amenities,
-    List<String>? inclusions,
-    List<String>? itinerary,
-  }) : super(
-         mainImageUrl: mainImageUrl,
-         title: destination,
-         price: price,
-         location: country,
-         description: description,
-         provider: provider,
-         rating: rating,
-         weather: weather,
-         isFavorite: isFavorite,
-         imagesUrl: imagesUrl,
-         reviews: reviews,
-         amenities: amenities,
-         inclusions: inclusions,
-         itinerary: itinerary,
-       );
+    super.feature,
+    super.title,
+    super.description,
+    super.provider,
+    super.rating,
+    super.weather,
+    bool super.isFavorite = false,
+    super.imagesUrl,
+    super.reviews,
+    super.amenities,
+    super.inclusions,
+    super.itinerary,
+  });
 
   factory Package.fromMap(Map<String, dynamic> map) {
     return DetailItem.fromMap(
@@ -49,7 +34,7 @@ class Package extends DetailItem {
         id: map['id'] ?? '',
         mainImageUrl: map['mainImageUrl'] ?? '',
         price: (map['price'] ?? 0.0).toDouble(),
-        destination: map['destination'] ?? '',
+        city: map['destination'] ?? '',
         country: map['country'] ?? '',
         days: map['days'] ?? 0,
         nights: map['nights'] ?? 0,
@@ -60,8 +45,8 @@ class Package extends DetailItem {
         isFavorite: map['isFavorite'] ?? false,
         imagesUrl: List<String>.from(map['imagesUrl'] ?? []),
         reviews:
-            (map['reviews'] as List?)
-                ?.map((review) => Review.fromMap(review))
+            (map['reviews'] as List)
+                .map((review) => Review.fromMap(review))
                 .toList(),
         amenities: List<String>.from(map['amenities'] ?? []),
         inclusions: List<String>.from(map['inclusions'] ?? []),
@@ -75,13 +60,12 @@ class Package extends DetailItem {
     final baseMap = super.toMap();
     return {
       ...baseMap,
-      'destination': destination,
+      'destination': city,
       'country': country,
       'days': days,
       'nights': nights,
     };
   }
 
-  String get fullDestination => '$destination, $country';
   String get duration => '$days days/$nights nights';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../theme.dart';
 import '../cards/propertyCard.dart';
 import '../database/dummyData.dart';
@@ -11,7 +12,8 @@ class RentalScreen extends StatelessWidget {
     return Scaffold(
       body: ListView.builder(
         itemCount:
-            DummyData.properties.length + 1, // +1 for the button at the top
+            DummyData.dummyProperties.length +
+            1, // +1 for the button at the top
         padding: const EdgeInsets.symmetric(vertical: 16),
         itemBuilder: (context, index) {
           if (index == 0) {
@@ -43,11 +45,15 @@ class RentalScreen extends StatelessWidget {
             );
           } else {
             final property =
-                DummyData.properties[index - 1]; // adjust for button at index 0
+                DummyData.dummyProperties[index -
+                    1]; // adjust for button at index 0
             return PropertyCard(
               property: property,
               onTap: () {
                 // Handle property tap
+                context.push(
+                  '/details/${DummyData.dummyProperties[index].id}/Property',
+                );
               },
             );
           }

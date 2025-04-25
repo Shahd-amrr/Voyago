@@ -8,35 +8,22 @@ class Property extends DetailItem {
 
   Property({
     required super.id,
-    required String mainImageUrl,
-    required String title,
-    required double price,
-    required String location,
-    required double rating,
-    String? description,
-    String? provider,
-    String? weather,
-    bool isFavorite = false,
-    List<String>? imagesUrl,
-    List<Review>? reviews,
-    List<String>? amenities,
+    required String super.mainImageUrl,
+    required String super.title,
+    required double super.price,
+    required String super.location,
+    required double super.rating,
+    super.description,
+    super.provider,
+    super.weather,
+    bool super.isFavorite = false,
+    super.imagesUrl,
+    super.reviews,
+    super.amenities,
     required this.bedrooms,
     required this.sleeps,
     required this.bathrooms,
-  }) : super(
-         mainImageUrl: mainImageUrl,
-         title: title,
-         price: price,
-         location: location,
-         rating: rating,
-         description: description,
-         provider: provider,
-         weather: weather,
-         isFavorite: isFavorite,
-         imagesUrl: imagesUrl,
-         reviews: reviews,
-         amenities: amenities,
-       );
+  });
 
   factory Property.fromMap(Map<String, dynamic> map) {
     return DetailItem.fromMap(
@@ -54,8 +41,8 @@ class Property extends DetailItem {
         isFavorite: map['isFavorite'] ?? false,
         imagesUrl: List<String>.from(map['imagesUrl'] ?? []),
         reviews:
-            (map['reviews'] as List?)
-                ?.map((review) => Review.fromMap(review))
+            (map['reviews'] as List)
+                .map((review) => Review.fromMap(review))
                 .toList(),
         amenities: List<String>.from(map['amenities'] ?? []),
         bedrooms: map['bedrooms'] ?? 0,
@@ -79,10 +66,12 @@ class Property extends DetailItem {
   String get propertyDetails =>
       '$bedrooms bedrooms • Sleeps $sleeps • $bathrooms bathrooms';
 
-  List<Review> get reviews => super.reviews ?? [];
+  @override
+  List<Review> get reviews => super.reviews;
 
+  @override
   void addReview(Review review) {
-    super.reviews ??= [];
-    super.reviews!.add(review);
+    super.reviews;
+    super.reviews.add(review);
   }
 }

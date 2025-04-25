@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:voyago/cards/hotelCard.dart';
+import 'package:voyago/cards/propertyCard.dart';
 import '../models/detailItem.dart'; // <-- Use the generic interface
 import '../models/package.dart';
 import '../models/review.dart';
@@ -13,16 +15,27 @@ import '../database/dummyData.dart';
 
 class DetailScreen extends StatefulWidget {
   final String itemID;
-  final Package? item;
+  final String type;
+  final item;
 
-  DetailScreen({Key? key, required this.itemID})
-    : item = _findItem(itemID),
-      super(key: key);
+  DetailScreen({super.key, required this.itemID, required this.type})
+    : item = _findItem(itemID, type);
 
   // Static method to find the item
-  static Package? _findItem(String id) {
+  static DetailItem? _findItem(String id, String type) {
     try {
-      return DummyData.dummyPackages.firstWhere((package) => package.id == id);
+      if (type == "Package") {
+        return DummyData.dummyPackages.firstWhere(
+          (package) => package.id == id,
+        );
+      } else if (type == "Hotel") {
+        return DummyData.dummyHotels.firstWhere((hotel) => hotel.id == id);
+      } else if (type == "Property") {
+        return DummyData.dummyProperties.firstWhere(
+          (property) => property.id == id,
+        );
+      }
+      return null; // Return null if no item is found
     } catch (e) {
       return null;
     }
@@ -73,14 +86,14 @@ class _DetailScreenState extends State<DetailScreen> {
 
   Future<void> _pickImage() async {
     try {
-      final List<XFile>? pickedFiles = await _imagePicker.pickMultiImage(
+      final List<XFile> pickedFiles = await _imagePicker.pickMultiImage(
         maxWidth: 1024,
         maxHeight: 1024,
         imageQuality: 85,
         requestFullMetadata: false,
       );
 
-      if (pickedFiles != null && pickedFiles.isNotEmpty) {
+      if (pickedFiles.isNotEmpty) {
         setState(() {
           _selectedImages.addAll(pickedFiles.map((file) => file.path));
         });
@@ -123,7 +136,7 @@ class _DetailScreenState extends State<DetailScreen> {
                   SizedBox(height: 10),
 
                   // Book Now button
-                  _buildBookButton(),
+                  _buildBookButton(item),
                   SizedBox(height: 10),
 
                   // Details section
@@ -140,7 +153,7 @@ class _DetailScreenState extends State<DetailScreen> {
                   SizedBox(height: 10),
 
                   // Other Prices section
-                  _buildOtherPricesSection(),
+                  _buildOtherPricesSection(DummyData.dummyPackages),
                   SizedBox(height: 10),
 
                   // Reviews section
@@ -148,7 +161,7 @@ class _DetailScreenState extends State<DetailScreen> {
                   SizedBox(height: 10),
 
                   // Bottom Book Now button
-                  _buildBookButton(),
+                  _buildBookButton(item),
                   SizedBox(height: 10),
                 ],
               ),
@@ -167,7 +180,7 @@ class _DetailScreenState extends State<DetailScreen> {
             bottom: Radius.circular(16),
           ),
           child: Image.network(
-            item.mainImageUrl ?? '',
+            item.mainImageUrl,
             height: 250,
             width: double.infinity,
             fit: BoxFit.cover,
@@ -221,7 +234,7 @@ class _DetailScreenState extends State<DetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.title ?? '',
+                item.title,
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -229,7 +242,7 @@ class _DetailScreenState extends State<DetailScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                item.location ?? '',
+                item.location,
                 style: TextStyle(fontSize: 16, color: AppColors.Fedora),
               ),
             ],
@@ -245,10 +258,10 @@ class _DetailScreenState extends State<DetailScreen> {
               }),
               const SizedBox(width: 8),
               _buildIconButton(
-                item.isFavorite! ? Icons.favorite : Icons.favorite_border,
+                item.isFavorite ? Icons.favorite : Icons.favorite_border,
                 () {
                   setState(() {
-                    item.isFavorite = !item.isFavorite!;
+                    item.isFavorite = !item.isFavorite;
                   });
                 },
               ),
@@ -269,12 +282,13 @@ class _DetailScreenState extends State<DetailScreen> {
     );
   }
 
-  Widget _buildBookButton() {
+  Widget _buildBookButton(DetailItem item) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: ElevatedButton(
         onPressed: () {
           /* Booking logic */
+          context.push('/booking');
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.Plum,
@@ -318,7 +332,7 @@ class _DetailScreenState extends State<DetailScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              item.description ?? '',
+              item.description,
               style: const TextStyle(fontSize: 16, height: 1.5),
             ),
           ],
@@ -351,7 +365,7 @@ class _DetailScreenState extends State<DetailScreen> {
             Wrap(
               spacing: 8,
               children:
-                  item.amenities!.map((a) => Chip(label: Text(a))).toList(),
+                  item.amenities.map((a) => Chip(label: Text(a))).toList(),
             ),
           ],
         ),
@@ -384,12 +398,12 @@ class _DetailScreenState extends State<DetailScreen> {
               height: 100, // Fixed height for the ListView
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: item.imagesUrl!.length,
+                itemCount: item.imagesUrl.length,
                 itemBuilder: (context, index) {
                   return ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.network(
-                      item.imagesUrl![index],
+                      item.imagesUrl[index],
                       height: 100,
                       width: 100, // Set a fixed width for consistent sizing
                       fit: BoxFit.cover,
@@ -416,7 +430,7 @@ class _DetailScreenState extends State<DetailScreen> {
     );
   }
 
-  Widget _buildOtherPricesSection() {
+  Widget _buildOtherPricesSection(List<DetailItem> items) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -442,16 +456,40 @@ class _DetailScreenState extends State<DetailScreen> {
               physics: const NeverScrollableScrollPhysics(),
               separatorBuilder:
                   (context, index) => const SizedBox(height: 16), // spacing
-              itemCount: DummyData.dummyPackages.length,
-              itemBuilder:
-                  (context, index) => PackageCard(
-                    travelPackage: DummyData.dummyPackages[index],
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                if (items[0] is Package) {
+                  return PackageCard(
+                    id: items[index].id,
+                    image: items[index].mainImageUrl,
+                    title: items[index].title,
+                    top: items[index].provider,
+                    buttom: (items[index] as Package).duration,
                     onTap: () {
-                      context.push(
-                        '/details/${DummyData.dummyPackages[index].id}',
-                      );
+                      context.push('/details/${items[index].id}');
                     },
-                  ),
+                  );
+                } else if (items[0] is Hotel) {
+                  return HotelCard(
+                    id: items[index].id,
+                    image: items[index].mainImageUrl,
+                    title: items[index].title,
+                    subTitle: items[index].address(),
+                    rating: items[index].rating,
+                    onTap: () {
+                      context.push('/details/${items[index].id}');
+                    },
+                  );
+                } else if (items[0] is Property) {
+                  return PropertyCard(
+                    property: (items[index] as Property),
+                    onTap: () {
+                      context.push('/details/${items[index].id}');
+                    },
+                  );
+                }
+                return const SizedBox.shrink();
+              },
             ),
           ],
         ),
@@ -596,7 +634,7 @@ class _DetailScreenState extends State<DetailScreen> {
   Widget _buildReviewsList(DetailItem item) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final sortedReviews = List<Review>.from(item.reviews ?? [])
+        final sortedReviews = List<Review>.from(item.reviews)
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
         return ConstrainedBox(

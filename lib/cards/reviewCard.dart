@@ -5,7 +5,7 @@ import 'package:timeago/timeago.dart' as timeago;
 class ReviewCard extends StatelessWidget {
   final Review review;
 
-  const ReviewCard({required this.review});
+  const ReviewCard({super.key, required this.review});
 
   @override
   Widget build(BuildContext context) {

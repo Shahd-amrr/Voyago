@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 class AppTextStyles {
-  static const String _fontFamily = 'Poppins';
+  static const String _fontFamily = 'Inter';
 
   static const TextStyle header = TextStyle(
     fontFamily: _fontFamily,
     fontSize: 32,
-    fontWeight: FontWeight.w400
+    fontWeight: FontWeight.w400,
   );
 
   static const TextStyle uberLogo = TextStyle(

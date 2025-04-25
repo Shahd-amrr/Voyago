@@ -10,7 +10,8 @@ class DummyData {
       mainImageUrl:
           "https://whitedeserttour.com/wp-content/uploads/2021/12/IMG_20211201_144023.jpg",
       price: 1899.99,
-      destination: "Bali",
+      title: "Bali Beach Resort",
+      city: "Bali",
       country: "Indonesia",
       days: 7,
       nights: 6,
@@ -83,8 +84,64 @@ class DummyData {
       mainImageUrl:
           "https://ma.visamiddleeast.com/dam/VCOM/regional/cemea/generic-cemea/travel-with-visa/destinations/paris/marquee-travel-paris-800x450.jpg",
       price: 2999.50,
-      destination: "Paris",
+      title: "Paris Tour",
+      city: "Paris",
       country: "France",
+      days: 8,
+      nights: 7,
+      description: "Traditional cultural experience...",
+      provider: "Sakura Tours",
+      rating: 4.9,
+      weather: "Mild, 22°C",
+      reviews: [
+        Review(
+          id: 'rev4',
+          userId: 'user4',
+          userName: 'Diana Prince',
+          rating: 4,
+          userAvatar: 'https://picsum.photos/200?random=4',
+          comment:
+              'Educational experience for kids. The interactive exhibits were great.',
+          createdAt: DateTime.now().subtract(const Duration(days: 7)),
+          images: ['https://picsum.photos/300/200?random=6'],
+        ),
+        Review(
+          id: 'rev5',
+          userId: 'user5',
+          userName: 'Evan Wright',
+          rating: 3,
+          userAvatar: 'https://picsum.photos/200?random=5',
+          comment:
+              'Well-maintained trails and clear signage. Highly recommended!',
+          createdAt: DateTime.now().subtract(const Duration(minutes: 45)),
+          images: [
+            'https://picsum.photos/300/200?random=7',
+            'https://picsum.photos/300/200?random=8',
+            'https://picsum.photos/300/200?random=9',
+            'https://picsum.photos/300/200?random=10',
+          ],
+        ),
+      ],
+      imagesUrl: [
+        "https://images.unsplash.com/photo-1551645151-6e0b2b7b0e5a",
+        "https://images.unsplash.com/photo-1551645152-6e0b2b7b0e5b",
+      ],
+      inclusions: ["Rail Pass", "Guided Tours", "All Meals"],
+      itinerary: [
+        "Day 1: Arrival in Osaka",
+        "Day 2: Osaka Castle Tour",
+        "Day 3: Kyoto Transfer",
+      ],
+    ),
+    Package(
+      id: "p3",
+      mainImageUrl:
+          "https://www.agoda.com/wp-content/uploads/2024/12/Bali-featured.jpg",
+      price: 2999.50,
+      title: 'Tabanan Hotel',
+      city: "Seminyak, Bali",
+      country: "Indonesia",
+      feature: '1.2 miles from city center',
       days: 8,
       nights: 7,
       description: "Traditional cultural experience...",
@@ -192,7 +249,7 @@ class DummyData {
     // Add other hotels...
   ];
 
-  static final List<Property> properties = [
+  static final List<Property> dummyProperties = [
     Property(
       id: "1",
       title: "Private Room in apartment Luxury, Clean...",

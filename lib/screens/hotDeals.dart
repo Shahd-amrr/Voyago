@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import '../theme.dart';
+import '../cards/suggestionCard.dart';
+import '../database/dummyData.dart';
 
 // Example tab content
 class HotDeals extends StatelessWidget {
@@ -12,6 +12,9 @@ class HotDeals extends StatelessWidget {
     final textColor = Theme.of(context).textTheme.bodyMedium!.color;
     final bgColor = Theme.of(context).scaffoldBackgroundColor;
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final suggestionDeal = DummyData.dummyPackages.firstWhere(
+      (package) => package.id == "p3",
+    );
 
     // Add some spacing before content
     return SingleChildScrollView(
@@ -22,80 +25,13 @@ class HotDeals extends StatelessWidget {
           const SizedBox(height: 16),
 
           // Featured Card - this would be in each tab content
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              color: bgColor,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(24),
-                  ),
-                  child: Image.network(
-                    'https://www.agoda.com/wp-content/uploads/2024/12/Bali-featured.jpg',
-                    height: 200,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "$tabName Feature",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                          color: textColor,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const SizedBox(height: 4),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              "Seminyak, Bali, Indonesia\n1.2 miles from city center",
-                              style: TextStyle(
-                                color: textColor?.withOpacity(0.7),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: primaryColor,
-                              foregroundColor: AppColors.SmokyWhite,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                            ),
-                            onPressed: () {
-                              context.push('/packageDetails');
-                            },
-                            child: const Text("View Deal"),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          SuggestionCard(
+            id: "p3",
+            type: "Package",
+            image: suggestionDeal.mainImageUrl,
+            title: suggestionDeal.title,
+            subTitle: suggestionDeal.subTitle(),
           ),
-
           const SizedBox(height: 32),
 
           // Most Popular Destinations

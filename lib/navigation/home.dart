@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'homeTopBar.dart';
 import '../font.dart';
 
@@ -22,35 +23,46 @@ class HomeScreen extends StatelessWidget {
                   Text("Home", style: AppTextStyles.header),
                   const SizedBox(height: 20),
 
-                  // Search Bar
+                  // Search Button without click feedback
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(
                         color: Theme.of(
                           context,
                         ).colorScheme.primary.withOpacity(0.3),
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.search,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        const SizedBox(width: 10),
-                        const Expanded(
-                          child: TextField(
-                            decoration: InputDecoration(
-                              hintText: "Where are you going?",
-                              border: InputBorder.none,
+                    child: GestureDetector(
+                      onTap: () {
+                        // TODO: Add your action here
+                        context.push('/search');
+                      },
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.search,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              child: Text(
+                                "Where are you going?",
+                                style: TextStyle(
+                                  color: Theme.of(context).hintColor,
+                                  fontSize: 16,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+
                   const SizedBox(height: 24),
 
                   // Top TabBar

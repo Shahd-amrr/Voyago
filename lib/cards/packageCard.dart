@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
-import '../models/package.dart';
 
 class PackageCard extends StatelessWidget {
-  final Package travelPackage;
+  final String id;
+  final String image;
+  final String title;
+  final String top;
+  final String buttom;
   final Function()? onTap;
 
-  const PackageCard({super.key, required this.travelPackage, this.onTap});
+  const PackageCard({
+    super.key,
+    required this.id,
+    this.image = "",
+    this.title = "",
+    this.top = "",
+    this.buttom = "",
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +46,13 @@ class PackageCard extends StatelessWidget {
                   children: [
                     // Agency name
                     Text(
-                      travelPackage.provider ?? '',
+                      top,
                       style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                     ),
                     const SizedBox(height: 4),
                     // Destination
                     Text(
-                      travelPackage.fullDestination,
+                      title,
                       style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -52,7 +63,7 @@ class PackageCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     // Duration
                     Text(
-                      travelPackage.duration,
+                      buttom,
                       style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                     ),
                   ],
@@ -63,7 +74,7 @@ class PackageCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
-                  travelPackage.mainImageUrl!,
+                  image,
                   width: 133,
                   height: 70,
                   fit: BoxFit.cover,
