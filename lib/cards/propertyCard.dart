@@ -40,7 +40,7 @@ class PropertyCard extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
-                        property.mainImageUrl ?? '',
+                        property.mainImageUrl,
                         width: 120,
                         height: 100,
                         fit: BoxFit.cover,
@@ -78,7 +78,7 @@ class PropertyCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      property.title!,
+                      property.title,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -144,7 +144,7 @@ class PropertyCard extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerRight,
                       child: Text(
-                        '${property.price!.toStringAsFixed(2)}\$',
+                        '${property.price.toStringAsFixed(2)}\$',
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
