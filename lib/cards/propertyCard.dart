@@ -40,7 +40,7 @@ class PropertyCard extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
-                        property.mainImageUrl,
+                        property.mainImage,
                         width: 120,
                         height: 100,
                         fit: BoxFit.cover,

@@ -28,7 +28,7 @@ class HotDeals extends StatelessWidget {
           SuggestionCard(
             id: "p3",
             type: "Package",
-            image: suggestionDeal.mainImageUrl,
+            image: suggestionDeal.mainImage,
             title: suggestionDeal.title,
             subTitle: suggestionDeal.subTitle(),
           ),

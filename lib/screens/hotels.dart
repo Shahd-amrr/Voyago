@@ -15,8 +15,8 @@ class HotelsScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           return HotelCard(
             id: DummyData.dummyHotels[index].id,
-            image: DummyData.dummyHotels[index].mainImageUrl,
-            title: DummyData.dummyHotels[index].title,
+            image: DummyData.dummyHotels[index].mainImage,
+            title: DummyData.dummyHotels[index].name,
             subTitle: DummyData.dummyHotels[index].address(),
             rating: DummyData.dummyHotels[index].rating,
             onTap: () {

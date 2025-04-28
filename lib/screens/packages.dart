@@ -16,7 +16,7 @@ class PackagesScreen extends StatelessWidget {
       itemBuilder:
           (context, index) => PackageCard(
             id: DummyData.dummyPackages[index].id,
-            image: DummyData.dummyPackages[index].mainImageUrl,
+            image: DummyData.dummyPackages[index].mainImage,
             title: DummyData.dummyPackages[index].title,
             top: DummyData.dummyPackages[index].provider,
             buttom: DummyData.dummyPackages[index].duration,

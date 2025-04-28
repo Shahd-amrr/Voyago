@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'detailItem.dart';
 import 'review.dart';
 
@@ -7,14 +9,14 @@ class Package extends DetailItem {
 
   Package({
     required super.id,
-    required String super.mainImageUrl,
+    required String super.mainImage,
     required double super.price,
     required String super.city,
     required String super.country,
     required this.days,
     required this.nights,
     super.feature,
-    super.title,
+    super.name,
     super.description,
     super.provider,
     super.rating,
@@ -32,7 +34,7 @@ class Package extends DetailItem {
       map,
       (map) => Package(
         id: map['id'] ?? '',
-        mainImageUrl: map['mainImageUrl'] ?? '',
+        mainImage: map['mainImageUrl'] ?? '',
         price: (map['price'] ?? 0.0).toDouble(),
         city: map['destination'] ?? '',
         country: map['country'] ?? '',
@@ -68,4 +70,7 @@ class Package extends DetailItem {
   }
 
   String get duration => '$days days/$nights nights';
+
+  @override
+  String get title => '$city, $country';
 }

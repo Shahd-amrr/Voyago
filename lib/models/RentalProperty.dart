@@ -8,8 +8,8 @@ class Property extends DetailItem {
 
   Property({
     required super.id,
-    required String super.mainImageUrl,
-    required String super.title,
+    required String super.mainImage,
+    required String super.name,
     required double super.price,
     required String super.location,
     required double super.rating,
@@ -30,8 +30,8 @@ class Property extends DetailItem {
       map,
       (map) => Property(
         id: map['id'] ?? '',
-        mainImageUrl: map['mainImageUrl'] ?? '',
-        title: map['title'] ?? '',
+        mainImage: map['mainImage'] ?? '',
+        name: map['name'] ?? '',
         price: (map['price'] ?? 0.0).toDouble(),
         location: map['location'] ?? '',
         rating: (map['rating'] ?? 0.0).toDouble(),

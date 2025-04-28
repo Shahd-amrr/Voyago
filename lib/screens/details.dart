@@ -180,7 +180,7 @@ class _DetailScreenState extends State<DetailScreen> {
             bottom: Radius.circular(16),
           ),
           child: Image.network(
-            item.mainImageUrl,
+            item.mainImage,
             height: 250,
             width: double.infinity,
             fit: BoxFit.cover,
@@ -461,7 +461,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 if (items[0] is Package) {
                   return PackageCard(
                     id: items[index].id,
-                    image: items[index].mainImageUrl,
+                    image: items[index].mainImage,
                     title: items[index].title,
                     top: items[index].provider,
                     buttom: (items[index] as Package).duration,
@@ -472,7 +472,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 } else if (items[0] is Hotel) {
                   return HotelCard(
                     id: items[index].id,
-                    image: items[index].mainImageUrl,
+                    image: items[index].mainImage,
                     title: items[index].title,
                     subTitle: items[index].address(),
                     rating: items[index].rating,

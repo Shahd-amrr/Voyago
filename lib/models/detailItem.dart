@@ -2,8 +2,8 @@ import 'review.dart';
 
 abstract class DetailItem {
   final String id;
-  String mainImageUrl;
-  String title;
+  String mainImage;
+  String name;
   String provider;
   double rating;
   String weather;
@@ -22,30 +22,30 @@ abstract class DetailItem {
 
   DetailItem({
     required this.id,
-    this.mainImageUrl = "",
-    this.title = "",
-    this.provider = "",
-    this.rating = 0.0,
-    this.weather = "",
-    this.location = "",
-    this.isFavorite = false,
-    this.price = 0.0,
-    this.description = "",
-    this.imagesUrl = const [],
-    this.reviews = const [],
-    this.amenities = const [],
-    this.inclusions = const [],
-    this.itinerary = const [],
-    this.city = "",
-    this.country = "",
-    this.feature = "",
+    String this.mainImage = "",
+    String this.name = "",
+    String this.provider = "",
+    double this.rating = 0.0,
+    String this.weather = "",
+    String this.location = "",
+    bool this.isFavorite = false,
+    double this.price = 0.0,
+    String this.description = "",
+    List<String> this.imagesUrl = const [],
+    List<Review>this.reviews = const [],
+    List<String> this.amenities = const [],
+    List<String> this.inclusions = const [],
+    List<String> this.itinerary = const [],
+    String this.city = "",
+    String this.country = "",
+    String this.feature = "",
   });
 
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'mainImageUrl': mainImageUrl,
-      'title': title,
+      'mainImage': mainImage,
+    
       'provider': provider,
       'rating': rating,
       'weather': weather,
@@ -83,4 +83,6 @@ abstract class DetailItem {
   String address() {
     return "$city, $country";
   }
+    
+  String get title => name;
 }
