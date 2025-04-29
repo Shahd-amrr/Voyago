@@ -64,6 +64,10 @@ class SuggestionScreen extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     // Navigate to full customization screen
+                    String title = "New Trip Request Recieved!";
+                    String subTitle =
+                        "All Set!, Someone will contact you shortly.";
+                    context.push('/done/$title/$subTitle');
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.purple[500],
@@ -82,50 +86,6 @@ class SuggestionScreen extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  // Helper method to build feature rows
-  Widget _buildFeatureRow(IconData icon, String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: Colors.purple[400]),
-          const SizedBox(width: 12),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 16))),
-        ],
-      ),
-    );
-  }
-
-  // Helper method to build itinerary day items
-  Widget _buildItineraryDay(String day, String activities) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.purple[100],
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              day,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Colors.purple[800],
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(activities, style: const TextStyle(fontSize: 16)),
-          ),
-        ],
       ),
     );
   }
