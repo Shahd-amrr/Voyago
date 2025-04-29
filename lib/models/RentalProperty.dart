@@ -8,15 +8,15 @@ class Property extends DetailItem {
 
   Property({
     required super.id,
-    required String super.mainImage,
-    required String super.name,
-    required double super.price,
-    required String super.location,
-    required double super.rating,
+    required super.mainImage,
+    required super.name,
+    required super.price,
+    required super.location,
+    required super.rating,
     super.description,
     super.provider,
     super.weather,
-    bool super.isFavorite = false,
+    super.isFavorite = false,
     super.imagesUrl,
     super.reviews,
     super.amenities,
@@ -65,9 +65,6 @@ class Property extends DetailItem {
 
   String get propertyDetails =>
       '$bedrooms bedrooms • Sleeps $sleeps • $bathrooms bathrooms';
-
-  @override
-  List<Review> get reviews => super.reviews;
 
   @override
   void addReview(Review review) {

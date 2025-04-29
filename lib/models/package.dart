@@ -9,10 +9,10 @@ class Package extends DetailItem {
 
   Package({
     required super.id,
-    required String super.mainImage,
-    required double super.price,
-    required String super.city,
-    required String super.country,
+    required super.mainImage,
+    required super.price,
+    required super.city,
+    required super.country,
     required this.days,
     required this.nights,
     super.feature,
@@ -21,7 +21,7 @@ class Package extends DetailItem {
     super.provider,
     super.rating,
     super.weather,
-    bool super.isFavorite = false,
+    super.isFavorite = false,
     super.imagesUrl,
     super.reviews,
     super.amenities,

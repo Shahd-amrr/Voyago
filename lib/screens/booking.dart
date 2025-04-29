@@ -1,18 +1,379 @@
 import 'package:flutter/material.dart';
-// Your theme colors here
+import 'package:go_router/go_router.dart';
+import 'package:table_calendar/table_calendar.dart';
+import '../database/dummyData.dart';
 
-class BookingScreen extends StatelessWidget {
-  const BookingScreen({super.key});
+class BookingScreen extends StatefulWidget {
+  final String itemID;
+  final String type;
+
+  const BookingScreen({super.key, required this.itemID, required this.type});
+
+  @override
+  State<BookingScreen> createState() => _BookingScreenState();
+}
+
+class _BookingScreenState extends State<BookingScreen> {
+  // Calendar state
+  DateTime _focusedDay = DateTime.now();
+  DateTime _checkInDate = DateTime.now();
+  late DateTime? _checkOutDate;
+  late int days;
+
+  // Other state variables remain the same
+  int _selectedHotelIndex = 1;
+  int _rooms = 1;
+  int _adults = 2;
+  int _children = 1;
+  late List<List<dynamic>> _hotelOptions;
+
+  @override
+  void initState() {
+    super.initState();
+    _hotelOptions = [
+      ['1', 'Al-Barni hotel', 50.0],
+      ['2', 'Adrar and azwar hotel', 75.0],
+      ['3', 'Siwa chali hotel', 60.0],
+    ];
+    days =
+        widget.type == "Package"
+            ? DummyData.dummyPackages
+                .firstWhere((package) => package.id == widget.itemID)
+                .days
+            : 1;
+    _checkOutDate =
+        widget.type == "Package"
+            ? _checkInDate.add(Duration(days: days))
+            : null;
+  }
+
+  double get _totalPrice {
+    final basePrice = _hotelOptions[_selectedHotelIndex][2];
+    return basePrice * _rooms * days;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Booking')),
-      body: const Center(
-        child: Text(
-          'Booking Screen',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+      backgroundColor: Colors.grey[100],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header remains the same
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Choose the Date',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 28),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              const Text(
+                'When do you want to travel ?',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+
+              // Replace custom calendar with TableCalendar
+              TableCalendar(
+                firstDay: DateTime.now(),
+                lastDay: DateTime(DateTime.now().year + 2),
+                focusedDay: _focusedDay,
+                rangeStartDay: _checkInDate,
+                rangeEndDay: _checkOutDate,
+                rangeSelectionMode: RangeSelectionMode.toggledOn,
+                //selectedDayPredicate: (day) => isSameDay(day, _selectedDate),
+                onDaySelected: (selectedDay, focusedDay) {
+                  if (_checkOutDate != null) {
+                    // First selection
+                    setState(() {
+                      _checkInDate = selectedDay;
+                      if (widget.type == "Package") {
+                        _checkOutDate = selectedDay.add(Duration(days: days));
+                      } else {
+                        _checkOutDate = null;
+                      }
+                    });
+                  } else if (selectedDay.isAfter(_checkInDate)) {
+                    // Second selection (end date)
+                    setState(() {
+                      if (widget.type == "Package") {
+                        _checkInDate = selectedDay;
+                        _checkOutDate = selectedDay.add(Duration(days: days));
+                      } else {
+                        _checkOutDate = selectedDay;
+                      }
+                    });
+                  } else {
+                    // New start date selected
+                    setState(() {
+                      _checkInDate = selectedDay;
+                      _checkOutDate = null;
+                    });
+                  }
+
+                  _focusedDay = focusedDay;
+                },
+                calendarStyle: CalendarStyle(
+                  rangeStartDecoration: BoxDecoration(
+                    color: Colors.purple[200],
+                    shape: BoxShape.circle,
+                  ),
+                  rangeEndDecoration: BoxDecoration(
+                    color: Colors.purple[200],
+                    shape: BoxShape.circle,
+                  ),
+                  withinRangeDecoration: BoxDecoration(
+                    color: Colors.purple[100],
+                    shape: BoxShape.circle,
+                  ),
+                  todayDecoration: BoxDecoration(
+                    color: Colors.blue[100],
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                headerStyle: HeaderStyle(
+                  formatButtonVisible: false,
+                  titleCentered: true,
+                  leftChevronIcon: Icon(
+                    Icons.chevron_left,
+                    color: Colors.purple,
+                  ),
+                  rightChevronIcon: Icon(
+                    Icons.chevron_right,
+                    color: Colors.purple,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              if (widget.type == "Package")
+                // Rest of the code remains the same
+                const Text(
+                  'Which hotel or camp you want to stay in?',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              if (widget.type == "Package") const SizedBox(height: 16),
+
+              if (widget.type == "Package")
+                // Hotel options
+                ...List.generate(_hotelOptions.length, (index) {
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedHotelIndex = index;
+                      });
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 16,
+                      ),
+                      decoration: BoxDecoration(
+                        color:
+                            _selectedHotelIndex == index
+                                ? Colors.purple[200]
+                                : Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Colors.grey[300]!, width: 1),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color:
+                                    _selectedHotelIndex == index
+                                        ? Colors.purple[700]!
+                                        : Colors.grey[400]!,
+                                width: 2,
+                              ),
+                              color:
+                                  _selectedHotelIndex == index
+                                      ? Colors.purple[700]
+                                      : Colors.white,
+                            ),
+                            child:
+                                _selectedHotelIndex == index
+                                    ? const Center(
+                                      child: Icon(
+                                        Icons.circle,
+                                        size: 12,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                    : null,
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            _hotelOptions[index][1], // Hotel name
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight:
+                                  _selectedHotelIndex == index
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              const SizedBox(height: 24),
+
+              if (widget.type != "Property")
+                // Quantity selectors
+                const Text(
+                  'How Many?',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              if (widget.type != "Property") const SizedBox(height: 16),
+
+              if (widget.type != "Property")
+                // Rooms
+                _buildQuantitySelector('Rooms', _rooms, 1, 5, (value) {
+                  setState(() {
+                    _rooms = value;
+                  });
+                }),
+              if (widget.type != "Property") const SizedBox(height: 12),
+
+              if (widget.type != "Property")
+                // Adults
+                _buildQuantitySelector('Adults', _adults, 1, _rooms * 3, (
+                  value,
+                ) {
+                  setState(() {
+                    _adults = value;
+                  });
+                }),
+              if (widget.type != "Property")
+                if (widget.type != "Property") const SizedBox(height: 12),
+
+              if (widget.type != "Property")
+                // Children
+                _buildQuantitySelector('Child', _children, 0, _adults * 2, (
+                  value,
+                ) {
+                  setState(() {
+                    _children = value;
+                  });
+                }),
+              if (widget.type != "Property") const SizedBox(height: 24),
+
+              // Total
+              Row(
+                children: [
+                  const Text(
+                    'Total',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '\$${_totalPrice.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // Next button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    // Handle booking confirmation
+                    context.push(
+                      '/confirmation/${widget.itemID}/${widget.type}',
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.purple[500],
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                  ),
+                  child: const Text('Next', style: TextStyle(fontSize: 18)),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  // Helper method to build quantity selectors
+  Widget _buildQuantitySelector(
+    String label,
+    int value,
+    int minValue,
+    int maxValue,
+    Function(int) onChanged,
+  ) {
+    return Row(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        const Spacer(),
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.purple[300]!),
+          ),
+          child: IconButton(
+            icon: Icon(Icons.add, size: 20, color: Colors.purple[500]),
+            padding: EdgeInsets.zero,
+            onPressed: value < maxValue ? () => onChanged(value + 1) : null,
+          ),
+        ),
+        Container(
+          width: 40,
+          margin: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            value.toString(),
+            style: const TextStyle(fontSize: 18),
+            textAlign: TextAlign.center,
+          ),
+        ),
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.purple[300]!),
+          ),
+          child: IconButton(
+            icon: Icon(Icons.remove, size: 20, color: Colors.purple[500]),
+            padding: EdgeInsets.zero,
+            onPressed: value > minValue ? () => onChanged(value - 1) : null,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -4,9 +4,12 @@ import '../models/package.dart';
 import '../models/hotel.dart';
 import '../models/RentalProperty.dart';
 import '../database/dummyData.dart';
+import '../cards/hotelCard.dart';
+import '../cards/packageCard.dart';
+import '../cards/propertyCard.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({Key? key}) : super(key: key);
+  const SearchScreen({super.key});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -17,7 +20,8 @@ class _SearchScreenState extends State<SearchScreen> {
   String _searchQuery = '';
   bool _isLoading = false;
 
-  // Results
+  Map<String, dynamic>? _filters;
+
   List<Package> _packageResults = [];
   List<Hotel> _hotelResults = [];
   List<Property> _rentalResults = [];
@@ -25,7 +29,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    _searchController.text = 'California'; // Default search term
+    _searchController.text = '';
     _performSearch();
   }
 
@@ -38,61 +42,110 @@ class _SearchScreenState extends State<SearchScreen> {
   void _performSearch() {
     setState(() {
       _isLoading = true;
-      _searchQuery = _searchController.text;
+      _searchQuery = _searchController.text.toLowerCase();
     });
 
-    // In a real app, these would be actual search queries to your database
-    // For now, we'll simulate search results
     _fetchPackages();
     _fetchHotels();
     _fetchRentals();
   }
 
   void _fetchPackages() async {
-    try {
-      // Simulate network delay
-      await Future.delayed(const Duration(milliseconds: 500));
+    await Future.delayed(const Duration(milliseconds: 500));
 
-      // In a real app, this would be a filtered query
-      // For now, we'll use mock data
-      setState(() {
-        _packageResults = [DummyData.dummyPackages[0]];
-      });
-    } catch (e) {
-      print('Error fetching packages: $e');
-    }
+    final filtered =
+        DummyData.dummyPackages.where((pkg) {
+          if (_searchQuery.isNotEmpty &&
+              !pkg.title.toLowerCase().contains(_searchQuery) &&
+              !pkg.provider.toLowerCase().contains(_searchQuery))
+            return false;
+
+          if (_filters?['types'] != null &&
+              !_filters!['types'].contains('Packages'))
+            return false;
+
+          if (_filters?['tourismCompany'] != null &&
+              pkg.provider != _filters!['tourismCompany'])
+            return false;
+
+          if (_filters?['days'] != null &&
+              pkg.duration as double < _filters!['days'])
+            return false;
+
+          if (_filters?['priceRange'] != null &&
+              (pkg.price < _filters!['priceRange'][0] ||
+                  pkg.price > _filters!['priceRange'][1]))
+            return false;
+
+          return true;
+        }).toList();
+
+    setState(() {
+      _packageResults = filtered;
+    });
   }
 
   void _fetchHotels() async {
-    try {
-      // Simulate network delay
-      await Future.delayed(const Duration(milliseconds: 700));
+    await Future.delayed(const Duration(milliseconds: 700));
 
-      // In a real app, this would be a filtered query
-      setState(() {
-        _hotelResults = [DummyData.dummyHotels[0]];
-      });
-    } catch (e) {
-      print('Error fetching hotels: $e');
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
+    final filtered =
+        DummyData.dummyHotels.where((hotel) {
+          if (_searchQuery.isNotEmpty &&
+              !hotel.title.toLowerCase().contains(_searchQuery) &&
+              !hotel.location.toLowerCase().contains(_searchQuery))
+            return false;
+
+          if (_filters?['types'] != null &&
+              !_filters!['types'].contains('Hotels'))
+            return false;
+
+          if (_filters?['priceRange'] != null &&
+              (hotel.price < _filters!['priceRange'][0] ||
+                  hotel.price > _filters!['priceRange'][1]))
+            return false;
+
+          if (_filters?['days'] != null &&
+              /*hotel.minStayDays*/ 1 < _filters!['days'])
+            return false;
+
+          return true;
+        }).toList();
+
+    setState(() {
+      _hotelResults = filtered;
+      _isLoading = false;
+    });
   }
 
   void _fetchRentals() async {
-    try {
-      // Simulate network delay
-      await Future.delayed(const Duration(milliseconds: 600));
+    await Future.delayed(const Duration(milliseconds: 600));
 
-      // In a real app, this would be a filtered query
-      setState(() {
-        _rentalResults = [DummyData.dummyProperties[0]];
-      });
-    } catch (e) {
-      print('Error fetching rentals: $e');
-    }
+    final filtered =
+        DummyData.dummyProperties.where((rental) {
+          if (_searchQuery.isNotEmpty &&
+              !rental.title.toLowerCase().contains(_searchQuery) &&
+              !rental.location.toLowerCase().contains(_searchQuery))
+            return false;
+
+          if (_filters?['types'] != null &&
+              !_filters!['types'].contains('Rentals'))
+            return false;
+
+          if (_filters?['priceRange'] != null &&
+              (rental.price < _filters!['priceRange'][0] ||
+                  rental.price > _filters!['priceRange'][1]))
+            return false;
+
+          if (_filters?['days'] != null &&
+              /*rental.minimumStay*/ 1 < _filters!['days'])
+            return false;
+
+          return true;
+        }).toList();
+
+    setState(() {
+      _rentalResults = filtered;
+    });
   }
 
   @override
@@ -102,16 +155,9 @@ class _SearchScreenState extends State<SearchScreen> {
       backgroundColor: Colors.grey[100],
       body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Search input
             Padding(
-              padding: const EdgeInsets.only(
-                top: 22.0,
-                //bottom: 0.0,
-                right: 16,
-                left: 16,
-              ),
+              padding: const EdgeInsets.only(top: 22.0, left: 16, right: 16),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
@@ -137,79 +183,94 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                     IconButton(
                       icon: Icon(Icons.tune, color: Colors.purple[400]),
-                      onPressed: () {
-                        // Show filter options
-                        context.push('/filters');
+                      onPressed: () async {
+                        final result = await context.push<Map<String, dynamic>>(
+                          '/filters',
+                        );
+                        if (result != null && mounted) {
+                          setState(() {
+                            _filters = result;
+                          });
+                          _performSearch();
+                        }
                       },
                     ),
                   ],
                 ),
               ),
             ),
-
-            // Results
             Expanded(
               child:
                   _isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : SingleChildScrollView(
+                        padding: const EdgeInsets.all(16.0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Packages section
                             if (_packageResults.isNotEmpty) ...[
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 16.0,
-                                  top: 24.0,
-                                  bottom: 8.0,
-                                ),
-                                child: Text(
-                                  'Packages',
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.purple[700],
-                                  ),
-                                ),
+                              _sectionTitle('Packages'),
+                              ListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: _packageResults.length,
+                                itemBuilder: (context, index) {
+                                  final pkg = _packageResults[index];
+                                  return PackageCard(
+                                    id: pkg.id,
+                                    image: pkg.mainImage,
+                                    title: pkg.title,
+                                    top: pkg.provider,
+                                    buttom: pkg.duration,
+                                    onTap: () {
+                                      context.push(
+                                        '/details/${pkg.id}/Package',
+                                      );
+                                    },
+                                  );
+                                },
                               ),
                             ],
-
-                            // Hotels section
                             if (_hotelResults.isNotEmpty) ...[
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 16.0,
-                                  top: 24.0,
-                                  bottom: 8.0,
-                                ),
-                                child: Text(
-                                  'Hotels',
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.purple[700],
-                                  ),
-                                ),
+                              _sectionTitle('Hotels'),
+                              ListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: _hotelResults.length,
+                                itemBuilder: (context, index) {
+                                  final hotel = _hotelResults[index];
+                                  return HotelCard(
+                                    id: hotel.id,
+                                    image: hotel.mainImage,
+                                    rating: hotel.rating,
+                                    title: hotel.title,
+                                    subTitle: hotel.address(),
+                                    onTap: () {
+                                      context.push(
+                                        '/details/${hotel.id}/Hotel',
+                                      );
+                                    },
+                                  );
+                                },
                               ),
                             ],
-
-                            // Rentals section
                             if (_rentalResults.isNotEmpty) ...[
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 16.0,
-                                  top: 24.0,
-                                  bottom: 8.0,
-                                ),
-                                child: Text(
-                                  'Rentals',
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.purple[700],
-                                  ),
-                                ),
+                              _sectionTitle('Rentals'),
+                              ListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: _rentalResults.length,
+                                itemBuilder: (context, index) {
+                                  final rental = _rentalResults[index];
+                                  return PropertyCard(
+                                    property: rental,
+                                    onTap: () {
+                                      context.push(
+                                        '/details/${rental.id}/Property',
+                                      );
+                                    },
+                                  );
+                                },
                               ),
                             ],
                             const SizedBox(height: 24),
@@ -218,6 +279,20 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0, top: 24.0, bottom: 8.0),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: Colors.purple[700],
         ),
       ),
     );

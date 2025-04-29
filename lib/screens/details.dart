@@ -288,7 +288,7 @@ class _DetailScreenState extends State<DetailScreen> {
       child: ElevatedButton(
         onPressed: () {
           /* Booking logic */
-          context.push('/booking');
+          context.push('/booking/${item.id}/${item.runtimeType}');
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.Plum,

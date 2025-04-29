@@ -3,20 +3,20 @@ import 'review.dart';
 
 class Hotel extends DetailItem {
   Hotel({
-    required String super.id,
-    required String super.mainImage,
-    required String super.name,
-    required String super.location,
-    required double super.price,
-    required double super.rating,
-    String super.description,
+    required super.id,
+    required super.mainImage,
+    required super.name,
+    required super.location,
+    required super.price,
+    required super.rating,
+    super.description,
     super.provider,
     super.weather,
-    bool super.isFavorite = false,
+    super.isFavorite = false,
     super.imagesUrl,
     super.reviews,
     super.amenities,
-  }) ;
+  });
 
   factory Hotel.fromMap(Map<String, dynamic> map) {
     return DetailItem.fromMap(

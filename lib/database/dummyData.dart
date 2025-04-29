@@ -7,10 +7,10 @@ class DummyData {
   static List<Package> dummyPackages = [
     Package(
       id: "p1",
-      mainImageUrl:
+      mainImage:
           "https://whitedeserttour.com/wp-content/uploads/2021/12/IMG_20211201_144023.jpg",
       price: 1899.99,
-      title: "Bali Beach Resort",
+      name: "Bali Beach Resort",
       city: "Bali",
       country: "Indonesia",
       days: 7,
@@ -81,10 +81,10 @@ class DummyData {
     ),
     Package(
       id: "p2",
-      mainImageUrl:
+      mainImage:
           "https://ma.visamiddleeast.com/dam/VCOM/regional/cemea/generic-cemea/travel-with-visa/destinations/paris/marquee-travel-paris-800x450.jpg",
       price: 2999.50,
-      title: "Paris Tour",
+      name: "Paris Tour",
       city: "Paris",
       country: "France",
       days: 8,
@@ -135,10 +135,10 @@ class DummyData {
     ),
     Package(
       id: "p3",
-      mainImageUrl:
+      mainImage:
           "https://www.agoda.com/wp-content/uploads/2024/12/Bali-featured.jpg",
       price: 2999.50,
-      title: 'Tabanan Hotel',
+      name: 'Tabanan Hotel',
       city: "Seminyak, Bali",
       country: "Indonesia",
       feature: '1.2 miles from city center',
@@ -195,7 +195,7 @@ class DummyData {
       id: "h1",
       name: "The London West Hollywood at Beverly",
       location: "West Hollywood, California",
-      mainImageUrl:
+      mainImage:
           "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/17/94/ce/the-london-west-hollywood.jpg?w=900&h=-1&s=1",
       rating: 4.7,
       price: 299.99,
@@ -206,7 +206,7 @@ class DummyData {
       id: "h2",
       name: "Travelodge London City",
       location: "London, England",
-      mainImageUrl:
+      mainImage:
           "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/17/bb/85/exterior.jpg?w=900&h=500&s=1",
       rating: 4.2,
       price: 149.50,
@@ -217,7 +217,7 @@ class DummyData {
       id: "h3",
       name: "Crowne plaza istanbule-Florya,An lhg Hotel",
       location: "Istanbule,Turkiye",
-      mainImageUrl:
+      mainImage:
           "https://imgcy.trivago.com/c_fill,d_dummy.jpeg,e_sharpen:60,f_auto,h_534,q_40,w_800/partner-images/ae/f6/328fb134eb0b6d1f5cdab0988c1fb4b97af9cb25e9a6dffbcb642a8f9da6.jpeg",
       rating: 4.2,
       price: 166.6,
@@ -228,7 +228,7 @@ class DummyData {
       id: "h4",
       name: "Grand Hotel Seeschlösschen Sea Retreat & SPA",
       location: "Schleswig-Holstein, Germany",
-      mainImageUrl: "https://example.com/travelodge.jpg",
+      mainImage: "https://example.com/travelodge.jpg",
       rating: 4.2,
       price: 166.6,
       amenities: ["Breakfast", "24/7 Front Desk", "Pet Friendly"],
@@ -239,7 +239,7 @@ class DummyData {
       id: "h5",
       name: "Hotel Clover Asoke",
       location: "Bangkok 10110, Thailand",
-      mainImageUrl: "https://example.com/travelodge.jpg",
+      mainImage: "https://example.com/travelodge.jpg",
       rating: 5,
       price: 1800,
       amenities: ["Breakfast", "24/7 Front Desk", "Pet Friendly"],
@@ -252,12 +252,12 @@ class DummyData {
   static final List<Property> dummyProperties = [
     Property(
       id: "1",
-      title: "Private Room in apartment Luxury, Clean...",
+      name: "Private Room in apartment Luxury, Clean...",
       bedrooms: 1,
       sleeps: 2,
       bathrooms: 1,
       price: 300.00,
-      mainImageUrl:
+      mainImage:
           "https://cf.bstatic.com/xdata/images/hotel/max1024x768/197661960.jpg?k=d3bfc41559cec51cebde94f8f81d35e691b6eb487743bce63d74c564c50e5cb0&o=&hp=1",
       rating: 4.5,
       location: "DreamPark",
@@ -265,23 +265,23 @@ class DummyData {
     ),
     Property(
       id: "2",
-      title: "Waterfront Penthouse Apt. with a Stunning View...",
+      name: "Waterfront Penthouse Apt. with a Stunning View...",
       bedrooms: 4,
       sleeps: 10,
       bathrooms: 2,
       price: 500.13,
-      mainImageUrl: "https://example.com/penthouse.jpg",
+      mainImage: "https://example.com/penthouse.jpg",
       rating: 4.8,
       location: "456 Ocean Avenue, City",
     ),
     Property(
       id: "3",
-      title: "Stunning! 5- 4 BR-Oceanfront-Apartment...",
+      name: "Stunning! 5- 4 BR-Oceanfront-Apartment...",
       bedrooms: 4,
       sleeps: 10,
       bathrooms: 2,
       price: 300.60,
-      mainImageUrl:
+      mainImage:
           "https://media.vrbo.com/lodging/39000000/38750000/38743700/38743669/d414c0fe.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill",
       rating: 4.2,
       location: "456 Ocean Avenue, City",

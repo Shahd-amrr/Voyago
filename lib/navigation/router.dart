@@ -3,6 +3,7 @@ import 'home.dart';
 import '../screens/allScreens.dart';
 import '../screens/packages.dart';
 import 'homeNavigation.dart';
+import '../models/user.dart';
 
 final GoRouter router = GoRouter(
   initialLocation: '/home/hot-deals',
@@ -96,22 +97,37 @@ final GoRouter router = GoRouter(
           },
         ),
         GoRoute(
-          path: '/booking',
-          builder: (context, state) => const BookingScreen(),
+          path: '/booking/:id/:type',
+          builder: (context, state) {
+            return BookingScreen(
+              itemID: state.pathParameters['id']!,
+              type: state.pathParameters['type']!,
+            );
+          },
         ),
         GoRoute(
-          path: '/confirmation',
-          builder: (context, state) => const ConfirmationScreen(),
-        ),
-        GoRoute(
-          path: '/booking',
-          builder: (context, state) => const BookingScreen(),
+          path: '/confirmation/:id/:type',
+          builder: (context, state) {
+            return ConfirmationScreen(
+              itemID: state.pathParameters['id']!,
+              type: state.pathParameters['type']!,
+              // user: state.extra as User,
+            );
+          },
         ),
         GoRoute(
           path: '/payment',
           builder: (context, state) => const PaymentScreen(),
         ),
-        GoRoute(path: '/done', builder: (context, state) => const DoneScreen()),
+        GoRoute(
+          path: '/done/:title/:subtitle',
+          builder: (context, state) {
+            return DoneScreen(
+              title: state.pathParameters['title']!,
+              subtitle: state.pathParameters['subtitle']!,
+            );
+          },
+        ),
       ],
     ),
   ],

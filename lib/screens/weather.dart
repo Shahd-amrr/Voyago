@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme.dart';
 
 // Create type-safe models for your weather data
 class DailyWeather {
