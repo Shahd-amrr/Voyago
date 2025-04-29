@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../cards/suggestionCard.dart';
 import '../database/dummyData.dart';
+import '../theme.dart';
 
 // Example tab content
 class HotDeals extends StatelessWidget {
@@ -63,6 +65,27 @@ class HotDeals extends StatelessWidget {
                   'https://media.cntraveller.com/photos/6343df288d5d266e2e66f082/16:9/w_2560%2Cc_limit/tokyoGettyImages-1031467664.jpeg',
                 ),
               ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8.0),
+            child: ElevatedButton(
+              onPressed: () {
+                context.push('/customize');
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.Plum,
+                foregroundColor: AppColors.SmokyWhite,
+                minimumSize: Size(double.infinity, 50),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+              ),
+              child: const Text(
+                'Build your own trip',
+                style: TextStyle(fontSize: 18),
+              ),
             ),
           ),
         ],

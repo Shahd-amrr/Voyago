@@ -81,7 +81,7 @@ final GoRouter router = GoRouter(
         ),
         GoRoute(
           path: '/customize',
-          builder: (context, state) => const CustomizeScreen(),
+          builder: (context, state) => const CustomizationScreen(),
         ),
         GoRoute(
           path: '/suggestion',
