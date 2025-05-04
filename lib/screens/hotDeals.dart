@@ -31,8 +31,8 @@ class HotDeals extends StatelessWidget {
             id: "p3",
             type: "Package",
             image: suggestionDeal.mainImage,
-            title: suggestionDeal.title,
-            subTitle: suggestionDeal.subTitle(),
+            title: suggestionDeal.name,
+            subTitle: suggestionDeal.address,
           ),
           const SizedBox(height: 32),
 

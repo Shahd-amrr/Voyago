@@ -17,7 +17,7 @@ class HotelsScreen extends StatelessWidget {
             id: DummyData.dummyHotels[index].id,
             image: DummyData.dummyHotels[index].mainImage,
             title: DummyData.dummyHotels[index].name,
-            subTitle: DummyData.dummyHotels[index].address(),
+            subTitle: DummyData.dummyHotels[index].address,
             rating: DummyData.dummyHotels[index].rating,
             onTap: () {
               // Add tap handling if needed

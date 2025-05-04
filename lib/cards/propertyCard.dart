@@ -78,7 +78,7 @@ class PropertyCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      property.title,
+                      property.name,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -121,14 +121,14 @@ class PropertyCard extends StatelessWidget {
                     GestureDetector(
                       onTap: () async {
                         final url =
-                            'https://maps.google.com/?q=${property.location}';
+                            'https://maps.google.com/?q=${property.locationLink}';
                         if (await canLaunch(url)) {
                           await launch(url);
                         }
                       },
                       child: Row(
                         children: [
-                          chooseIcon('location', property.location),
+                          chooseIcon('location', property.locationLink),
                           const SizedBox(width: 4),
                           Text(
                             'View on Maps',

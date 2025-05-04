@@ -56,8 +56,8 @@ class _SearchScreenState extends State<SearchScreen> {
     final filtered =
         DummyData.dummyPackages.where((pkg) {
           if (_searchQuery.isNotEmpty &&
-              !pkg.title.toLowerCase().contains(_searchQuery) &&
-              !pkg.provider.toLowerCase().contains(_searchQuery))
+              pkg.name.toLowerCase().contains(_searchQuery) &&
+              pkg.provider.toLowerCase().contains(_searchQuery))
             return false;
 
           if (_filters?['types'] != null &&
@@ -91,8 +91,8 @@ class _SearchScreenState extends State<SearchScreen> {
     final filtered =
         DummyData.dummyHotels.where((hotel) {
           if (_searchQuery.isNotEmpty &&
-              !hotel.title.toLowerCase().contains(_searchQuery) &&
-              !hotel.location.toLowerCase().contains(_searchQuery))
+              hotel.name.toLowerCase().contains(_searchQuery) &&
+              hotel.address.toLowerCase().contains(_searchQuery))
             return false;
 
           if (_filters?['types'] != null &&
@@ -123,8 +123,8 @@ class _SearchScreenState extends State<SearchScreen> {
     final filtered =
         DummyData.dummyProperties.where((rental) {
           if (_searchQuery.isNotEmpty &&
-              !rental.title.toLowerCase().contains(_searchQuery) &&
-              !rental.location.toLowerCase().contains(_searchQuery))
+              rental.name.toLowerCase().contains(_searchQuery) &&
+              rental.address.toLowerCase().contains(_searchQuery))
             return false;
 
           if (_filters?['types'] != null &&
@@ -219,7 +219,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   return PackageCard(
                                     id: pkg.id,
                                     image: pkg.mainImage,
-                                    title: pkg.title,
+                                    title: pkg.name,
                                     top: pkg.provider,
                                     buttom: pkg.duration,
                                     onTap: () {
@@ -243,8 +243,8 @@ class _SearchScreenState extends State<SearchScreen> {
                                     id: hotel.id,
                                     image: hotel.mainImage,
                                     rating: hotel.rating,
-                                    title: hotel.title,
-                                    subTitle: hotel.address(),
+                                    title: hotel.name,
+                                    subTitle: hotel.address,
                                     onTap: () {
                                       context.push(
                                         '/details/${hotel.id}/Hotel',

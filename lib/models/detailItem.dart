@@ -1,4 +1,5 @@
 import 'review.dart';
+import 'package:intl/intl.dart';
 
 abstract class DetailItem {
   final String id;
@@ -7,60 +8,56 @@ abstract class DetailItem {
   String provider;
   double rating;
   String weather;
-  String location;
+  String mobilNumber;
   bool isFavorite = false;
   double price;
   String description;
   String city;
   String country;
-  String feature;
   List<String> imagesUrl;
   List<Review> reviews;
   List<String> amenities;
-  List<String> inclusions;
-  List<String> itinerary;
+  bool isAvailable = true;
+  final String createdAt = DateFormat('dd/MM/yyyy').format(DateTime.now());
 
   DetailItem({
     required this.id,
     this.mainImage = "",
     this.name = "",
     this.provider = "",
-    this.rating = 0.0,
+    this.rating = 0.0, // hytshal m3 database
     this.weather = "",
-    this.location = "",
     this.isFavorite = false,
     this.price = 0.0,
     this.description = "",
     this.imagesUrl = const [],
     this.reviews = const [],
     this.amenities = const [],
-    this.inclusions = const [],
-    this.itinerary = const [],
     this.city = "",
     this.country = "",
-    this.feature = "",
+    this.mobilNumber = "",
+    this.isAvailable = true,
   });
 
   Map<String, dynamic> toMap() {
     return {
       'id': id,
       'mainImage': mainImage,
-
+      'name': name,
       'provider': provider,
       'rating': rating,
       'weather': weather,
-      'location': location,
       'isFavorite': isFavorite,
       'price': price,
       'description': description,
       'imagesUrl': imagesUrl,
       'reviews': reviews.map((review) => review.toMap()).toList(),
       'amenities': amenities,
-      'inclusions': inclusions,
-      'itinerary': itinerary,
       'city': city,
       'country': country,
-      'feature': feature,
+      'mobilNumber': mobilNumber,
+      'isAvailable': isAvailable,
+      'createdAt': createdAt,
     };
   }
 
@@ -68,21 +65,30 @@ abstract class DetailItem {
     Map<String, dynamic> map,
     T Function(Map<String, dynamic>) creator,
   ) {
+    map['reviews'] = (map['reviews'] as List)
+        .map((reviewMap) => Review.fromMap(reviewMap as Map<String, dynamic>))
+        .toList();
+    map['createdAt'] = DateTime.parse(map['createdAt'] as String);
     return creator(map);
   }
 
   void addReview(Review review) {
-    reviews;
     reviews.add(review);
   }
 
-  String subTitle() {
-    return "${address()}\n$feature";
+  String get address => "$city, $country";
+  
+  double get averageRating {
+    if (reviews.isEmpty) return 0.0;
+    double sum = reviews.fold(0.0, (prev, review) => prev + review.rating);
+    return sum / reviews.length;
   }
 
-  String address() {
-    return "$city, $country";
+  void toggleFavorite() {
+    isFavorite = !isFavorite;
   }
 
-  String get title => name;
+  void updateAvailability(bool available) {
+    isAvailable = available;
+  }
 }

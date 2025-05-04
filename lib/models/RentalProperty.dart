@@ -5,24 +5,32 @@ class Property extends DetailItem {
   final int bedrooms;
   final int sleeps;
   final int bathrooms;
+  final String locationLink;
+  final double securityDeposit;
 
   Property({
     required super.id,
     required super.mainImage,
     required super.name,
     required super.price,
-    required super.location,
-    required super.rating,
-    super.description,
-    super.provider,
-    super.weather,
-    super.isFavorite = false,
-    super.imagesUrl,
-    super.reviews,
-    super.amenities,
+    required super.city,
+    required super.country,
+    required this.locationLink,
     required this.bedrooms,
     required this.sleeps,
     required this.bathrooms,
+    required this.securityDeposit,
+    super.rating, // hytshal m3 database
+    super.description,
+    super.provider,
+    super.weather,
+    super.mobilNumber,
+    super.isFavorite = false,
+    super.isAvailable=true,
+    super.imagesUrl,
+    super.reviews,
+    super.amenities,
+
   });
 
   factory Property.fromMap(Map<String, dynamic> map) {
@@ -33,21 +41,24 @@ class Property extends DetailItem {
         mainImage: map['mainImage'] ?? '',
         name: map['name'] ?? '',
         price: (map['price'] ?? 0.0).toDouble(),
-        location: map['location'] ?? '',
+        locationLink: map['location'] ?? '',
         rating: (map['rating'] ?? 0.0).toDouble(),
         description: map['description'],
         provider: map['provider'],
         weather: map['weather'],
+        mobilNumber: map['mobilNumber'],
         isFavorite: map['isFavorite'] ?? false,
+        isAvailable: map['isAvailable'] ?? true,
         imagesUrl: List<String>.from(map['imagesUrl'] ?? []),
-        reviews:
-            (map['reviews'] as List)
-                .map((review) => Review.fromMap(review))
-                .toList(),
+        reviews: List<Review>.from(
+            (map['reviews'] ?? []).map((review) => Review.fromMap(review))),
         amenities: List<String>.from(map['amenities'] ?? []),
         bedrooms: map['bedrooms'] ?? 0,
         sleeps: map['sleeps'] ?? 0,
         bathrooms: map['bathrooms'] ?? 0,
+        city: map['destination'] ?? '',
+        country: map['country'] ?? '',
+        securityDeposit: (map['securityDeposit'] ?? 0.0).toDouble(),
       ),
     );
   }
@@ -65,10 +76,4 @@ class Property extends DetailItem {
 
   String get propertyDetails =>
       '$bedrooms bedrooms • Sleeps $sleeps • $bathrooms bathrooms';
-
-  @override
-  void addReview(Review review) {
-    super.reviews;
-    super.reviews.add(review);
-  }
 }

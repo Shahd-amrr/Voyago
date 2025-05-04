@@ -37,7 +37,7 @@ class SavedScreen extends StatelessWidget {
                 (pkg) => PackageCard(
                   id: pkg.id,
                   image: pkg.mainImage,
-                  title: pkg.title,
+                  title: pkg.name,
                   top: pkg.provider,
                   buttom: pkg.duration,
                   onTap: () {
@@ -57,8 +57,8 @@ class SavedScreen extends StatelessWidget {
                   id: hotel.id,
                   image: hotel.mainImage,
                   rating: hotel.rating,
-                  title: hotel.title,
-                  subTitle: hotel.address(),
+                  title: hotel.name,
+                  subTitle: hotel.address,
                   onTap: () {
                     // Add tap handling if needed
                     context.push('/details/${hotel.id}/Hotel');

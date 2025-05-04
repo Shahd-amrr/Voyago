@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:voyago/cards/hotelCard.dart';
 import 'package:voyago/cards/propertyCard.dart';
+import 'package:intl/intl.dart';
 import '../models/detailItem.dart'; // <-- Use the generic interface
 import '../models/package.dart';
 import '../models/review.dart';
@@ -73,7 +74,7 @@ class _DetailScreenState extends State<DetailScreen> {
       rating: 5,
       userAvatar: 'https://example.com/avatar.jpg',
       comment: _commentController.text,
-      createdAt: DateTime.now(),
+      createdAt: DateTime.now().toIso8601String(),
       images: _selectedImages,
     );
 
@@ -234,7 +235,7 @@ class _DetailScreenState extends State<DetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.title,
+                item.name,
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -242,7 +243,7 @@ class _DetailScreenState extends State<DetailScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                item.location,
+                item.provider,
                 style: TextStyle(fontSize: 16, color: AppColors.Fedora),
               ),
             ],
@@ -462,9 +463,9 @@ class _DetailScreenState extends State<DetailScreen> {
                   return PackageCard(
                     id: items[index].id,
                     image: items[index].mainImage,
-                    title: items[index].title,
-                    top: items[index].provider,
-                    buttom: (items[index] as Package).duration,
+                    title: (items[index]as Package).middle,
+                    top: (items[index]as Package).top,
+                    buttom: (items[index]as Package).buttom,
                     onTap: () {
                       context.push('/details/${items[index].id}');
                     },
@@ -473,8 +474,8 @@ class _DetailScreenState extends State<DetailScreen> {
                   return HotelCard(
                     id: items[index].id,
                     image: items[index].mainImage,
-                    title: items[index].title,
-                    subTitle: items[index].address(),
+                    title: items[index].name,
+                    subTitle: items[index].address,
                     rating: items[index].rating,
                     onTap: () {
                       context.push('/details/${items[index].id}');
@@ -634,9 +635,11 @@ class _DetailScreenState extends State<DetailScreen> {
   Widget _buildReviewsList(DetailItem item) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final sortedReviews = List<Review>.from(item.reviews)
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        final dateFormat = DateFormat('dd/MM/yyyy');
 
+final sortedReviews = List<Review>.from(item.reviews)
+  ..sort((a, b) =>
+      dateFormat.parse(b.createdAt).compareTo(dateFormat.parse(a.createdAt)));
         return ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: sortedReviews.length > 3 ? 400 : double.infinity,

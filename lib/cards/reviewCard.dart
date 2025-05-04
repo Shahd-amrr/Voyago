@@ -39,7 +39,7 @@ class ReviewCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      timeago.format(review.createdAt),
+                      timeago.format(DateTime.parse(review.createdAt)),
                       style: TextStyle(color: Colors.grey[600], fontSize: 12),
                     ),
                   ],

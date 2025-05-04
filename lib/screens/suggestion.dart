@@ -52,8 +52,8 @@ class SuggestionScreen extends StatelessWidget {
               SuggestionCard(
                 image: similarPackage.mainImage,
                 id: similarPackage.id,
-                title: similarPackage.title,
-                subTitle: similarPackage.subTitle(),
+                title: similarPackage.name,
+                subTitle: similarPackage.address,
               ),
 
               const SizedBox(height: 16),
