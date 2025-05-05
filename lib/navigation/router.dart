@@ -128,6 +128,13 @@ final GoRouter router = GoRouter(
             );
           },
         ),
+        GoRoute(
+          path: '/transportationResult',
+          builder:
+              (context, state) => TransportationResultScreen(
+                selectedTransport: state.extra as List<String>,
+              ),
+        ),
       ],
     ),
   ],
