@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/review.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:intl/intl.dart';
 
 class ReviewCard extends StatelessWidget {
   final Review review;
@@ -39,7 +40,9 @@ class ReviewCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      timeago.format(DateTime.parse(review.createdAt)),
+                      timeago.format(
+                        DateFormat('dd/MM/yyyy').parse(review.createdAt),
+                      ),
                       style: TextStyle(color: Colors.grey[600], fontSize: 12),
                     ),
                   ],

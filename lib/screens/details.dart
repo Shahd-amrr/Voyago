@@ -68,13 +68,13 @@ class _DetailScreenState extends State<DetailScreen> {
     if (_commentController.text.isEmpty) return;
 
     final newReview = Review(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: "1",
       userId: 'current_user',
       userName: 'Current User',
       rating: 5,
       userAvatar: 'https://example.com/avatar.jpg',
       comment: _commentController.text,
-      createdAt: DateTime.now().toIso8601String(),
+      createdAt: DateFormat('dd/MM/yyyy').format(DateTime.now()),
       images: _selectedImages,
     );
 
@@ -463,9 +463,9 @@ class _DetailScreenState extends State<DetailScreen> {
                   return PackageCard(
                     id: items[index].id,
                     image: items[index].mainImage,
-                    title: (items[index]as Package).middle,
-                    top: (items[index]as Package).top,
-                    buttom: (items[index]as Package).buttom,
+                    title: (items[index] as Package).middle,
+                    top: (items[index] as Package).top,
+                    buttom: (items[index] as Package).buttom,
                     onTap: () {
                       context.push('/details/${items[index].id}');
                     },
@@ -637,9 +637,11 @@ class _DetailScreenState extends State<DetailScreen> {
       builder: (context, constraints) {
         final dateFormat = DateFormat('dd/MM/yyyy');
 
-final sortedReviews = List<Review>.from(item.reviews)
-  ..sort((a, b) =>
-      dateFormat.parse(b.createdAt).compareTo(dateFormat.parse(a.createdAt)));
+        final sortedReviews = List<Review>.from(item.reviews)..sort(
+          (a, b) => dateFormat
+              .parse(b.createdAt)
+              .compareTo(dateFormat.parse(a.createdAt)),
+        );
         return ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: sortedReviews.length > 3 ? 400 : double.infinity,

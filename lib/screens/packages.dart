@@ -11,7 +11,7 @@ class PackagesScreen extends StatelessWidget {
     return ListView.builder(
       shrinkWrap: true,
       padding: const EdgeInsets.symmetric(vertical: 16),
-      physics: const NeverScrollableScrollPhysics(),
+      // Remove NeverScrollableScrollPhysics to enable scrolling
       itemCount: DummyData.dummyPackages.length,
       itemBuilder:
           (context, index) => PackageCard(
