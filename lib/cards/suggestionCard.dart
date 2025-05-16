@@ -49,6 +49,14 @@ class SuggestionCard extends StatelessWidget {
                 height: 200,
                 width: double.infinity,
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 200,
+                    width: double.infinity,
+                    color: AppColors.Platinum,
+                    child: const Icon(Icons.image, color: AppColors.Fedora),
+                  );
+                },
               ),
             ),
             Padding(
@@ -67,7 +75,7 @@ class SuggestionCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   const SizedBox(height: 4),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
                         child: Text(

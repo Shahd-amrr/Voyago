@@ -8,7 +8,7 @@ abstract class DetailItem {
   String provider;
   double rating;
   String weather;
-  String mobilNumber;
+  String mobileNumber;
   bool isFavorite = false;
   double price;
   String description;
@@ -35,7 +35,7 @@ abstract class DetailItem {
     this.amenities = const [],
     this.city = "",
     this.country = "",
-    this.mobilNumber = "",
+    this.mobileNumber = "",
     this.isAvailable = true,
   });
 
@@ -55,7 +55,7 @@ abstract class DetailItem {
       'amenities': amenities,
       'city': city,
       'country': country,
-      'mobilNumber': mobilNumber,
+      'mobileNumber': mobileNumber,
       'isAvailable': isAvailable,
       'createdAt': createdAt,
     };
@@ -65,9 +65,12 @@ abstract class DetailItem {
     Map<String, dynamic> map,
     T Function(Map<String, dynamic>) creator,
   ) {
-    map['reviews'] = (map['reviews'] as List)
-        .map((reviewMap) => Review.fromMap(reviewMap as Map<String, dynamic>))
-        .toList();
+    map['reviews'] =
+        (map['reviews'] as List)
+            .map(
+              (reviewMap) => Review.fromMap(reviewMap as Map<String, dynamic>),
+            )
+            .toList();
     map['createdAt'] = DateTime.parse(map['createdAt'] as String);
     return creator(map);
   }
@@ -77,7 +80,7 @@ abstract class DetailItem {
   }
 
   String get address => "$city, $country";
-  
+
   double get averageRating {
     if (reviews.isEmpty) return 0.0;
     double sum = reviews.fold(0.0, (prev, review) => prev + review.rating);

@@ -65,7 +65,7 @@ final GoRouter router = GoRouter(
         ),
         GoRoute(
           path: '/profile',
-          builder: (context, state) => const ProfileScreen(),
+          builder: (context, state) => const ProfileOrSignIn(),
         ),
         GoRoute(
           path: '/addRent',

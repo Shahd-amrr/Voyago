@@ -106,6 +106,13 @@ class HotDeals extends StatelessWidget {
               width: 120,
               height: 80,
               fit: BoxFit.cover,
+              errorBuilder:
+                  (context, error, stackTrace) => Container(
+                    height: 120,
+                    width: 80,
+                    color: AppColors.Platinum,
+                    child: const Icon(Icons.image, color: AppColors.Fedora),
+                  ),
             ),
           ),
           const SizedBox(height: 8),

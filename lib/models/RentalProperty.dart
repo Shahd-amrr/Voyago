@@ -20,17 +20,16 @@ class Property extends DetailItem {
     required this.sleeps,
     required this.bathrooms,
     required this.securityDeposit,
-    super.rating, // hytshal m3 database
+    super.rating,
     super.description,
     super.provider,
     super.weather,
-    super.mobilNumber,
+    super.mobileNumber,
     super.isFavorite = false,
-    super.isAvailable=true,
+    super.isAvailable = true,
     super.imagesUrl,
     super.reviews,
     super.amenities,
-
   });
 
   factory Property.fromMap(Map<String, dynamic> map) {
@@ -41,22 +40,23 @@ class Property extends DetailItem {
         mainImage: map['mainImage'] ?? '',
         name: map['name'] ?? '',
         price: (map['price'] ?? 0.0).toDouble(),
-        locationLink: map['location'] ?? '',
+        locationLink: map['locationLink'] ?? '',
         rating: (map['rating'] ?? 0.0).toDouble(),
         description: map['description'],
         provider: map['provider'],
         weather: map['weather'],
-        mobilNumber: map['mobilNumber'],
+        mobileNumber: map['mobileNumber'],
         isFavorite: map['isFavorite'] ?? false,
         isAvailable: map['isAvailable'] ?? true,
         imagesUrl: List<String>.from(map['imagesUrl'] ?? []),
         reviews: List<Review>.from(
-            (map['reviews'] ?? []).map((review) => Review.fromMap(review))),
+          (map['reviews'] ?? []).map((review) => Review.fromMap(review)),
+        ),
         amenities: List<String>.from(map['amenities'] ?? []),
         bedrooms: map['bedrooms'] ?? 0,
         sleeps: map['sleeps'] ?? 0,
         bathrooms: map['bathrooms'] ?? 0,
-        city: map['destination'] ?? '',
+        city: map['city'] ?? '',
         country: map['country'] ?? '',
         securityDeposit: (map['securityDeposit'] ?? 0.0).toDouble(),
       ),
@@ -71,6 +71,7 @@ class Property extends DetailItem {
       'bedrooms': bedrooms,
       'sleeps': sleeps,
       'bathrooms': bathrooms,
+      'securityDeposit': securityDeposit,
     };
   }
 

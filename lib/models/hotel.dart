@@ -14,7 +14,7 @@ class Hotel extends DetailItem {
     super.description,
     super.provider,
     super.weather,
-    super.mobilNumber,
+    super.mobileNumber,
     super.isFavorite = false,
     super.imagesUrl,
     super.reviews,
@@ -38,15 +38,17 @@ class Hotel extends DetailItem {
         description: map['description'],
         provider: map['provider'],
         weather: map['weather'],
-        mobilNumber: map['mobilNumber'],
+        mobileNumber: map['mobilNumber'],
         city: map['city'],
         country: map['country'],
         isFavorite: map['isFavorite'] ?? false,
         isAvailable: map['isAvailable'] ?? true,
         imagesUrl: List<String>.from(map['imagesUrl'] ?? []),
-        reviews: (map['reviews'] as List?)
-            ?.map((review) => Review.fromMap(review))
-            .toList() ?? [],
+        reviews:
+            (map['reviews'] as List?)
+                ?.map((review) => Review.fromMap(review))
+                .toList() ??
+            [],
         amenities: List<String>.from(map['amenities'] ?? []),
         starsNum: map['starsNum'] ?? 0,
       ),
@@ -56,11 +58,7 @@ class Hotel extends DetailItem {
   @override
   Map<String, dynamic> toMap() {
     final baseMap = super.toMap();
-    return {
-      ...baseMap,
-      'name': name,
-      'starsNum': starsNum,
-    };
+    return {...baseMap, 'name': name, 'starsNum': starsNum};
   }
 
   String get top => super.address;
