@@ -10,9 +10,10 @@ class AuthService {
     final user = _client.auth.currentUser;
     if (user == null) return null;
     return TravelUser(
-      id: user.id,
+      userID: user.id,
       name: user.userMetadata?['name'] ?? '',
       email: user.email ?? '',
+      password: user.userMetadata?['password'] ?? '',
       mobileNumber: user.userMetadata?['mobileNumber'] ?? '',
       address: user.userMetadata?['address'] ?? '',
       gender: user.userMetadata?['gender'] ?? '',
@@ -58,9 +59,10 @@ class AuthService {
     }
 
     return TravelUser(
-      id: response.user!.id,
+      userID: response.user!.id,
       name: name,
       email: email,
+      password: password,
       mobileNumber: mobileNumber ?? '',
       address: address ?? '',
       gender: gender ?? '',
@@ -88,9 +90,10 @@ class AuthService {
     }
 
     return TravelUser(
-      id: response.user!.id,
+      userID: response.user!.id,
       name: response.user!.userMetadata?['name'] ?? '',
       email: response.user!.email ?? '',
+      password: response.user!.userMetadata?['password'] ?? '',
       mobileNumber: response.user!.userMetadata?['mobileNumber'] ?? '',
       address: response.user!.userMetadata?['address'] ?? '',
       gender: response.user!.userMetadata?['gender'] ?? '',
@@ -145,9 +148,10 @@ class AuthService {
     }
 
     return TravelUser(
-      id: response.user!.id,
+      userID: response.user!.id,
       name: response.user!.userMetadata?['name'] ?? '',
       email: response.user!.email ?? '',
+      password: user.userMetadata?['password'] ?? '',
       mobileNumber: response.user!.userMetadata?['mobileNumber'] ?? '',
       address: response.user!.userMetadata?['address'] ?? '',
       gender: response.user!.userMetadata?['gender'] ?? '',

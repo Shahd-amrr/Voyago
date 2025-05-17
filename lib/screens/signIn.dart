@@ -1,6 +1,7 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-// import your AuthProvider here
 import '../database/auth_provider.dart';
 import '../theme.dart';
 
@@ -104,7 +105,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       onChanged: (val) => _password = val,
                       validator:
                           (val) =>
-                              val != null && val.length >= 6
+                              val != null && val.length >= 12
                                   ? null
                                   : 'Password too short',
                     ),
@@ -184,8 +185,10 @@ class _SignInScreenState extends State<SignInScreen> {
                         );
                       },
                     ),
-                    onTap: () {
-                      // TODO: Implement Google sign-in
+                    onTap: () async {
+                      await authProvider.signInWithProvider(
+                        OAuthProvider.google,
+                      );
                     },
                   ),
                   _SocialIconButton(
@@ -203,8 +206,10 @@ class _SignInScreenState extends State<SignInScreen> {
                         );
                       },
                     ),
-                    onTap: () {
-                      // TODO: Implement Apple sign-in
+                    onTap: () async {
+                      await authProvider.signInWithProvider(
+                        OAuthProvider.apple,
+                      );
                     },
                   ),
                   _SocialIconButton(
@@ -222,20 +227,28 @@ class _SignInScreenState extends State<SignInScreen> {
                         );
                       },
                     ),
-                    onTap: () {
-                      // TODO: Implement Facebook sign-in
+                    onTap: () async {
+                      await authProvider.signInWithProvider(
+                        OAuthProvider.facebook,
+                      );
                     },
                   ),
                 ],
               ),
               const SizedBox(height: 32),
-              const Center(
-                child: Text(
-                  'New User?',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              Center(
+                child: TextButton(
+                  onPressed: () => context.push("/signUp"),
+                  child: const Text(
+                    'New here? Sign up',
+                    style: TextStyle(
+                      fontSize: 22,
+                      color: Colors.purple,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
-              // TODO: Add sign up navigation
             ],
           ),
         ),
@@ -247,8 +260,7 @@ class _SignInScreenState extends State<SignInScreen> {
 class _SocialIconButton extends StatelessWidget {
   final Widget icon;
   final VoidCallback onTap;
-  const _SocialIconButton({required this.icon, required this.onTap, Key? key})
-    : super(key: key);
+  const _SocialIconButton({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

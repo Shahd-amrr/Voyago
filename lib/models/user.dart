@@ -1,100 +1,101 @@
 import 'package:intl/intl.dart';
 
 class TravelUser {
-  final String id;
+  final String userID;
   final String name;
-  final String email;
   final String mobileNumber;
   final String address;
+  final String email;
   final String gender;
   final DateTime dateOfBirth;
   final String username;
+  final String password;
   final String profilePic;
+  final DateTime signedUpAt;
   final bool isBlocked;
   final bool isVerified;
-  final DateTime signedUpAt;
 
   TravelUser({
-    required this.id,
+    required this.userID,
     required this.name,
-    required this.email,
     required this.mobileNumber,
     required this.address,
+    required this.email,
     required this.gender,
     required this.dateOfBirth,
     required this.username,
+    required this.password,
     required this.profilePic,
+    required this.signedUpAt,
     required this.isBlocked,
     required this.isVerified,
-    DateTime? signedUpAt,
-  }) : signedUpAt = signedUpAt ?? DateTime.now();
+  });
 
   factory TravelUser.fromMap(Map<String, dynamic> map) {
     return TravelUser(
-      id: map['id'] ?? '',
-      name: map['name'] ?? '',
-      email: map['email'] ?? '',
-      mobileNumber: map['mobileNumber'] ?? '',
-      address: map['address'] ?? '',
-      gender: map['gender'] ?? '',
-      dateOfBirth: DateTime.parse(map['dateOfBirth']),
-      username: map['username'] ?? '',
-      profilePic: map['profilePic'] ?? '',
-      isBlocked: map['isBlocked'] ?? false,
-      isVerified: map['isVerified'] ?? false,
-      signedUpAt:
-          map['signedUpAt'] != null ? DateTime.parse(map['signedUpAt']) : null,
+      userID: map['UserID'],
+      name: map['Name'],
+      mobileNumber: map['MobileNum'],
+      address: map['Address'],
+      email: map['Email'],
+      gender: map['Gender'],
+      dateOfBirth: DateTime.parse(map['DateOfBirth']),
+      username: map['Username'],
+      password: map['Password'],
+      profilePic: map['ProfilePic'],
+      signedUpAt: DateTime.parse(map['SignedUpAt']),
+      isBlocked: map['IsBlocked'],
+      isVerified: map['IsVerfied'],
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'name': name,
-      'email': email,
-      'mobileNumber': mobileNumber,
-      'address': address,
-      'gender': gender,
-      'dateOfBirth': DateFormat(
-        'dd/MM/yyyy',
-      ).parse(dateOfBirth.toIso8601String()),
-      'username': username,
-      'profilePic': profilePic,
-      'isBlocked': isBlocked,
-      'isVerified': isVerified,
-      'signedUpAt': DateFormat(
-        'dd/MM/yyyy',
-      ).parse(signedUpAt.toIso8601String()),
+      'UserID': userID,
+      'Name': name,
+      'MobileNum': mobileNumber,
+      'Address': address,
+      'Email': email,
+      'Gender': gender,
+      'DateOfBirth': DateFormat('dd/MM/yyyy').format(dateOfBirth),
+      'Username': username,
+      'Password': password,
+      'ProfilePic': profilePic,
+      'SignedUpAt': DateFormat('dd/MM/yyyy').format(signedUpAt),
+      'IsBlocked': isBlocked,
+      'IsVerfied': isVerified,
     };
   }
 
   TravelUser copyWith({
-    String? id,
+    String? userID,
     String? name,
-    String? email,
     String? mobileNumber,
     String? address,
+    String? email,
     String? gender,
     DateTime? dateOfBirth,
     String? username,
+    String? password,
     String? profilePic,
+    DateTime? signedUpAt,
     bool? isBlocked,
     bool? isVerified,
-    DateTime? signedUpAt,
   }) {
     return TravelUser(
-      id: id ?? this.id,
+      userID: userID ?? this.userID,
       name: name ?? this.name,
-      email: email ?? this.email,
       mobileNumber: mobileNumber ?? this.mobileNumber,
       address: address ?? this.address,
+      email: email ?? this.email,
       gender: gender ?? this.gender,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
       username: username ?? this.username,
+      password: password ?? this.password,
       profilePic: profilePic ?? this.profilePic,
+      signedUpAt: signedUpAt ?? this.signedUpAt,
       isBlocked: isBlocked ?? this.isBlocked,
       isVerified: isVerified ?? this.isVerified,
-      signedUpAt: signedUpAt ?? this.signedUpAt,
     );
   }
 }

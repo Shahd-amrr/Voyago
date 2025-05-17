@@ -26,9 +26,7 @@ class Package extends DetailItem {
     super.description,
     super.mobileNumber,
     super.provider,
-    super.rating,
     super.weather,
-    super.isFavorite = false,
     super.isAvailable = true,
     super.imagesUrl,
     super.reviews,
@@ -40,36 +38,38 @@ class Package extends DetailItem {
   factory Package.fromMap(Map<String, dynamic> map) {
     return DetailItem.fromMap(
       map,
-      (map) => Package(
-        id: map['id'] ?? '',
-        mainImage: map['mainImage'] ?? '',
-        price: (map['price'] ?? 0.0).toDouble(),
-        city: map['city'] ?? '',
-        country: map['country'] ?? '',
-        days: map['days'] ?? 0,
-        nights: map['nights'] ?? 0,
-        name: map['packageName'],
-        description: map['description'],
-        provider: map['provider'],
-        rating: (map['rating'] ?? 0.0).toDouble(),
-        weather: map['weather'],
-        mobileNumber: map['mobileNumber'],
-        isFavorite: map['isFavorite'] ?? false,
-        isAvailable: map['isAvailable'] ?? true,
-        imagesUrl: List<String>.from(map['imagesUrl'] ?? []),
+      (m) => Package(
+        id: m['id'] ?? '',
+        mainImage: m['mainImage'] ?? '',
+        price: (m['price'] ?? 0.0).toDouble(),
+        city: m['city'] ?? '',
+        country: m['country'] ?? '',
+        days: m['days'] ?? 0,
+        nights: m['nights'] ?? 0,
+        name: m['name'] ?? '',
+        description: m['description'] ?? '',
+        provider: m['provider'] ?? '',
+        weather: m['weather'] ?? '',
+        mobileNumber: m['mobileNumber'] ?? '',
+        isAvailable: m['isAvailable'] ?? true,
+        imagesUrl: List<String>.from(m['imagesUrl'] ?? []),
         reviews: List<Review>.from(
-          (map['reviews'] ?? []).map((review) => Review.fromMap(review)),
+          (m['reviews'] ?? []).map((review) => review as Review),
         ),
-        amenities: List<String>.from(map['amenities'] ?? []),
-        placesToVisit: List<String>.from(map['placesToVisit'] ?? []),
-        hotelOptions: List<String>.from(map['hotelOptions'] ?? []),
-        startDate: DateTime.parse(
-          map['startDate'] ?? DateFormat('dd/MM/yyyy').format(DateTime.now()),
-        ),
-        endDate: DateTime.parse(
-          map['endDate'] ?? DateFormat('dd/MM/yyyy').format(DateTime.now()),
-        ),
-        status: map['status'] ?? 'Active',
+        amenities: List<String>.from(m['amenities'] ?? []),
+        placesToVisit: List<String>.from(m['placesToVisit'] ?? []),
+        hotelOptions: List<String>.from(m['hotelOptions'] ?? []),
+        startDate:
+            m['startDate'] is DateTime
+                ? m['startDate']
+                : DateFormat('dd/MM/yyyy').tryParse(m['startDate'] ?? '') ??
+                    DateFormat('dd/MM/yyyy').format(DateTime.now()),
+        endDate:
+            m['endDate'] is DateTime
+                ? m['endDate']
+                : DateFormat('dd/MM/yyyy').tryParse(m['endDate'] ?? '') ??
+                    DateFormat('dd/MM/yyyy').format(DateTime.now()),
+        status: m['status'] ?? 'Active',
       ),
     );
   }

@@ -1,15 +1,14 @@
 import 'review.dart';
 import 'package:intl/intl.dart';
+import '../database/supabase_service.dart';
 
 abstract class DetailItem {
   final String id;
   String mainImage;
   String name;
   String provider;
-  double rating;
   String weather;
   String mobileNumber;
-  bool isFavorite = false;
   double price;
   String description;
   String city;
@@ -25,9 +24,7 @@ abstract class DetailItem {
     this.mainImage = "",
     this.name = "",
     this.provider = "",
-    this.rating = 0.0, // hytshal m3 database
     this.weather = "",
-    this.isFavorite = false,
     this.price = 0.0,
     this.description = "",
     this.imagesUrl = const [],
@@ -41,23 +38,21 @@ abstract class DetailItem {
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'mainImage': mainImage,
-      'name': name,
-      'provider': provider,
-      'rating': rating,
-      'weather': weather,
-      'isFavorite': isFavorite,
-      'price': price,
-      'description': description,
-      'imagesUrl': imagesUrl,
-      'reviews': reviews.map((review) => review.toMap()).toList(),
-      'amenities': amenities,
-      'city': city,
-      'country': country,
-      'mobileNumber': mobileNumber,
-      'isAvailable': isAvailable,
-      'createdAt': createdAt,
+      'EntityID': id,
+      'MainImage': mainImage,
+      'EntityName': name,
+      'Provider': provider,
+      'Weather': weather,
+      'Price': price,
+      'Description': description,
+      'ImagesURL': imagesUrl,
+      'Reviews': reviews.map((review) => review.toMap()).toList(),
+      'menities': amenities,
+      'City': city,
+      'Country': country,
+      'MobileNumber': mobileNumber,
+      'IsAvailable': isAvailable,
+      'CreatedAt': createdAt,
     };
   }
 
@@ -65,30 +60,45 @@ abstract class DetailItem {
     Map<String, dynamic> map,
     T Function(Map<String, dynamic>) creator,
   ) {
-    map['reviews'] =
-        (map['reviews'] as List)
-            .map(
-              (reviewMap) => Review.fromMap(reviewMap as Map<String, dynamic>),
-            )
-            .toList();
-    map['createdAt'] = DateTime.parse(map['createdAt'] as String);
-    return creator(map);
+    final item = creator({
+      'id': map['EntityID'] ?? '',
+      'mainImage': map['MainImage'] ?? '',
+      'name': map['EntityName'] ?? '',
+      'price': (map['Price'] ?? 0.0).toDouble(),
+      'description': map['Description'] ?? '',
+      'provider': map['Provider'] ?? '',
+      'weather': map['Weather'] ?? '',
+      'mobileNumber': map['MobileNumber'] ?? '',
+      'city': map['City']?['CityName'] ?? '',
+      'country': map['City']?['Country']?['CountryName'] ?? '',
+      'isAvailable': map['IsAvailable'] ?? true,
+      'imagesUrl':
+          (map['Images'] as List<dynamic>? ?? [])
+              .map((e) => e['ImageURL'] as String)
+              .toList(),
+      'reviews':
+          (map['Reviews'] as List<dynamic>? ?? [])
+              .map((e) => Review.fromMap(e as Map<String, dynamic>))
+              .toList(),
+      'amenities':
+          (map['Amenities'] as List<dynamic>? ?? [])
+              .map((e) => e as String)
+              .toList(),
+    });
+    return item;
   }
 
   void addReview(Review review) {
     reviews.add(review);
+    SupabaseService().addReview(review);
   }
 
   String get address => "$city, $country";
 
-  double get averageRating {
+  double get rating {
     if (reviews.isEmpty) return 0.0;
-    double sum = reviews.fold(0.0, (prev, review) => prev + review.rating);
-    return sum / reviews.length;
-  }
-
-  void toggleFavorite() {
-    isFavorite = !isFavorite;
+    final total = reviews.fold<double>(0.0, (sum, r) => sum + r.rating);
+    return total / reviews.length;
   }
 
   void updateAvailability(bool available) {

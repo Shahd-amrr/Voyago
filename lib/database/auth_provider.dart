@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'auth_service.dart';
 import '../models/user.dart' show TravelUser;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthProvider with ChangeNotifier {
   final AuthService _authService = AuthService();
@@ -67,6 +68,22 @@ class AuthProvider with ChangeNotifier {
       notifyListeners();
 
       _user = await _authService.signIn(email: email, password: password);
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> signInWithProvider(OAuthProvider provider) async {
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      await Supabase.instance.client.auth.signInWithOAuth(provider);
+      // On mobile, this will open a browser for OAuth flow.
     } catch (e) {
       _error = e.toString();
     } finally {

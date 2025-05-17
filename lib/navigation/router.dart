@@ -3,7 +3,6 @@ import 'home.dart';
 import '../screens/allScreens.dart';
 import '../screens/packages.dart';
 import 'homeNavigation.dart';
-import '../models/user.dart';
 
 final GoRouter router = GoRouter(
   initialLocation: '/home/hot-deals',

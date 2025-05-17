@@ -1,35 +1,47 @@
 class Review {
-  final String id;
-  final String reviweText;
+  final String reviewID;
+  final String userID;
+  final String entityID;
+  final String reviewText;
   final double rating;
-  final String createdAt;
-  final List<String> images;
+  List<String> imagesUrl;
+  final DateTime date;
 
   Review({
-    required this.id,
+    required this.reviewID,
+    required this.userID,
+    required this.entityID,
+    required this.reviewText,
     required this.rating,
-    required this.reviweText,
-    required this.createdAt,
-    this.images = const [],
+    required this.date,
+    this.imagesUrl = const [],
   });
 
   factory Review.fromMap(Map<String, dynamic> map) {
     return Review(
-      id: map['id'] ?? '',
-      reviweText: map['reviweText'] ?? '',
-      rating: map['rating']?.toDouble() ?? 0.0,
-      createdAt: map['createdAt'],
-      images: List<String>.from(map['images'] ?? []),
+      reviewID: map['ReviewID'],
+      userID: map['UserID'],
+      entityID: map['EntityID'],
+      reviewText: map['ReviewText'],
+      rating: double.parse(map['Rating'].toString()),
+      date: DateTime.parse(map['Date']),
+      imagesUrl:
+          (map['Images'] as List<dynamic>? ?? [])
+              .map((e) => e['ImageURL'] as String)
+              .toList() ??
+          [],
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'comment': reviweText,
-      'rating': rating,
-      'createdAt': createdAt,
-      'images': images,
+      'ReviewID': reviewID,
+      'UserID': userID,
+      'EntityID': entityID,
+      'ReviewText': reviewText,
+      'Rating': rating,
+      'Date': date.toIso8601String(),
+      'ImagesUrl': imagesUrl,
     };
   }
 
@@ -37,15 +49,16 @@ class Review {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Review && other.id == id && other.createdAt == createdAt;
+    return other is Review && other.reviewID == reviewID && other.date == date;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^
-        reviweText.hashCode ^
+    return reviewID.hashCode ^
+        userID.hashCode ^
+        entityID.hashCode ^
+        reviewText.hashCode ^
         rating.hashCode ^
-        createdAt.hashCode ^
-        images.hashCode;
+        date.hashCode;
   }
 }
