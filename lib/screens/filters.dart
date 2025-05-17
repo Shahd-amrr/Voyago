@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:voyago/theme.dart';
+
 
 class FiltersScreen extends StatefulWidget {
   const FiltersScreen({super.key});
@@ -78,7 +80,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor:AppColors.SmokyWhite ,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,7 +132,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
                           Expanded(
                             child: Container(
                               decoration: BoxDecoration(
-                                color: Colors.grey[300],
+                                color: AppColors.Platinum,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: TextField(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:voyago/theme.dart';
 
 class DoneScreen extends StatelessWidget {
   final String title;
@@ -9,7 +10,7 @@ class DoneScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: AppColors.SmokyWhite,
       body: SafeArea(
         child: Column(
           children: [
@@ -64,7 +65,7 @@ class DoneScreen extends StatelessWidget {
                 subtitle,
                 style: const TextStyle(
                   fontSize: 16,
-                  color: Color(0xFF6F6175),
+                  color: AppColors.Fedora,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
@@ -86,7 +87,7 @@ class DoneScreen extends StatelessWidget {
                       context.pop(),
                     },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8E44AD),
+                  backgroundColor: AppColors.Plum,
                   minimumSize: const Size.fromHeight(55),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),
@@ -97,7 +98,7 @@ class DoneScreen extends StatelessWidget {
                 child: const Text(
                   'Finish',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.SmokyWhite,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),

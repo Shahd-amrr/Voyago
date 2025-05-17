@@ -69,13 +69,11 @@ class _DetailScreenState extends State<DetailScreen> {
 
     final newReview = Review(
       id: "1",
-      userId: 'current_user',
-      userName: 'Current User',
       rating: 5,
-      userAvatar: 'https://example.com/avatar.jpg',
-      comment: _commentController.text,
+      reviweText: _commentController.text,
       createdAt: DateFormat('dd/MM/yyyy').format(DateTime.now()),
       images: _selectedImages,
+      date: DateFormat('dd/MM/yyyy').format(DateTime.now()),
     );
 
     setState(() {
@@ -120,7 +118,7 @@ class _DetailScreenState extends State<DetailScreen> {
     final item = widget.item!;
 
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: AppColors.Platinum,
       body: SafeArea(
         child: Stack(
           children: [
@@ -524,7 +522,7 @@ class _DetailScreenState extends State<DetailScreen> {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Colors.purple[400],
+                color: AppColors.Plum,
               ),
             ),
             ListView.separated(
@@ -591,7 +589,7 @@ class _DetailScreenState extends State<DetailScreen> {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Colors.purple[400],
+                color: AppColors.Plum,
               ),
             ),
             const SizedBox(height: 12),

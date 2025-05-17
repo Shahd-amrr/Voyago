@@ -2,6 +2,7 @@ class Review {
   final String id;
   final String reviweText;
   final double rating;
+  final String date;
   final String createdAt;
   final List<String> images;
 
@@ -11,6 +12,7 @@ class Review {
     required this.reviweText,
     required this.createdAt,
     this.images = const [],
+    required this.date,
   });
 
   factory Review.fromMap(Map<String, dynamic> map) {
@@ -20,6 +22,7 @@ class Review {
       rating: map['rating']?.toDouble() ?? 0.0,
       createdAt: map['createdAt'],
       images: List<String>.from(map['images'] ?? []),
+      date: map['date'] ?? '',
     );
   }
 
@@ -30,6 +33,7 @@ class Review {
       'rating': rating,
       'createdAt': createdAt,
       'images': images,
+      'date': date,
     };
   }
 
@@ -47,5 +51,6 @@ class Review {
         rating.hashCode ^
         createdAt.hashCode ^
         images.hashCode;
+    date.hashCode;
   }
 }

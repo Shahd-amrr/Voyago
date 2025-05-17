@@ -57,21 +57,17 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev1',
-          userId: 'user123',
-          userName: 'John D.',
+          date: '7/8/2023',
           rating: 5.0,
-          userAvatar: "",
-          comment:
+          reviweText:
               'Absolutely amazing experience! The hotel was luxurious and the tours were well-organized.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 5, 10)),
         ),
         Review(
           id: 'rev2',
-          userId: 'user456',
-          userName: 'Sarah M.',
+          date: '4/5/2014',
           rating: 4.5,
-          userAvatar: "",
-          comment:
+          reviweText:
               'Great package overall, though the weather could have been better.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 22)),
         ),
@@ -122,11 +118,9 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev3',
-          userId: 'user789',
-          userName: 'Michael T.',
+          date: '8/6/2003',
           rating: 5.0,
-          userAvatar: "",
-          comment:
+          reviweText:
               'Incredible experience! The cultural immersion was beyond expectations.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 15)),
         ),
@@ -177,21 +171,17 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev4',
-          userId: 'user101',
-          userName: 'Emma S.',
+          date: '4/5/2023',
           rating: 5.0,
-          userAvatar: "",
-          comment:
+          reviweText:
               'Pure bliss! The resorts were heavenly and the service impeccable.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 2, 28)),
         ),
         Review(
           id: 'rev5',
-          userId: 'user202',
-          userName: 'David L.',
+          date: '3/4/2025',
           rating: 4.0,
-          userAvatar: "",
-          comment: 'Beautiful location, though some excursions felt rushed.',
+          reviweText: 'Beautiful location, though some excursions felt rushed.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 1, 15)),
         ),
       ],
@@ -240,11 +230,10 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev6',
-          userId: 'user303',
-          userName: 'Lisa K.',
+          date: '2/2/2022',
           rating: 4.5,
-          userAvatar: "",
-          comment: 'Fantastic way to see NYC! The hotel location was perfect.',
+          reviweText:
+              'Fantastic way to see NYC! The hotel location was perfect.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 5)),
         ),
       ],
@@ -293,21 +282,17 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev7',
-          userId: 'user404',
-          userName: 'Robert P.',
+          date: '3/3/2023',
           rating: 5.0,
-          userAvatar: "",
-          comment:
+          reviweText:
               'The perfect Italian experience! Every detail was thoughtfully arranged.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 20)),
         ),
         Review(
           id: 'rev8',
-          userId: 'user505',
-          userName: 'Sophia M.',
+          date: '4/4/2024',
           rating: 4.0,
-          userAvatar: "",
-          comment:
+          reviweText:
               'Wonderful trip, though some days were quite packed with activities.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 2, 10)),
         ),
@@ -347,21 +332,17 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev-h1',
-          userId: 'user100',
-          userName: 'Michael B.',
-          userAvatar: "",
+          date: '3/4/2024',
           rating: 5.0,
-          comment:
+          reviweText:
               'Absolutely stunning hotel with exceptional service. The rooftop bar has amazing views!',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 5, 15)),
         ),
         Review(
           id: 'rev-h2',
-          userId: 'user101',
-          userName: 'Sarah K.',
-          userAvatar: "",
+          date: '4/4/2022',
           rating: 4.5,
-          comment:
+          reviweText:
               'Beautiful rooms and great location, though the breakfast could have more variety.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 22)),
         ),
@@ -399,11 +380,9 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev-h3',
-          userId: 'user102',
-          userName: 'David L.',
-          userAvatar: "",
+          date: '3/3/2021',
           rating: 4.0,
-          comment:
+          reviweText:
               'Great location right on the beach. Rooms were clean and comfortable.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 6, 10)),
         ),
@@ -441,21 +420,17 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev-h4',
-          userId: 'user103',
-          userName: 'Emma S.',
-          userAvatar: "",
+          date: '3/3/2022',
           rating: 5.0,
-          comment:
+          reviweText:
               'Perfect getaway! The views were incredible and the staff was very friendly.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 2, 15)),
         ),
         Review(
           id: 'rev-h5',
-          userId: 'user104',
-          userName: 'James R.',
-          userAvatar: "",
+          date: '3/3/2021',
           rating: 4.0,
-          comment:
+          reviweText:
               'Great for nature lovers. The restaurant had delicious local cuisine.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 1, 30)),
         ),
@@ -491,11 +466,9 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev-h6',
-          userId: 'user105',
-          userName: 'Anna M.',
+          date: '4/5/2022',
           rating: 4.5,
-          userAvatar: "",
-          comment:
+          reviweText:
               'Loved the design aesthetic and the central location. Perfect for exploring the city.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 12)),
         ),
@@ -533,21 +506,17 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev-h7',
-          userId: 'user106',
-          userName: 'Olivia P.',
+          date: '3/3/2023',
           rating: 5.0,
-          userAvatar: "",
-          comment:
+          reviweText:
               'The most luxurious experience of my life! Every detail was perfection.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 5)),
         ),
         Review(
           id: 'rev-h8',
-          userId: 'user107',
-          userName: 'Thomas W.',
-          userAvatar: "",
+          date: '3/3/2020',
           rating: 5.0,
-          comment: 'Worth every penny. The service was beyond expectations.',
+          reviweText: 'Worth every penny. The service was beyond expectations.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 18)),
         ),
       ],
@@ -593,21 +562,17 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev-r1',
-          userId: 'user200',
-          userName: 'Jennifer K.',
-          userAvatar: "",
+          date: '4/4/1999',
           rating: 5.0,
-          comment:
+          reviweText:
               'Absolutely perfect! The views were breathtaking and the house had everything we needed.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 6, 15)),
         ),
         Review(
           id: 'rev-r2',
-          userId: 'user201',
-          userName: 'Michael T.',
-          userAvatar: "",
+          date: '3/3/2022',
           rating: 4.5,
-          comment:
+          reviweText:
               'Great location and beautiful property. The pool was fantastic for the kids.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 5, 22)),
         ),
@@ -647,11 +612,9 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev-r3',
-          userId: 'user202',
-          userName: 'David L.',
-          userAvatar: '',
+          date: '6/7/2002',
           rating: 4.0,
-          comment:
+          reviweText:
               'Fantastic location and very stylish apartment. Would definitely stay again.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 10)),
         ),
@@ -692,21 +655,17 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev-r4',
-          userId: 'user203',
-          userName: 'Emma S.',
-          userAvatar: "",
+          date: '3/3/2023',
           rating: 5.0,
-          comment:
+          reviweText:
               'The perfect winter getaway! The cabin was so cozy and the hot tub was amazing after skiing.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 2, 15)),
         ),
         Review(
           id: 'rev-r5',
-          userId: 'user204',
-          userName: 'Robert P.',
+          date: '3/3/2020',
           rating: 4.0,
-          userAvatar: "",
-          comment:
+          reviweText:
               'Beautiful location and very peaceful. The cabin had everything we needed.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 1, 30)),
         ),
@@ -746,11 +705,9 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev-r6',
-          userId: 'user205',
-          userName: 'Sophia M.',
-          userAvatar: "",
+          date: '4/8/2000',
           rating: 4.5,
-          comment:
+          reviweText:
               'Loved the character of this apartment! Perfect location for exploring Rome.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 12)),
         ),
@@ -790,21 +747,17 @@ class DummyData {
       reviews: [
         Review(
           id: 'rev-r7',
-          userId: 'user206',
-          userName: 'Olivia P.',
+          date: '3/3/2023',
           rating: 5.0,
-          userAvatar: "",
-          comment:
+          reviweText:
               'Absolutely spectacular! The views were incredible and the service was impeccable.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 5)),
         ),
         Review(
           id: 'rev-r8',
-          userId: 'user207',
-          userName: 'Thomas W.',
-          userAvatar: "",
+          date: '3/3/2020',
           rating: 5.0,
-          comment:
+          reviweText:
               'The best rental experience we\'ve ever had. Worth every penny.',
           createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 18)),
         ),
