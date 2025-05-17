@@ -114,7 +114,72 @@ class AuthProvider with ChangeNotifier {
       _error = null;
       notifyListeners();
 
-      await _authService.resetPassword(email);
+      await Supabase.instance.client.auth.resetPasswordForEmail(email);
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updatePassword(String newPassword) async {
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final response = await Supabase.instance.client.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+      if (response.user == null) {
+        _error = 'Password update failed';
+      }
+    } on AuthException catch (e) {
+      _error = e.message;
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      // Re-authenticate the user (Supabase requires this for security)
+      final email = _user?.email;
+      if (email == null) {
+        _error = "No user is currently signed in.";
+        return;
+      }
+
+      final signInResponse = await Supabase.instance.client.auth.signInWithPassword(
+        email: email,
+        password: currentPassword,
+      );
+
+      if (signInResponse.user == null) {
+        _error = "Current password is incorrect.";
+        return;
+      }
+
+      // Now update the password
+      final response = await Supabase.instance.client.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+      if (response.user == null) {
+        _error = 'Password update failed';
+      }
+    } on AuthException catch (e) {
+      _error = e.message;
     } catch (e) {
       _error = e.toString();
     } finally {

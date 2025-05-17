@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'home.dart';
 import '../screens/allScreens.dart';
 import '../screens/packages.dart';
+import '../models/RentalProperty.dart';
 import 'homeNavigation.dart';
 
 final GoRouter router = GoRouter(
@@ -12,6 +13,7 @@ final GoRouter router = GoRouter(
         return HomeNavigation(child: child);
       },
       routes: [
+        GoRoute(path: '/', redirect: (_, __) => '/home/hot-deals'),
         GoRoute(
           path: '/welcome',
           builder: (context, state) => const WelcomeScreen(),
@@ -133,6 +135,46 @@ final GoRouter router = GoRouter(
               (context, state) => TransportationResultScreen(
                 selectedTransport: state.extra as List<String>,
               ),
+        ),
+        GoRoute(path: '/signUp', builder: (context, state) => SignUpScreen()),
+        GoRoute(
+          path: '/addRent',
+          builder:
+              (context, state) =>
+                  AddRentScreen(property: state.extra as Property?),
+        ),
+        GoRoute(
+          path: '/editProfile',
+          builder: (context, state) => EditProfileScreen(),
+        ),
+        GoRoute(path: '/myRents', builder: (context, state) => MyRentsScreen()),
+        GoRoute(
+          path: '/newPassword',
+          builder: (context, state) => NewPasswordScreen(),
+        ),
+        GoRoute(
+          path: '/notifications',
+          builder: (context, state) => NotificationsScreen(),
+        ),
+        GoRoute(
+          path: '/passwordSecurity',
+          builder: (context, state) => NewPasswordScreen(),
+        ),
+        GoRoute(
+          path: '/preferences',
+          builder: (context, state) => PreferencesScreen(),
+        ),
+        GoRoute(
+          path: '/resetPassword',
+          builder: (context, state) => ResetPasswordScreen(),
+        ),
+        GoRoute(
+          path: '/settings',
+          builder: (context, state) => SettingsScreen(),
+        ),
+        GoRoute(
+          path: '/verify',
+          builder: (context, state) => VerificationScreen(),
         ),
       ],
     ),

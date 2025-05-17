@@ -34,7 +34,14 @@ class ProfileScreen extends StatelessWidget {
                     'Profile',
                     style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold),
                   ),
-                  Icon(Icons.settings, color: Colors.purple[200], size: 36),
+                  GestureDetector(
+                    onTap: () => context.push('/settings'),
+                    child: Icon(
+                      Icons.settings,
+                      color: Colors.purple[200],
+                      size: 36,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
@@ -51,12 +58,18 @@ class ProfileScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Column(
-                    children: [
-                      Icon(Icons.storefront, color: Colors.purple[300]),
-                      const SizedBox(height: 4),
-                      Text('Rent', style: TextStyle(color: Colors.purple[300])),
-                    ],
+                  GestureDetector(
+                    onTap: () => context.push('/myRents'),
+                    child: Column(
+                      children: [
+                        Icon(Icons.storefront, color: Colors.purple[300]),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Rent',
+                          style: TextStyle(color: Colors.purple[300]),
+                        ),
+                      ],
+                    ),
                   ),
                   Container(
                     height: 32,
@@ -64,15 +77,18 @@ class ProfileScreen extends StatelessWidget {
                     color: Colors.grey[300],
                     margin: const EdgeInsets.symmetric(horizontal: 24),
                   ),
-                  Column(
-                    children: [
-                      Icon(Icons.edit, color: Colors.purple[300]),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Edit Profile',
-                        style: TextStyle(color: Colors.purple[300]),
-                      ),
-                    ],
+                  GestureDetector(
+                    onTap: () => context.push('/editProfile'),
+                    child: Column(
+                      children: [
+                        Icon(Icons.edit, color: Colors.purple[300]),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Edit Profile',
+                          style: TextStyle(color: Colors.purple[300]),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -108,14 +124,43 @@ class ProfileScreen extends StatelessWidget {
                     ...recentTrips.map(
                       (trip) => Padding(
                         padding: const EdgeInsets.only(bottom: 16),
-                        child: PackageCard(
-                          id: trip.id,
-                          image: trip.mainImage,
-                          title: (trip as Package).middle,
-                          top: (trip as Package).top,
-                          buttom: (trip as Package).buttom,
-                          onTap: () {
-                            context.push('/details/${trip.id}/Package');
+                        child: Builder(
+                          builder: (context) {
+                            if (trip is Package) {
+                              return PackageCard(
+                                id: trip.id,
+                                image: trip.mainImage,
+                                title: trip.middle,
+                                top: trip.top,
+                                buttom: trip.buttom,
+                                onTap: () {
+                                  context.push('/details/${trip.id}/Package');
+                                },
+                              );
+                            } else if (trip is Hotel) {
+                              return HotelCard(
+                                id: trip.id,
+                                image: trip.mainImage,
+                                title: trip.name,
+                                location: trip.location,
+                                rating: trip.rating,
+                                onTap: () {
+                                  context.push('/details/${trip.id}/Hotel');
+                                },
+                              );
+                            } else if (trip is Property) {
+                              return PropertyCard(
+                                id: trip.id,
+                                image: trip.mainImage,
+                                title: trip.name,
+                                location: trip.location,
+                                price: trip.price,
+                                onTap: () {
+                                  context.push('/details/${trip.id}/Property');
+                                },
+                              );
+                            }
+                            return const SizedBox.shrink();
                           },
                         ),
                       ),

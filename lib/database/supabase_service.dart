@@ -4,6 +4,8 @@ import '../models/hotel.dart';
 import '../models/package.dart';
 import '../models/RentalProperty.dart';
 import '../models/review.dart';
+import '../models/currency.dart';
+import '../models/country.dart';
 
 class SupabaseService {
   final SupabaseClient _client = Supabase.instance.client;
@@ -250,6 +252,16 @@ class SupabaseService {
         .toList();
   }
 
+  Future<List<Property>> getUserRents(String userId) async {
+    final response = await _client
+        .from('Facility')
+        .select('*, Rentals(*), Images:Images(*)')
+        .eq('Provider', userId); // or use the correct field for ownership
+    return (response as List)
+        .map((json) => Property.fromMap(json as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<void> addReview(Review review) async {
     final reviewId = const Uuid().v4();
     final now = DateTime.now().toUtc().toIso8601String();
@@ -267,5 +279,17 @@ class SupabaseService {
     await _client.from('Review').insert(reviewData);
   }
 
-  // Review Operations
+  Future<List<Country>> getCountries() async {
+    final response = await _client.from('Country').select();
+    return (response as List)
+        .map((json) => Country.fromMap(json as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<List<Currency>> getCurrencies() async {
+    final response = await _client.from('Currency').select();
+    return (response as List)
+        .map((json) => Currency.fromMap(json as Map<String, dynamic>))
+        .toList();
+  }
 }
