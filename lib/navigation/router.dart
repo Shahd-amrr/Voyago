@@ -68,115 +68,105 @@ final GoRouter router = GoRouter(
           path: '/profile',
           builder: (context, state) => const ProfileOrSignIn(),
         ),
-        GoRoute(
-          path: '/addRent',
-          builder: (context, state) => const AddRentScreen(),
-        ),
-        GoRoute(
-          path: '/search',
-          builder: (context, state) => const SearchScreen(),
-        ),
-        GoRoute(
-          path: '/filters',
-          builder: (context, state) => const FiltersScreen(),
-        ),
-        GoRoute(
-          path: '/customize',
-          builder: (context, state) => const CustomizationScreen(),
-        ),
-        GoRoute(
-          path: '/suggestion',
-          builder: (context, state) => const SuggestionScreen(),
-        ),
-        GoRoute(
-          path: '/details/:id/:type',
-          builder: (context, state) {
-            return DetailScreen(
-              itemID: state.pathParameters['id']!,
-              type: state.pathParameters['type']!,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/booking/:id/:type',
-          builder: (context, state) {
-            return BookingScreen(
-              itemID: state.pathParameters['id']!,
-              type: state.pathParameters['type']!,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/confirmation/:id/:type',
-          builder: (context, state) {
-            return ConfirmationScreen(
-              itemID: state.pathParameters['id']!,
-              type: state.pathParameters['type']!,
-              // user: state.extra as User,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/payment',
-          builder: (context, state) => const PaymentScreen(),
-        ),
-        GoRoute(
-          path: '/done/:title/:subtitle',
-          builder: (context, state) {
-            return DoneScreen(
-              title: state.pathParameters['title']!,
-              subtitle: state.pathParameters['subtitle']!,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/transportationResult',
-          builder:
-              (context, state) => TransportationResultScreen(
-                selectedTransport: state.extra as List<String>,
-              ),
-        ),
-        GoRoute(path: '/signUp', builder: (context, state) => SignUpScreen()),
-        GoRoute(
-          path: '/addRent',
-          builder:
-              (context, state) =>
-                  AddRentScreen(property: state.extra as Property?),
-        ),
-        GoRoute(
-          path: '/editProfile',
-          builder: (context, state) => EditProfileScreen(),
-        ),
-        GoRoute(path: '/myRents', builder: (context, state) => MyRentsScreen()),
-        GoRoute(
-          path: '/newPassword',
-          builder: (context, state) => NewPasswordScreen(),
-        ),
-        GoRoute(
-          path: '/notifications',
-          builder: (context, state) => NotificationsScreen(),
-        ),
-        GoRoute(
-          path: '/passwordSecurity',
-          builder: (context, state) => NewPasswordScreen(),
-        ),
-        GoRoute(
-          path: '/preferences',
-          builder: (context, state) => PreferencesScreen(),
-        ),
-        GoRoute(
-          path: '/resetPassword',
-          builder: (context, state) => ResetPasswordScreen(),
-        ),
-        GoRoute(
-          path: '/settings',
-          builder: (context, state) => SettingsScreen(),
-        ),
-        GoRoute(
-          path: '/verify',
-          builder: (context, state) => VerificationScreen(),
-        ),
       ],
     ),
+    GoRoute(
+      path: '/addRent',
+      builder: (context, state) => const AddRentScreen(),
+    ),
+    GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
+    GoRoute(
+      path: '/filters',
+      builder: (context, state) => const FiltersScreen(),
+    ),
+    GoRoute(
+      path: '/customize',
+      builder: (context, state) => const CustomizationScreen(),
+    ),
+    GoRoute(
+      path: '/suggestion',
+      builder: (context, state) => const SuggestionScreen(),
+    ),
+    GoRoute(
+      path: '/details/:id/:type',
+      builder: (context, state) {
+        return DetailScreen(
+          itemID: state.pathParameters['id']!,
+          type: state.pathParameters['type']!,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/booking/:id/:type',
+      builder: (context, state) {
+        return BookingScreen(
+          itemID: state.pathParameters['id']!,
+          type: state.pathParameters['type']!,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/confirmation/:id/:type',
+      builder: (context, state) {
+        return ConfirmationScreen(
+          itemID: state.pathParameters['id']!,
+          type: state.pathParameters['type']!,
+          // user: state.extra as User,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/payment',
+      builder: (context, state) => const PaymentScreen(),
+    ),
+    GoRoute(
+      path: '/done/:title/:subtitle',
+      builder: (context, state) {
+        return DoneScreen(
+          title: state.pathParameters['title']!,
+          subtitle: state.pathParameters['subtitle']!,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/transportationResult',
+      builder:
+          (context, state) => TransportationResultScreen(
+            selectedTransport: state.extra as List<String>,
+          ),
+    ),
+    GoRoute(path: '/signUp', builder: (context, state) => SignUpScreen()),
+    GoRoute(
+      path: '/addRent',
+      builder:
+          (context, state) => AddRentScreen(property: state.extra as Property?),
+    ),
+    GoRoute(
+      path: '/editProfile',
+      builder: (context, state) => EditProfileScreen(),
+    ),
+    GoRoute(path: '/myRents', builder: (context, state) => MyRentsScreen()),
+    GoRoute(
+      path: '/newPassword',
+      builder: (context, state) => NewPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/notifications',
+      builder: (context, state) => NotificationsScreen(),
+    ),
+    GoRoute(
+      path: '/passwordSecurity',
+      builder: (context, state) => NewPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/preferences',
+      builder: (context, state) => PreferencesScreen(),
+    ),
+    GoRoute(
+      path: '/resetPassword',
+      builder: (context, state) => ResetPasswordScreen(),
+    ),
+    GoRoute(path: '/settings', builder: (context, state) => SettingsScreen()),
+    GoRoute(path: '/verify', builder: (context, state) => VerificationScreen()),
   ],
 );
