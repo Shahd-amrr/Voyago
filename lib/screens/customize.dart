@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
+import 'package:voyago/theme.dart';
 
 class CustomizationScreen extends StatefulWidget {
   const CustomizationScreen({Key? key}) : super(key: key);
@@ -175,7 +176,7 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
                         Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purple[500],
+                        backgroundColor: AppColors.Plum,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(

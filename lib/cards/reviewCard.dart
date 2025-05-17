@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/review.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:intl/intl.dart';
+import '../theme.dart';
 
 class ReviewCard extends StatelessWidget {
   final Review review;
@@ -13,7 +14,7 @@ class ReviewCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.purple[100],
+        color: AppColors.Thistle,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -24,7 +25,7 @@ class ReviewCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CircleAvatar(
-                backgroundImage: NetworkImage(review.userAvatar),
+                backgroundImage: NetworkImage("review.userAvatar"),
                 radius: 20,
               ),
               const SizedBox(width: 12),
@@ -33,7 +34,7 @@ class ReviewCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      review.userName,
+                      "review.userName",
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -43,7 +44,7 @@ class ReviewCard extends StatelessWidget {
                       timeago.format(
                         DateFormat('dd/MM/yyyy').parse(review.createdAt),
                       ),
-                      style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                      style: TextStyle(color: AppColors.CodGray, fontSize: 12),
                     ),
                   ],
                 ),
@@ -53,7 +54,7 @@ class ReviewCard extends StatelessWidget {
           const SizedBox(height: 8),
 
           // Comment Text
-          Text(review.comment),
+          Text(review.reviweText),
 
           // Images
           if (review.images.isNotEmpty) ...[
@@ -74,7 +75,7 @@ class ReviewCard extends StatelessWidget {
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
                           width: 150,
-                          color: Colors.grey[300],
+                          color: AppColors.Platinum,
                           child: const Icon(Icons.broken_image),
                         );
                       },
