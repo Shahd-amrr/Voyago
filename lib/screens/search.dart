@@ -263,7 +263,15 @@ class _SearchScreenState extends State<SearchScreen> {
                                 itemBuilder: (context, index) {
                                   final rental = _rentalResults[index];
                                   return PropertyCard(
-                                    property: rental,
+                                    id: rental.id,
+                                    mainImage: rental.mainImage,
+                                    name: rental.name,
+                                    locationLink: rental.locationLink,
+                                    price: rental.price,
+                                    bathrooms: rental.bathrooms,
+                                    bedrooms: rental.bedrooms,
+                                    sleeps: rental.sleeps,
+                                    rating: rental.rating,
                                     onTap: () {
                                       context.push(
                                         '/details/${rental.id}/Property',

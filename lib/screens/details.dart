@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:voyago/cards/hotelCard.dart';
 import 'package:voyago/cards/propertyCard.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../database/auth_provider.dart';
 import '../models/detailItem.dart'; // <-- Use the generic interface
@@ -122,7 +121,7 @@ class _DetailScreenState extends State<DetailScreen> {
     final item = widget.item!;
 
     return Scaffold(
-      backgroundColor: AppColors.Platinum,
+      backgroundColor: AppColors.SmokyWhite,
       body: SafeArea(
         child: Stack(
           children: [
@@ -325,42 +324,52 @@ class _DetailScreenState extends State<DetailScreen> {
           onTap: () {
             showModalBottomSheet(
               context: context,
+              isScrollControlled: true,
               shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
               ),
               builder: (BuildContext context) {
-                return Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Details',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.Plum,
+                return DraggableScrollableSheet(
+                  initialChildSize: 0.5,
+                  minChildSize: 0.3,
+                  maxChildSize: 0.9,
+                  expand: false,
+                  builder: (context, scrollController) {
+                    return SingleChildScrollView(
+                      controller: scrollController,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Details',
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.Plum,
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: Icon(Icons.close),
+                                  onPressed: () => context.pop(),
+                                ),
+                              ],
                             ),
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.close),
-                            onPressed: () => context.pop(),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      SingleChildScrollView(
-                        child: Text(
-                          item.description,
-                          style: const TextStyle(fontSize: 16, height: 1.5),
+                            const SizedBox(height: 12),
+                            Text(
+                              item.description,
+                              style: const TextStyle(fontSize: 16, height: 1.5),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 );
               },
             );
@@ -368,7 +377,7 @@ class _DetailScreenState extends State<DetailScreen> {
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: AppColors.SmokyWhite,
+              color: Colors.white,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -561,7 +570,15 @@ class _DetailScreenState extends State<DetailScreen> {
                   );
                 } else if (items[0] is Property) {
                   return PropertyCard(
-                    property: (items[index] as Property),
+                    id: items[index].id,
+                    mainImage: items[index].mainImage,
+                    name: items[index].name,
+                    locationLink: (items[index] as Property).locationLink,
+                    price: items[index].price,
+                    bathrooms: (items[index] as Property).bathrooms,
+                    bedrooms: (items[index] as Property).bedrooms,
+                    sleeps: (items[index] as Property).sleeps,
+                    rating: items[index].rating,
                     onTap: () {
                       context.push('/details/${items[index].id}');
                     },

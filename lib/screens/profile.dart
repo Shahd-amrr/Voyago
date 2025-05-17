@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import '../theme.dart';
 import '../models/detailItem.dart'; // <-- Use the generic interface
 import '../models/package.dart';
-import '../models/review.dart';
 import '../models/hotel.dart';
 import '../models/RentalProperty.dart';
 import '../cards/packageCard.dart';
@@ -142,7 +141,7 @@ class ProfileScreen extends StatelessWidget {
                                 id: trip.id,
                                 image: trip.mainImage,
                                 title: trip.name,
-                                location: trip.location,
+                                subTitle: trip.address,
                                 rating: trip.rating,
                                 onTap: () {
                                   context.push('/details/${trip.id}/Hotel');
@@ -151,10 +150,14 @@ class ProfileScreen extends StatelessWidget {
                             } else if (trip is Property) {
                               return PropertyCard(
                                 id: trip.id,
-                                image: trip.mainImage,
-                                title: trip.name,
-                                location: trip.location,
+                                mainImage: trip.mainImage,
+                                name: trip.name,
+                                locationLink: (trip as Property).locationLink,
                                 price: trip.price,
+                                bathrooms: (trip as Property).bathrooms,
+                                bedrooms: (trip as Property).bedrooms,
+                                sleeps: (trip as Property).sleeps,
+                                rating: trip.rating,
                                 onTap: () {
                                   context.push('/details/${trip.id}/Property');
                                 },
@@ -214,71 +217,6 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _TripCard extends StatelessWidget {
-  final String company;
-  final String destination;
-  final String price;
-  final String imageUrl;
-
-  const _TripCard({
-    required this.company,
-    required this.destination,
-    required this.price,
-    required this.imageUrl,
-    Key? key,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 80,
-      decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    company,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 15),
-                  ),
-                  Text(
-                    destination,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                    ),
-                  ),
-                  Text(
-                    'From $price',
-                    style: TextStyle(color: Colors.grey[600], fontSize: 15),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: Image.network(
-              imageUrl,
-              width: 80,
-              height: 80,
-              fit: BoxFit.cover,
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/review.dart';
 import 'package:timeago/timeago.dart' as timeago;
-import 'package:intl/intl.dart';
 import '../theme.dart';
 
 class ReviewCard extends StatelessWidget {

@@ -1,14 +1,33 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
-import '../models/RentalProperty.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../functions/chooseIcon.dart';
 
 class PropertyCard extends StatelessWidget {
-  final Property property;
+  final String id;
+  final String mainImage;
+  final String locationLink;
+  final double rating;
+  final String name;
+  final int bedrooms;
+  final int sleeps;
+  final int bathrooms;
+  final double price;
   final Function()? onTap;
 
-  const PropertyCard({super.key, required this.property, this.onTap});
+  const PropertyCard({
+    super.key,
+    required this.id,
+    this.mainImage = "",
+    this.locationLink = "",
+    this.rating = 0,
+    this.name = "",
+    this.bedrooms = 0,
+    this.bathrooms = 0,
+    this.sleeps = 0,
+    this.price = 0,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +59,7 @@ class PropertyCard extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
-                        property.mainImage,
+                        mainImage,
                         width: 120,
                         height: 100,
                         fit: BoxFit.cover,
@@ -63,7 +82,7 @@ class PropertyCard extends StatelessWidget {
                       children: List.generate(5, (index) {
                         return chooseIcon(
                           'star',
-                          property.rating,
+                          rating,
                           index: index,
                         );
                       }),
@@ -78,7 +97,7 @@ class PropertyCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      property.name,
+                      name,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -94,25 +113,25 @@ class PropertyCard extends StatelessWidget {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            chooseIcon('bed', property.bedrooms),
+                            chooseIcon('bed', bedrooms),
                             const SizedBox(width: 4),
-                            Text('${property.bedrooms} Bedroom'),
+                            Text('${bedrooms} Bedroom'),
                           ],
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            chooseIcon('people', property.sleeps),
+                            chooseIcon('people', sleeps),
                             const SizedBox(width: 4),
-                            Text('Sleeps ${property.sleeps}'),
+                            Text('Sleeps ${sleeps}'),
                           ],
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            chooseIcon('bathroom', property.bathrooms),
+                            chooseIcon('bathroom', bathrooms),
                             const SizedBox(width: 4),
-                            Text('${property.bathrooms} Bathroom'),
+                            Text('${bathrooms} Bathroom'),
                           ],
                         ),
                       ],
@@ -121,14 +140,14 @@ class PropertyCard extends StatelessWidget {
                     GestureDetector(
                       onTap: () async {
                         final url =
-                            'https://maps.google.com/?q=${property.locationLink}';
+                            'https://maps.google.com/?q=${locationLink}';
                         if (await canLaunch(url)) {
                           await launch(url);
                         }
                       },
                       child: Row(
                         children: [
-                          chooseIcon('location', property.locationLink),
+                          chooseIcon('location', locationLink),
                           const SizedBox(width: 4),
                           Text(
                             'View on Maps',
@@ -144,7 +163,7 @@ class PropertyCard extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerRight,
                       child: Text(
-                        '${property.price.toStringAsFixed(2)}\$',
+                        '${price.toStringAsFixed(2)}\$',
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,

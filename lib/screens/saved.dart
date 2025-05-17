@@ -71,7 +71,15 @@ class SavedScreen extends StatelessWidget {
               const SizedBox(height: 12),
               ...favoriteRentals.map(
                 (rental) => PropertyCard(
-                  property: rental,
+                  id: rental.id,
+                  mainImage: rental.mainImage,
+                  name: rental.name,
+                  locationLink: rental.locationLink,
+                  price: rental.price,
+                  bathrooms: rental.bathrooms,
+                  bedrooms: rental.bedrooms,
+                  sleeps: rental.sleeps,
+                  rating: rental.rating,
                   onTap: () {
                     // Handle property tap
                     context.push('/details/${rental.id}/Property');

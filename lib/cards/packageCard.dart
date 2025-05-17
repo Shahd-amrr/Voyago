@@ -6,7 +6,7 @@ class PackageCard extends StatelessWidget {
   final String title;
   final String top;
   final String buttom;
-  final Function() onTap;
+  final Function()? onTap;
 
   const PackageCard({
     super.key,
@@ -15,10 +15,9 @@ class PackageCard extends StatelessWidget {
     this.title = "",
     this.top = "",
     this.buttom = "",
-    this.onTap = _defaultOnTap,
+    this.onTap ,
   });
 
-  static void _defaultOnTap() {}
 
   @override
   Widget build(BuildContext context) {

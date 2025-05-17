@@ -48,12 +48,18 @@ class RentalScreen extends StatelessWidget {
                 DummyData.dummyProperties[index -
                     1]; // adjust for button at index 0
             return PropertyCard(
-              property: property,
+              id: property.id,
+              mainImage: property.mainImage,
+              name: property.name,
+              locationLink: property.locationLink,
+              price: property.price,
+              bathrooms: property.bathrooms,
+              bedrooms: property.bedrooms,
+              sleeps: property.sleeps,
+              rating: property.rating,
               onTap: () {
                 // Handle property tap
-                context.push(
-                  '/details/${DummyData.dummyProperties[index].id}/Property',
-                );
+                context.push('/details/${property.id}/Property');
               },
             );
           }

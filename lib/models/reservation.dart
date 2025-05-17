@@ -1,5 +1,5 @@
 class Reservation {
-  final String Date; // w2t 2l 7gz fyh
+  final DateTime Date = DateTime.now(); // w2t 2l 7gz fyh
   final String startDate;
   final String endDate;
   final String itemID;
@@ -12,7 +12,6 @@ class Reservation {
   String notes;
 
   Reservation({
-    required this.Date,
     required this.startDate,
     required this.endDate,
     required this.itemID,

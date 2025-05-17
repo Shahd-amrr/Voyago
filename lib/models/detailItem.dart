@@ -1,5 +1,4 @@
 import 'review.dart';
-import 'package:intl/intl.dart';
 import '../database/supabase_service.dart';
 
 abstract class DetailItem {
@@ -17,7 +16,7 @@ abstract class DetailItem {
   List<Review> reviews;
   List<String> amenities;
   bool isAvailable = true;
-  final String createdAt = DateFormat('dd/MM/yyyy').format(DateTime.now());
+  final DateTime createdAt = DateTime.now();
 
   DetailItem({
     required this.id,
