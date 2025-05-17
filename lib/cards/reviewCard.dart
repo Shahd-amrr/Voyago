@@ -41,9 +41,7 @@ class ReviewCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      timeago.format(
-                        DateFormat('dd/MM/yyyy').parse(review.createdAt),
-                      ),
+                      timeago.format(review.date),
                       style: TextStyle(color: AppColors.CodGray, fontSize: 12),
                     ),
                   ],
@@ -54,22 +52,22 @@ class ReviewCard extends StatelessWidget {
           const SizedBox(height: 8),
 
           // Comment Text
-          Text(review.reviweText),
+          Text(review.reviewText),
 
           // Images
-          if (review.images.isNotEmpty) ...[
+          if (review.imagesUrl.isNotEmpty) ...[
             const SizedBox(height: 12),
             SizedBox(
               height: 100,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: review.images.length,
+                itemCount: review.imagesUrl.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, imageIndex) {
                   return ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.network(
-                      review.images[imageIndex],
+                      review.imagesUrl[imageIndex],
                       width: 150,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {

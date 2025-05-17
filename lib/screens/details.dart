@@ -4,6 +4,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:voyago/cards/hotelCard.dart';
 import 'package:voyago/cards/propertyCard.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import '../database/auth_provider.dart';
 import '../models/detailItem.dart'; // <-- Use the generic interface
 import '../models/package.dart';
 import '../models/review.dart';
@@ -66,14 +68,16 @@ class _DetailScreenState extends State<DetailScreen> {
 
   void _submitComment() {
     if (_commentController.text.isEmpty) return;
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
     final newReview = Review(
-      id: "1",
+      reviewID: "1",
+      entityID: widget.itemID,
+      userID: authProvider.user?.userID ?? '',
       rating: 5,
-      reviweText: _commentController.text,
-      createdAt: DateFormat('dd/MM/yyyy').format(DateTime.now()),
-      images: _selectedImages,
-      date: DateFormat('dd/MM/yyyy').format(DateTime.now()),
+      reviewText: _commentController.text,
+      imagesUrl: _selectedImages,
+      date: DateTime.now(),
     );
 
     setState(() {
@@ -266,14 +270,14 @@ class _DetailScreenState extends State<DetailScreen> {
                 // Add location-related logic
               }),
               const SizedBox(width: 8),
-              _buildIconButton(
-                item.isFavorite ? Icons.favorite : Icons.favorite_border,
-                () {
-                  setState(() {
-                    item.isFavorite = !item.isFavorite;
-                  });
-                },
-              ),
+              // _buildIconButton(
+              //   item.isFavorite ? Icons.favorite : Icons.favorite_border,
+              //   () {
+              //     setState(() {
+              //       item.isFavorite = !item.isFavorite;
+              //     });
+              //   },
+              // ),
             ],
           ),
         ],
@@ -709,13 +713,8 @@ class _DetailScreenState extends State<DetailScreen> {
   Widget _buildReviewsList(DetailItem item) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final dateFormat = DateFormat('dd/MM/yyyy');
-
-        final sortedReviews = List<Review>.from(item.reviews)..sort(
-          (a, b) => dateFormat
-              .parse(b.createdAt)
-              .compareTo(dateFormat.parse(a.createdAt)),
-        );
+        final sortedReviews = List<Review>.from(item.reviews)
+          ..sort((a, b) => b.date.compareTo(a.date));
         return ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: sortedReviews.length > 3 ? 400 : double.infinity,

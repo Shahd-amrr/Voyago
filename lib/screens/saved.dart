@@ -11,12 +11,9 @@ class SavedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Filter favorite items
-    final favoritePackages =
-        DummyData.dummyPackages.where((p) => p.isFavorite).toList();
-    final favoriteHotels =
-        DummyData.dummyHotels.where((p) => p.isFavorite).toList();
-    final favoriteRentals =
-        DummyData.dummyProperties.where((p) => p.isFavorite).toList();
+    final favoritePackages = DummyData.dummyPackages;
+    final favoriteHotels = DummyData.dummyHotels;
+    final favoriteRentals = DummyData.dummyProperties;
 
     return Scaffold(
       body: SafeArea(

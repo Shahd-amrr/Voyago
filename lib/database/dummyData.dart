@@ -13,9 +13,7 @@ class DummyData {
           "https://whitedeserttour.com/wp-content/uploads/2021/12/IMG_20211201_144023.jpg",
       name: 'Bali Beach Resort',
       provider: 'Tropical Escapes',
-      rating: 4.8,
       weather: 'Sunny, 32°C',
-      isFavorite: true,
       price: 1899.99,
       description:
           """The trip is 3 days /2 nights  the stay will be in one of the following hotels according to your choice  the trip is every sunday at 1 am from soter infront of classic patesirie 
@@ -56,20 +54,22 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev1',
-          date: '7/8/2023',
+          reviewID: 'rev1',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'Absolutely amazing experience! The hotel was luxurious and the tours were well-organized.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 5, 10)),
+          date: DateTime(2023, 5, 10),
         ),
         Review(
-          id: 'rev2',
-          date: '4/5/2014',
+          reviewID: 'rev2',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.5,
-          reviweText:
+          reviewText:
               'Great package overall, though the weather could have been better.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 22)),
+          date: DateTime(2023, 4, 22),
         ),
       ],
     ),
@@ -79,7 +79,6 @@ class DummyData {
           "https://ma.visamiddleeast.com/dam/VCOM/regional/cemea/generic-cemea/travel-with-visa/destinations/paris/marquee-travel-paris-800x450.jpg",
       name: 'Paris Tour',
       provider: 'Asian Explorers',
-      rating: 4.7,
       weather: 'Warm, 25°C',
       price: 3199.99,
       description:
@@ -117,12 +116,13 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev3',
-          date: '8/6/2003',
+          reviewID: 'rev3',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'Incredible experience! The cultural immersion was beyond expectations.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 15)),
+          date: DateTime(2023, 3, 15),
         ),
       ],
     ),
@@ -132,7 +132,6 @@ class DummyData {
           "https://www.agoda.com/wp-content/uploads/2024/12/Bali-featured.jpg",
       name: 'Tabanan Hotel',
       provider: 'Tropical Vacations',
-      rating: 4.9,
       weather: 'Hot, 30°C',
       price: 1899.99,
       description:
@@ -170,19 +169,21 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev4',
-          date: '4/5/2023',
+          reviewID: 'rev4',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'Pure bliss! The resorts were heavenly and the service impeccable.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 2, 28)),
+          date: DateTime(2023, 2, 28),
         ),
         Review(
-          id: 'rev5',
-          date: '3/4/2025',
+          reviewID: 'rev5',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.0,
-          reviweText: 'Beautiful location, though some excursions felt rushed.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 1, 15)),
+          reviewText: 'Beautiful location, though some excursions felt rushed.',
+          date: DateTime(2023, 1, 15),
         ),
       ],
     ),
@@ -191,7 +192,6 @@ class DummyData {
       mainImage: 'https://example.com/images/newyork.jpg',
       name: 'New York City Explorer',
       provider: 'Urban Adventures',
-      rating: 4.5,
       weather: 'Mild, 20°C',
       price: 2799.99,
       description:
@@ -229,12 +229,13 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev6',
-          date: '2/2/2022',
+          reviewID: 'rev6',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.5,
-          reviweText:
+          reviewText:
               'Fantastic way to see NYC! The hotel location was perfect.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 5)),
+          date: DateTime(2023, 4, 5),
         ),
       ],
     ),
@@ -243,7 +244,6 @@ class DummyData {
       mainImage: 'https://example.com/images/rome.jpg',
       name: 'Classic Italy Tour',
       provider: 'European Journeys',
-      rating: 4.6,
       weather: 'Pleasant, 22°C',
       price: 3499.99,
       description:
@@ -281,20 +281,22 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev7',
-          date: '3/3/2023',
+          reviewID: 'rev7',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'The perfect Italian experience! Every detail was thoughtfully arranged.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 20)),
+          date: DateTime(2023, 3, 20),
         ),
         Review(
-          id: 'rev8',
-          date: '4/4/2024',
+          reviewID: 'rev8',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.0,
-          reviweText:
+          reviewText:
               'Wonderful trip, though some days were quite packed with activities.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 2, 10)),
+          date: DateTime(2023, 2, 10),
         ),
       ],
     ),
@@ -308,7 +310,6 @@ class DummyData {
       name: 'The London West Hollywood at Beverly',
       locationLink: 'West Hollywood, California',
       price: 299.99,
-      rating: 4.7,
       description: 'Luxury 5-star hotel with rooftop views.',
       provider: 'Luxury Hotels Inc.',
       weather: 'Sunny, 28°C',
@@ -331,20 +332,22 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev-h1',
-          date: '3/4/2024',
+          reviewID: 'rev-h1',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'Absolutely stunning hotel with exceptional service. The rooftop bar has amazing views!',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 5, 15)),
+          date: DateTime(2023, 5, 15),
         ),
         Review(
-          id: 'rev-h2',
-          date: '4/4/2022',
+          reviewID: 'rev-h2',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.5,
-          reviweText:
+          reviewText:
               'Beautiful rooms and great location, though the breakfast could have more variety.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 22)),
+          date: DateTime(2023, 4, 22),
         ),
       ],
     ),
@@ -355,7 +358,6 @@ class DummyData {
       name: 'Seaside Resort',
       locationLink: 'https://maps.example.com/seasideresort',
       price: 199.99,
-      rating: 4.3,
       description:
           'Beachfront property with direct access to private beach and multiple dining options.',
       provider: 'Coastal Retreats',
@@ -379,12 +381,13 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev-h3',
-          date: '3/3/2021',
+          reviewID: 'rev-h3',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.0,
-          reviweText:
+          reviewText:
               'Great location right on the beach. Rooms were clean and comfortable.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 6, 10)),
+          date: DateTime(2023, 6, 10),
         ),
       ],
     ),
@@ -395,7 +398,6 @@ class DummyData {
       name: 'Mountain View Lodge',
       locationLink: 'https://maps.example.com/mountainview',
       price: 159.99,
-      rating: 4.5,
       description:
           'Cozy lodge nestled in the mountains with breathtaking views and outdoor activities.',
       provider: 'Nature Escapes',
@@ -419,20 +421,22 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev-h4',
-          date: '3/3/2022',
+          reviewID: 'rev-h4',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'Perfect getaway! The views were incredible and the staff was very friendly.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 2, 15)),
+          date: DateTime(2023, 2, 15),
         ),
         Review(
-          id: 'rev-h5',
-          date: '3/3/2021',
+          reviewID: 'rev-h5',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.0,
-          reviweText:
+          reviewText:
               'Great for nature lovers. The restaurant had delicious local cuisine.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 1, 30)),
+          date: DateTime(2023, 1, 30),
         ),
       ],
     ),
@@ -442,7 +446,6 @@ class DummyData {
       name: 'Urban Boutique Hotel',
       locationLink: 'https://maps.example.com/urbanboutique',
       price: 179.99,
-      rating: 4.2,
       description:
           'Stylish boutique hotel in the city center with modern design and personalized service.',
       provider: 'City Stays',
@@ -465,12 +468,13 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev-h6',
-          date: '4/5/2022',
+          reviewID: 'rev-h6',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.5,
-          reviweText:
+          reviewText:
               'Loved the design aesthetic and the central location. Perfect for exploring the city.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 12)),
+          date: DateTime(2023, 3, 12),
         ),
       ],
     ),
@@ -480,7 +484,6 @@ class DummyData {
       name: 'Royal Palace Resort',
       locationLink: 'https://maps.example.com/royalpalace',
       price: 499.99,
-      rating: 4.9,
       description:
           'Opulent resort offering royal treatment with butler service, private pools, and gourmet dining.',
       provider: 'Luxury Hotels Inc.',
@@ -505,19 +508,21 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev-h7',
-          date: '3/3/2023',
+          reviewID: 'rev-h7',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'The most luxurious experience of my life! Every detail was perfection.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 5)),
+          date: DateTime(2023, 4, 5),
         ),
         Review(
-          id: 'rev-h8',
-          date: '3/3/2020',
+          reviewID: 'rev-h8',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText: 'Worth every penny. The service was beyond expectations.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 18)),
+          reviewText: 'Worth every penny. The service was beyond expectations.',
+          date: DateTime(2023, 3, 18),
         ),
       ],
     ),
@@ -561,20 +566,22 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev-r1',
-          date: '4/4/1999',
+          reviewID: 'rev-r1',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'Absolutely perfect! The views were breathtaking and the house had everything we needed.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 6, 15)),
+          date: DateTime(2023, 6, 15),
         ),
         Review(
-          id: 'rev-r2',
-          date: '3/3/2022',
+          reviewID: 'rev-r2',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.5,
-          reviweText:
+          reviewText:
               'Great location and beautiful property. The pool was fantastic for the kids.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 5, 22)),
+          date: DateTime(2023, 5, 22),
         ),
       ],
     ),
@@ -583,7 +590,6 @@ class DummyData {
       mainImage: 'https://example.com/images/rental2.jpg',
       name: 'Waterfront Penthouse Apt. with a Stunning View',
       price: 220.00,
-      rating: 4.6,
       locationLink: 'https://maps.example.com/downtownloft',
       description:
           'Modern loft in the heart of the city with floor-to-ceiling windows and designer furnishings.',
@@ -611,12 +617,13 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev-r3',
-          date: '6/7/2002',
+          reviewID: 'rev-r3',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.0,
-          reviweText:
+          reviewText:
               'Fantastic location and very stylish apartment. Would definitely stay again.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 10)),
+          date: DateTime(2023, 4, 10),
         ),
       ],
     ),
@@ -626,7 +633,6 @@ class DummyData {
       name:
           'Stunning! 5- 4 BR-Oceanfront-Apartment-Private Beach- Ocean Views*',
       price: 180.00,
-      rating: 4.7,
       locationLink: 'https://maps.example.com/mountaincabin',
       description:
           'Cozy log cabin nestled in the mountains with hot tub and stunning forest views. Perfect for nature lovers.',
@@ -654,20 +660,22 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev-r4',
-          date: '3/3/2023',
+          reviewID: 'rev-r4',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'The perfect winter getaway! The cabin was so cozy and the hot tub was amazing after skiing.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 2, 15)),
+          date: DateTime(2023, 2, 15),
         ),
         Review(
-          id: 'rev-r5',
-          date: '3/3/2020',
+          reviewID: 'rev-r5',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.0,
-          reviweText:
+          reviewText:
               'Beautiful location and very peaceful. The cabin had everything we needed.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 1, 30)),
+          date: DateTime(2023, 1, 30),
         ),
       ],
     ),
@@ -677,7 +685,6 @@ class DummyData {
       name:
           'Unique and Spacious Studio Apartment in Silicon Gates 1- Silicon Oasis',
       price: 150.00,
-      rating: 4.4,
       locationLink: 'https://maps.example.com/historicapartment',
       description:
           'Charming apartment in a historic building with original features and modern comforts.',
@@ -704,12 +711,13 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev-r6',
-          date: '4/8/2000',
+          reviewID: 'rev-r6',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 4.5,
-          reviweText:
+          reviewText:
               'Loved the character of this apartment! Perfect location for exploring Rome.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 12)),
+          date: DateTime(2023, 3, 12),
         ),
       ],
     ),
@@ -718,7 +726,6 @@ class DummyData {
       mainImage: 'https://example.com/images/rental5.jpg',
       name: 'Luxury Penthouse with Rooftop Terrace',
       price: 500.00,
-      rating: 4.9,
       locationLink: 'https://maps.example.com/luxurypenthouse',
       description:
           'Stunning penthouse with panoramic city views, rooftop terrace, and premium amenities.',
@@ -746,20 +753,22 @@ class DummyData {
       ],
       reviews: [
         Review(
-          id: 'rev-r7',
-          date: '3/3/2023',
+          reviewID: 'rev-r7',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'Absolutely spectacular! The views were incredible and the service was impeccable.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 4, 5)),
+          date: DateTime(2023, 4, 5),
         ),
         Review(
-          id: 'rev-r8',
-          date: '3/3/2020',
+          reviewID: 'rev-r8',
+          entityID: 'p1',
+          userID: 'user1',
           rating: 5.0,
-          reviweText:
+          reviewText:
               'The best rental experience we\'ve ever had. Worth every penny.',
-          createdAt: DateFormat('dd/MM/yyyy').format(DateTime(2023, 3, 18)),
+          date: DateTime(2023, 3, 18),
         ),
       ],
     ),
