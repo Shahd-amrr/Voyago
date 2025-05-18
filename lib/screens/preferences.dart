@@ -117,16 +117,16 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           }
         }
 
-        setState(() {
-          _countries = countries;
+    setState(() {
+      _countries = countries;
           _cities = cities;
-          _currencies = currencies;
+      _currencies = currencies;
           _selectedCurrency = userCurrency;
           _selectedCountry = userCountry;
           _selectedCity = userCity;
           _darkTheme = savedDarkTheme;
-          _loading = false;
-        });
+      _loading = false;
+    });
       }
     } catch (e) {
       print('Error loading preferences: $e');
@@ -269,26 +269,26 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                     children: [
                       const SizedBox(height: 32),
                       if (!isAuthenticated) ...[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Dark Theme',
-                              style: TextStyle(fontSize: 18),
-                            ),
-                            Switch(
-                              value: _darkTheme,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Dark Theme',
+                            style: TextStyle(fontSize: 18),
+                          ),
+                          Switch(
+                            value: _darkTheme,
                               onChanged: (value) {
-                                setState(() {
+                              setState(() {
                                   _darkTheme = value;
-                                });
+                              });
                                 _updateUserPreferences();
-                              },
+                            },
                               activeColor: Colors.purple,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 32),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 32),
                       ],
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

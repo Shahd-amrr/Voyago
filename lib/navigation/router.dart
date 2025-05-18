@@ -130,10 +130,19 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: '/transportationResult',
-      builder:
-          (context, state) => TransportationResultScreen(
-            selectedTransport: state.extra as List<String>,
-          ),
+      builder: (context, state) {
+        final params = state.extra as Map<String, dynamic>;
+        return TransportationResultScreen(
+          selectedTransport: params['selectedTransport'] as List<String>,
+          locationCityId: params['locationCityId'] as String,
+          destinationCityId: params['destinationCityId'] as String,
+          minPrice: params['minPrice'] as String,
+          maxPrice: params['maxPrice'] as String,
+          departureDate: params['departureDate'] as DateTime?,
+          arrivalDate: params['arrivalDate'] as DateTime?,
+          tripType: params['tripType'] as String,
+        );
+      },
     ),
     GoRoute(path: '/signUp', builder: (context, state) => SignUpScreen()),
     GoRoute(

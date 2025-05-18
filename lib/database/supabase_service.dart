@@ -561,4 +561,95 @@ class SupabaseService {
       rethrow;
     }
   }
+
+  Future<List<Map<String, dynamic>>> getTransportationSchedules({
+    required String locationCityId,
+    required String destinationCityId,
+    required List<String> transportTypes,
+    String? minPrice,
+    String? maxPrice,
+    DateTime? departureDate,
+    DateTime? arrivalDate,
+    String? tripType,
+  }) async {
+    try {
+      // First get the transportation IDs for the selected types
+      final transportResponse = await _client
+          .from('Transportation')
+          .select('TransportationID')
+          .filter('Name', 'in', transportTypes);
+
+      final transportIds = (transportResponse as List)
+          .map((t) => t['TransportationID'] as String)
+          .toList();
+
+      // Build the query for schedules
+      var query = _client
+          .from('Schedule')
+          .select('''
+            *,
+            Transportation:TransportationID(*),
+            DestinationCity:DestinationCityID(*)
+          ''')
+          .eq('DestinationCityID', destinationCityId)
+          .filter('TransportationID', 'in', transportIds);
+
+      // Add date filters if provided
+      if (departureDate != null) {
+        query = query.gte('DepartureTime', departureDate.toIso8601String());
+      }
+      if (arrivalDate != null) {
+        query = query.lte('DestinationTime', arrivalDate.toIso8601String());
+      }
+      if (tripType != null) {
+        query = query.eq('TripType', tripType);
+      }
+
+      final response = await query;
+
+      return response as List<Map<String, dynamic>>;
+    } catch (e) {
+      print('Error fetching transportation schedules: $e');
+      rethrow;
+    }
+  }
+
+  // Get user's selected currency
+  Future<Currency?> getUserCurrency(String userId) async {
+    try {
+      final response = await _client
+          .from('User')
+          .select('CurrencyID')
+          .eq('UserID', userId)
+          .single();
+
+      if (response == null) return null;
+
+      final currencyResponse = await _client
+          .from('Currency')
+          .select()
+          .eq('CurrencyID', response['CurrencyID'])
+          .single();
+
+      return Currency.fromMap(currencyResponse);
+    } catch (e) {
+      print('Error fetching user currency: $e');
+      return null;
+    }
+  }
+
+  // Convert price from LE to selected currency
+  double convertPrice(double priceInLE, String targetCurrency) {
+    const double usdToLE = 55.0; // 1 USD = 55 LE
+    const double eurToLE = 60.0; // 1 EUR = 60 LE (example rate)
+
+    switch (targetCurrency) {
+      case 'USD':
+        return priceInLE / usdToLE;
+      case 'EUR':
+        return priceInLE / eurToLE;
+      default:
+        return priceInLE; // Return in LE if currency not supported
+    }
+  }
 }

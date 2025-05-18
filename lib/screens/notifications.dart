@@ -32,16 +32,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return;
       }
 
-      final types = await SupabaseService().getNotificationTypes();
-      final prefs = await SupabaseService().getNotificationPreferences(userId);
+    final types = await SupabaseService().getNotificationTypes();
+    final prefs = await SupabaseService().getNotificationPreferences(userId);
 
-      setState(() {
-        _types = types;
-        _preferences = {
+    setState(() {
+      _types = types;
+      _preferences = {
           for (var pref in prefs) pref.notificationTypeId: pref.isOn,
-        };
-        _loading = false;
-      });
+      };
+      _loading = false;
+    });
     } catch (e) {
       setState(() {
         _loading = false;
@@ -57,7 +57,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Future<void> _updatePreference(String typeId, bool value) async {
     try {
-      final userId = Provider.of<AuthProvider>(context, listen: false).user?.userID;
+    final userId = Provider.of<AuthProvider>(context, listen: false).user?.userID;
       if (userId == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -69,19 +69,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       }
 
       // Update local state immediately for responsive UI
-      setState(() {
-        _preferences[typeId] = value;
-      });
+    setState(() {
+      _preferences[typeId] = value;
+    });
 
       // Create the preference object
-      final prefs = NotificationPreferences(
-        notificationTypeId: typeId,
-        userId: userId,
-        isOn: value,
-      );
+    final prefs = NotificationPreferences(
+      notificationTypeId: typeId,
+      userId: userId,
+      isOn: value,
+    );
 
       // Update in Supabase
-      await SupabaseService().updateNotificationPreference(prefs);
+    await SupabaseService().updateNotificationPreference(prefs);
 
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
@@ -134,9 +134,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               const SizedBox(height: 32),
               ..._types.map(
                 (type) => _buildSwitchTile(
-                  label: type.type,
-                  value: _preferences[type.id] ?? true,
-                  onChanged: (val) => _updatePreference(type.id, val),
+                    label: type.type,
+                    value: _preferences[type.id] ?? true,
+                    onChanged: (val) => _updatePreference(type.id, val),
                 ),
               ),
             ],

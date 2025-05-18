@@ -1,13 +1,122 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
+import '../database/supabase_service.dart';
+import '../database/auth_provider.dart';
+import '../models/currency.dart';
+import 'package:intl/intl.dart';
 
-class TransportationResultScreen extends StatelessWidget {
+class TransportationResultScreen extends StatefulWidget {
   final List<String> selectedTransport;
+  final String locationCityId;
+  final String destinationCityId;
+  final String? minPrice;
+  final String? maxPrice;
+  final DateTime? departureDate;
+  final DateTime? arrivalDate;
+  final String tripType;
 
-  const TransportationResultScreen({super.key, required this.selectedTransport});
+  const TransportationResultScreen({
+    super.key,
+    required this.selectedTransport,
+    required this.locationCityId,
+    required this.destinationCityId,
+    this.minPrice,
+    this.maxPrice,
+    this.departureDate,
+    this.arrivalDate,
+    required this.tripType,
+  });
+
+  @override
+  State<TransportationResultScreen> createState() => _TransportationResultScreenState();
+}
+
+class _TransportationResultScreenState extends State<TransportationResultScreen> {
+  final SupabaseService _supabaseService = SupabaseService();
+  bool _isLoading = true;
+  List<Map<String, dynamic>> _schedules = [];
+  Currency? _userCurrency;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSchedules();
+  }
+
+  Future<void> _loadSchedules() async {
+    try {
+      setState(() => _isLoading = true);
+      
+      // Get user's currency preference
+      final userId = Provider.of<AuthProvider>(context, listen: false).user?.userID;
+      if (userId != null) {
+        _userCurrency = await _supabaseService.getUserCurrency(userId);
+      }
+
+      // Fetch schedules
+      final schedules = await _supabaseService.getTransportationSchedules(
+        locationCityId: widget.locationCityId,
+        destinationCityId: widget.destinationCityId,
+        transportTypes: widget.selectedTransport,
+        minPrice: widget.minPrice,
+        maxPrice: widget.maxPrice,
+        departureDate: widget.departureDate,
+        arrivalDate: widget.arrivalDate,
+        tripType: widget.tripType,
+      );
+
+      setState(() {
+        _schedules = schedules;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _isLoading = false;
+      });
+    }
+  }
+
+  String _formatPrice(double priceInLE) {
+    if (_userCurrency == null) {
+      return '${priceInLE.toStringAsFixed(2)} LE';
+    }
+
+    final convertedPrice = _supabaseService.convertPrice(priceInLE, _userCurrency!.currencyCode);
+    return '${_userCurrency!.currencySymbol}${convertedPrice.toStringAsFixed(2)}';
+  }
+
+  String _formatDuration(String duration) {
+    // Assuming duration is in PostgreSQL interval format
+    // You might need to adjust this based on your actual format
+    return duration.replaceAll(RegExp(r'[^0-9:]'), '');
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_error != null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text("Transportation"),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        body: Center(
+          child: Text('Error: $_error'),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -19,52 +128,39 @@ class TransportationResultScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (selectedTransport.contains("Flight")) ...[
-              const SectionTitle(title: "Flights"),
-              const TransportCard(
-                logo: 'assets/emirates.svg',
-                title: "Emirates Air",
-                time: "7:30 PM - 12:40 AM",
-                route: "CAI - IST",
-                duration: "3h 10m",
-                stops: "Nonstop",
-                price: "375.00\$",
+      body: _schedules.isEmpty
+          ? const Center(
+              child: Text('No transportation options found'),
+            )
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var transportType in widget.selectedTransport) ...[
+                    SectionTitle(title: transportType),
+                    ..._schedules
+                        .where((schedule) =>
+                            schedule['Transportation']['Name'] == transportType)
+                        .map((schedule) {
+                      final departureTime = DateTime.parse(schedule['DepartureTime']);
+                      final destinationTime = DateTime.parse(schedule['DestinationTime']);
+                      
+                      return TransportCard(
+                        title: schedule['Transportation']['Name'],
+                        time: '${DateFormat('h:mm a').format(departureTime)} - ${DateFormat('h:mm a').format(destinationTime)}',
+                        route: '${schedule['DestinationCity']['CityName']}',
+                        duration: _formatDuration(schedule['TripDuration']),
+                        stops: schedule['TripType'],
+                        price: _formatPrice(schedule['Price'] ?? 0.0),
+                        logo: 'assets/${schedule['Transportation']['Name'].toLowerCase()}.svg',
+                      );
+                    }).toList(),
+                    const SizedBox(height: 20),
+                  ],
+                ],
               ),
-              const SizedBox(height: 20),
-            ],
-            if (selectedTransport.contains("Train")) ...[
-              const SectionTitle(title: "Train"),
-              const TransportCard(
-                icon: Icons.train,
-                title: "Amtrak",
-                time: "9:45 AM - 3:00 PM",
-                route: "CAI - ALX",
-                duration: "3h 15m",
-                stops: "Nonstop",
-                price: "175.00LE",
-              ),
-              const SizedBox(height: 20),
-            ],
-            if (selectedTransport.contains("Bus")) ...[
-              const SectionTitle(title: "Bus"),
-              const TransportCard(
-                icon: Icons.directions_bus,
-                title: "GoBus",
-                time: "8:10 AM - 10:25 AM",
-                route: "CAI - Dahab",
-                duration: "12h 15m",
-                stops: "3 Rests",
-                price: "600.00LE",
-              ),
-            ],
-          ],
-        ),
-      ),
+            ),
     );
   }
 }

@@ -152,10 +152,10 @@ class _SignInScreenState extends State<SignInScreen> {
                   onPressed: () async {
                     if (_formKey.currentState!.validate()) {
                       try {
-                        await authProvider.signIn(
-                          email: _email,
-                          password: _password,
-                        );
+                      await authProvider.signIn(
+                        email: _email,
+                        password: _password,
+                      );
 
                         if (authProvider.error != null) {
                           // Show error message
