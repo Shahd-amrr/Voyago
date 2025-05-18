@@ -268,13 +268,10 @@ class SupabaseService {
         return [];
       }
 
-      print('Querying rents for user: $userName'); // Debug log
       final response = await _client
           .from('Reservable')
           .select('Facility(*), Rentals(*), Images:Images(*)')
           .eq('Provider', userName);
-
-      print('Raw response: $response'); // Debug log
 
       if (response == null) {
         print('No response from Supabase'); // Debug log
@@ -286,7 +283,6 @@ class SupabaseService {
               .map((json) => Property.fromMap(json as Map<String, dynamic>))
               .toList();
 
-      print('Parsed ${properties.length} properties'); // Debug log
       return properties;
     } catch (e) {
       print('Error in getUserRents: $e'); // Debug log
@@ -384,13 +380,10 @@ class SupabaseService {
     String userId,
   ) async {
     try {
-      print('Fetching notification preferences for user: $userId'); // Debug log
       final response = await _client
           .from('UserNotificationPreferences')
           .select('*, NotificationType(*)')
           .eq('UserID', userId);
-
-      print('Raw notification preferences response: $response'); // Debug log
 
       final prefs =
           (response as List)
@@ -401,7 +394,6 @@ class SupabaseService {
               )
               .toList();
 
-      print('Parsed ${prefs.length} notification preferences'); // Debug log
       return prefs;
     } catch (e) {
       print('Error fetching notification preferences: $e'); // Debug log
@@ -413,10 +405,6 @@ class SupabaseService {
     NotificationPreferences prefs,
   ) async {
     try {
-      print(
-        'Updating notification preference for user: ${prefs.userId}',
-      ); // Debug log
-
       // First check if the preference exists
       final existing =
           await _client
@@ -429,7 +417,6 @@ class SupabaseService {
       if (existing == null) {
         // If it doesn't exist, insert it
         await _client.from('UserNotificationPreferences').insert(prefs.toMap());
-        print('Inserted new notification preference'); // Debug log
       } else {
         // If it exists, update it
         await _client
@@ -437,7 +424,6 @@ class SupabaseService {
             .update(prefs.toMap())
             .eq('UserID', prefs.userId)
             .eq('NotificationTypeID', prefs.notificationTypeId);
-        print('Updated existing notification preference'); // Debug log
       }
     } catch (e) {
       print('Error updating notification preference: $e'); // Debug log

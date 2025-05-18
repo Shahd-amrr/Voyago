@@ -33,7 +33,7 @@ class AuthProvider with ChangeNotifier {
     String? mobileNumber,
     String? address,
     String? gender,
-    required DateTime dateOfBirth,
+    DateTime? dateOfBirth,
     String? username,
     String? profilePic,
   }) async {
@@ -67,7 +67,10 @@ class AuthProvider with ChangeNotifier {
       _error = null;
       notifyListeners();
 
-      final response = await _authService.signIn(email: email, password: password);
+      final response = await _authService.signIn(
+        email: email,
+        password: password,
+      );
       _user = response;
       _error = null;
     } on AuthException catch (e) {
@@ -167,10 +170,8 @@ class AuthProvider with ChangeNotifier {
         return;
       }
 
-      final signInResponse = await Supabase.instance.client.auth.signInWithPassword(
-        email: email,
-        password: currentPassword,
-      );
+      final signInResponse = await Supabase.instance.client.auth
+          .signInWithPassword(email: email, password: currentPassword);
 
       if (signInResponse.user == null) {
         _error = "Current password is incorrect.";

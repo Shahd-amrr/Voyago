@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../database/supabase_service.dart';
 import '../database/auth_provider.dart';
 import '../models/country.dart';
@@ -22,6 +23,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   List<City> _cities = [];
   List<Currency> _currencies = [];
   bool _loading = true;
+  final SupabaseService _supabaseService = SupabaseService();
+  final _prefs = SharedPreferences.getInstance();
 
   @override
   void initState() {
@@ -31,50 +34,100 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
 
   Future<void> _fetchPrefs() async {
     try {
-      final userId =
-          Provider.of<AuthProvider>(context, listen: false).user?.userID;
-      if (userId == null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('User not logged in')));
-        return;
+      final isAuthenticated =
+          Provider.of<AuthProvider>(context, listen: false).isAuthenticated;
+      final prefs = await _prefs;
+
+      if (isAuthenticated) {
+        // Fetch from database for authenticated users
+        final userId =
+            Provider.of<AuthProvider>(context, listen: false).user?.userID;
+        if (userId == null) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('User not logged in')));
+          return;
+        }
+
+        final userPrefs = await _supabaseService.getUserPreferences(userId);
+        final countries = await _supabaseService.getCountries();
+        final currencies = await _supabaseService.getCurrencies();
+
+        final userCurrency = currencies.firstWhere(
+          (c) => c.currencyID == userPrefs['CurrencyID'],
+          orElse: () => currencies.first,
+        );
+
+        final userCountry = await _supabaseService.getCountryByCity(
+          userPrefs['CityID'],
+        );
+        final cities = await _supabaseService.getCitiesByCountry(
+          userCountry!.countryID,
+        );
+        final userCity = cities.firstWhere(
+          (c) => c.cityID == userPrefs['CityID'],
+          orElse: () => cities.first,
+        );
+
+        setState(() {
+          _countries = countries;
+          _cities = cities;
+          _currencies = currencies;
+          _selectedCurrency = userCurrency;
+          _selectedCountry = userCountry;
+          _selectedCity = userCity;
+          _loading = false;
+        });
+      } else {
+        // Load from local storage for unauthenticated users
+        final countries = await _supabaseService.getCountries();
+        final currencies = await _supabaseService.getCurrencies();
+
+        final savedCurrencyId = prefs.getString('currency_id');
+        final savedCountryId = prefs.getString('country_id');
+        final savedCityId = prefs.getString('city_id');
+        final savedDarkTheme = prefs.getBool('dark_theme') ?? false;
+
+        final userCurrency =
+            savedCurrencyId != null
+                ? currencies.firstWhere(
+                  (c) => c.currencyID == savedCurrencyId,
+                  orElse: () => currencies.first,
+                )
+                : currencies.first;
+
+        Country? userCountry;
+        City? userCity;
+        List<City> cities = [];
+
+        if (savedCountryId != null) {
+          userCountry = countries.firstWhere(
+            (c) => c.countryID == savedCountryId,
+            orElse: () => countries.first,
+          );
+          cities = await _supabaseService.getCitiesByCountry(
+            userCountry.countryID,
+          );
+
+          if (savedCityId != null) {
+            userCity = cities.firstWhere(
+              (c) => c.cityID == savedCityId,
+              orElse: () => cities.first,
+            );
+          }
+        }
+
+        setState(() {
+          _countries = countries;
+          _cities = cities;
+          _currencies = currencies;
+          _selectedCurrency = userCurrency;
+          _selectedCountry = userCountry;
+          _selectedCity = userCity;
+          _darkTheme = savedDarkTheme;
+          _loading = false;
+        });
       }
-
-      final service = SupabaseService();
-
-      // Fetch user preferences
-      final userPrefs = await service.getUserPreferences(userId);
-
-      // Fetch available options
-      final countries = await service.getCountries();
-      final currencies = await service.getCurrencies();
-
-      // Find the user's selected currency and country
-      final userCurrency = currencies.firstWhere(
-        (c) => c.currencyID == userPrefs['CurrencyID'],
-        orElse: () => currencies.first,
-      );
-
-      final userCountry = await service.getCountryByCity(userPrefs['CityID']);
-
-      // Fetch cities for the selected country
-      final cities = await service.getCitiesByCountry(userCountry!.countryID);
-
-      // Find the user's selected city
-      final userCity = cities.firstWhere(
-        (c) => c.cityID == userPrefs['CityID'],
-        orElse: () => cities.first,
-      );
-
-      setState(() {
-        _countries = countries;
-        _cities = cities;
-        _currencies = currencies;
-        _selectedCurrency = userCurrency;
-        _selectedCountry = userCountry;
-        _selectedCity = userCity;
-        _loading = false;
-      });
     } catch (e) {
       print('Error loading preferences: $e');
       ScaffoldMessenger.of(
@@ -86,16 +139,28 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
 
   Future<void> _updateUserPreferences() async {
     try {
-      final userId =
-          Provider.of<AuthProvider>(context, listen: false).user?.userID;
-      if (userId == null) return;
+      final isAuthenticated =
+          Provider.of<AuthProvider>(context, listen: false).isAuthenticated;
+      final prefs = await _prefs;
 
-      final service = SupabaseService();
-      await service.updateUserPreferences(
-        userId: userId,
-        currencyId: _selectedCurrency!.currencyID,
-        cityId: _selectedCity!.cityID,
-      );
+      if (isAuthenticated) {
+        // Update in database for authenticated users
+        final userId =
+            Provider.of<AuthProvider>(context, listen: false).user?.userID;
+        if (userId == null) return;
+
+        await _supabaseService.updateUserPreferences(
+          userId: userId,
+          currencyId: _selectedCurrency!.currencyID,
+          cityId: _selectedCity!.cityID,
+        );
+      } else {
+        // Save to local storage for unauthenticated users
+        await prefs.setString('currency_id', _selectedCurrency!.currencyID);
+        await prefs.setString('country_id', _selectedCountry!.countryID);
+        await prefs.setString('city_id', _selectedCity!.cityID);
+        await prefs.setBool('dark_theme', _darkTheme);
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -124,56 +189,57 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 _countries
                     .map(
                       (c) => SimpleDialogOption(
-                        onPressed: () async {
-                          Navigator.pop(context, c);
-                          // After selecting country, show city selection
-                          final service = SupabaseService();
-                          final cities = await service.getCitiesByCountry(
-                            c.countryID,
-                          );
-                          if (cities.isNotEmpty) {
-                            final selectedCity = await showDialog<City>(
-                              context: context,
-                              builder:
-                                  (context) => SimpleDialog(
-                                    title: Text(
-                                      'Select City in ${c.countryName}',
-                                    ),
-                                    children:
-                                        cities
-                                            .map(
-                                              (city) => SimpleDialogOption(
-                                                onPressed:
-                                                    () => Navigator.pop(
-                                                      context,
-                                                      city,
-                                                    ),
-                                                child: Text(city.cityName),
-                                              ),
-                                            )
-                                            .toList(),
-                                  ),
-                            );
-                            if (selectedCity != null) {
-                              setState(() {
-                                _selectedCountry = c;
-                                _selectedCity = selectedCity;
-                                _cities = cities;
-                              });
-                              _updateUserPreferences();
-                            }
-                          }
-                        },
+                        onPressed: () => Navigator.pop(context, c),
                         child: Text(c.countryName),
                       ),
                     )
                     .toList(),
           ),
     );
+
+    if (selected != null) {
+      final cities = await _supabaseService.getCitiesByCountry(
+        selected.countryID,
+      );
+
+      if (!mounted) return;
+
+      if (cities.isNotEmpty) {
+        final selectedCity = await showDialog<City>(
+          context: context,
+          builder:
+              (context) => SimpleDialog(
+                title: Text('Select City in ${selected.countryName}'),
+                children:
+                    cities
+                        .map(
+                          (city) => SimpleDialogOption(
+                            onPressed: () => Navigator.pop(context, city),
+                            child: Text(city.cityName),
+                          ),
+                        )
+                        .toList(),
+              ),
+        );
+
+        if (!mounted) return;
+
+        if (selectedCity != null) {
+          setState(() {
+            _selectedCountry = selected;
+            _selectedCity = selectedCity;
+            _cities = cities;
+          });
+          _updateUserPreferences();
+        }
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isAuthenticated = Provider.of<AuthProvider>(context).isAuthenticated;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -202,26 +268,28 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 32),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Dark Theme',
-                            style: TextStyle(fontSize: 18),
-                          ),
-                          Switch(
-                            value: _darkTheme,
-                            activeColor: Colors.purple,
-                            onChanged: (val) {
-                              setState(() {
-                                _darkTheme = val;
-                                // TODO: Apply theme change in your app
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 32),
+                      if (!isAuthenticated) ...[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Dark Theme',
+                              style: TextStyle(fontSize: 18),
+                            ),
+                            Switch(
+                              value: _darkTheme,
+                              onChanged: (value) {
+                                setState(() {
+                                  _darkTheme = value;
+                                });
+                                _updateUserPreferences();
+                              },
+                              activeColor: Colors.purple,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 32),
+                      ],
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -271,7 +339,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                         ],
                       ),
                       const SizedBox(height: 32),
-
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [

@@ -3,12 +3,20 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../database/auth_provider.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _darkTheme = false;
 
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
+    final isAuthenticated = authProvider.isAuthenticated;
 
     return Scaffold(
       appBar: AppBar(
@@ -38,43 +46,68 @@ class SettingsScreen extends StatelessWidget {
                   context.push('/preferences');
                 },
               ),
-              const SizedBox(height: 16),
-              _SettingsTile(
-                icon: Icons.security,
-                label: 'Password & Security',
-                onTap: () {
-                  context.push('/passwordSecurity');
-                },
-              ),
-              const SizedBox(height: 16),
-              _SettingsTile(
-                icon: Icons.notifications,
-                label: 'Notifications',
-                onTap: () {
-                  context.push('/notifications');
-                },
-              ),
-              const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple.shade200,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(32),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  onPressed: () async {
-                    await authProvider.signOut();
-                    context.pop();
+              if (isAuthenticated) ...[
+                const SizedBox(height: 16),
+                _SettingsTile(
+                  icon: Icons.security,
+                  label: 'Password & Security',
+                  onTap: () {
+                    context.push('/passwordSecurity');
                   },
-                  child: const Text(
-                    'Log Out',
-                    style: TextStyle(fontSize: 18, color: Colors.white),
+                ),
+                const SizedBox(height: 16),
+                _SettingsTile(
+                  icon: Icons.notifications,
+                  label: 'Notifications',
+                  onTap: () {
+                    context.push('/notifications');
+                  },
+                ),
+                const Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.purple.shade200,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(32),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    onPressed: () async {
+                      await authProvider.signOut();
+                      if (mounted) {
+                        context.pop();
+                      }
+                    },
+                    child: const Text(
+                      'Log Out',
+                      style: TextStyle(fontSize: 18, color: Colors.white),
+                    ),
                   ),
                 ),
-              ),
+              ] else ...[
+                const Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.purple.shade200,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(32),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    onPressed: () {
+                      context.go('/profile');
+                    },
+                    child: const Text(
+                      'Sign In',
+                      style: TextStyle(fontSize: 18, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
             ],
           ),
@@ -87,12 +120,14 @@ class SettingsScreen extends StatelessWidget {
 class _SettingsTile extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final Widget? trailing;
 
   const _SettingsTile({
     required this.icon,
     required this.label,
-    required this.onTap,
+    this.onTap,
+    this.trailing,
   });
 
   @override
@@ -119,11 +154,14 @@ class _SettingsTile extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(
-                Icons.arrow_forward_ios,
-                color: Colors.purple[300],
-                size: 22,
-              ),
+              if (trailing != null)
+                trailing!
+              else if (onTap != null)
+                Icon(
+                  Icons.arrow_forward_ios,
+                  color: Colors.purple[300],
+                  size: 22,
+                ),
             ],
           ),
         ),

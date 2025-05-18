@@ -38,7 +38,10 @@ class _SignInScreenState extends State<SignInScreen> {
                     'Profile',
                     style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold),
                   ),
-                  Icon(Icons.settings, color: Colors.purple[200], size: 36),
+                  GestureDetector(
+                    onTap: () => context.push('/settings'),
+                    child: Icon(Icons.settings, color: Colors.purple[200], size: 36),
+                  ),
                 ],
               ),
               const SizedBox(height: 32),
@@ -129,6 +132,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   TextButton(
                     onPressed: () {
                       // TODO: Implement forgot password
+                      context.push('/resetPassword');
                     },
                     child: const Text('Forgot Password?'),
                   ),
@@ -152,7 +156,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           email: _email,
                           password: _password,
                         );
-                        
+
                         if (authProvider.error != null) {
                           // Show error message
                           if (mounted) {
@@ -167,7 +171,9 @@ class _SignInScreenState extends State<SignInScreen> {
                           // Successful login
                           if (mounted) {
                             // Navigate to home or profile screen
-                            context.go('/'); // or wherever you want to navigate after login
+                            context.go(
+                              '/',
+                            ); // or wherever you want to navigate after login
                           }
                         }
                       } catch (e) {
