@@ -177,7 +177,7 @@ class _AddRentScreenState extends State<AddRentScreen> {
                         ).pop(true); // Return to previous screen
                       }
                     },
-                    child: Text(
+      child: Text(
                       isEdit ? 'Save Changes' : 'Add Rent',
                       style: const TextStyle(fontSize: 18, color: Colors.white),
                     ),

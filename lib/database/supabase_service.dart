@@ -1,11 +1,16 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
+import 'package:voyago/models/user.dart';
 import '../models/hotel.dart';
 import '../models/package.dart';
 import '../models/RentalProperty.dart';
 import '../models/review.dart';
 import '../models/currency.dart';
 import '../models/country.dart';
+import '../models/city.dart';
+import '../models/notificationsPreferences.dart';
+import '../models/notificationType.dart';
+import '../functions/notificationHelper.dart';
 
 class SupabaseService {
   final SupabaseClient _client = Supabase.instance.client;
@@ -253,13 +258,40 @@ class SupabaseService {
   }
 
   Future<List<Property>> getUserRents(String userId) async {
-    final response = await _client
-        .from('Facility')
-        .select('*, Rentals(*), Images:Images(*)')
-        .eq('Provider', userId); // or use the correct field for ownership
-    return (response as List)
-        .map((json) => Property.fromMap(json as Map<String, dynamic>))
-        .toList();
+    try {
+      // Get the current user's name from metadata
+      final currentUser = _client.auth.currentUser;
+      final userName = currentUser?.userMetadata?['name'] as String?;
+
+      if (userName == null) {
+        print('No user name found in metadata');
+        return [];
+      }
+
+      print('Querying rents for user: $userName'); // Debug log
+      final response = await _client
+          .from('Reservable')
+          .select('Facility(*), Rentals(*), Images:Images(*)')
+          .eq('Provider', userName);
+
+      print('Raw response: $response'); // Debug log
+
+      if (response == null) {
+        print('No response from Supabase'); // Debug log
+        return [];
+      }
+
+      final properties =
+          (response as List)
+              .map((json) => Property.fromMap(json as Map<String, dynamic>))
+              .toList();
+
+      print('Parsed ${properties.length} properties'); // Debug log
+      return properties;
+    } catch (e) {
+      print('Error in getUserRents: $e'); // Debug log
+      rethrow; // Rethrow to handle in the UI
+    }
   }
 
   Future<void> addReview(Review review) async {
@@ -286,10 +318,261 @@ class SupabaseService {
         .toList();
   }
 
+  Future<List<City>> getCities() async {
+    final response = await _client.from('City').select();
+    return (response as List)
+        .map((json) => City.fromMap(json as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<List<City>> getCitiesByCountry(String countryId) async {
+    final response = await _client
+        .from('City')
+        .select()
+        .eq('CountryID', countryId);
+    return (response as List)
+        .map((json) => City.fromMap(json as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Country?> getCountryByCity(String cityId) async {
+    try {
+      final response =
+          await _client
+              .from('City')
+              .select('Country(*)')
+              .eq('CityID', cityId)
+              .single();
+
+      if (response['Country'] == null) {
+        return null;
+      }
+
+      return Country.fromMap(response['Country'] as Map<String, dynamic>);
+    } catch (e) {
+      print('Error fetching country for city: $e');
+      return null;
+    }
+  }
+
   Future<List<Currency>> getCurrencies() async {
     final response = await _client.from('Currency').select();
     return (response as List)
         .map((json) => Currency.fromMap(json as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<List<NotificationType>> getNotificationTypes() async {
+    try {
+      final response = await _client.from('NotificationType').select();
+
+      final types =
+          (response as List)
+              .map(
+                (json) =>
+                    NotificationType.fromMap(json as Map<String, dynamic>),
+              )
+              .toList();
+
+      return types;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<List<NotificationPreferences>> getNotificationPreferences(
+    String userId,
+  ) async {
+    try {
+      print('Fetching notification preferences for user: $userId'); // Debug log
+      final response = await _client
+          .from('UserNotificationPreferences')
+          .select('*, NotificationType(*)')
+          .eq('UserID', userId);
+
+      print('Raw notification preferences response: $response'); // Debug log
+
+      final prefs =
+          (response as List)
+              .map(
+                (json) => NotificationPreferences.fromMap(
+                  json as Map<String, dynamic>,
+                ),
+              )
+              .toList();
+
+      print('Parsed ${prefs.length} notification preferences'); // Debug log
+      return prefs;
+    } catch (e) {
+      print('Error fetching notification preferences: $e'); // Debug log
+      rethrow;
+    }
+  }
+
+  Future<void> updateNotificationPreference(
+    NotificationPreferences prefs,
+  ) async {
+    try {
+      print(
+        'Updating notification preference for user: ${prefs.userId}',
+      ); // Debug log
+
+      // First check if the preference exists
+      final existing =
+          await _client
+              .from('UserNotificationPreferences')
+              .select()
+              .eq('UserID', prefs.userId)
+              .eq('NotificationTypeID', prefs.notificationTypeId)
+              .maybeSingle();
+
+      if (existing == null) {
+        // If it doesn't exist, insert it
+        await _client.from('UserNotificationPreferences').insert(prefs.toMap());
+        print('Inserted new notification preference'); // Debug log
+      } else {
+        // If it exists, update it
+        await _client
+            .from('UserNotificationPreferences')
+            .update(prefs.toMap())
+            .eq('UserID', prefs.userId)
+            .eq('NotificationTypeID', prefs.notificationTypeId);
+        print('Updated existing notification preference'); // Debug log
+      }
+    } catch (e) {
+      print('Error updating notification preference: $e'); // Debug log
+      rethrow;
+    }
+  }
+
+  Future<void> markNotificationAsRead(
+    String notificationId,
+    String userId,
+  ) async {
+    await _client
+        .from('UserNotification')
+        .update({'IsRead': true, 'ReadAt': DateTime.now().toIso8601String()})
+        .eq('NotificationID', notificationId)
+        .eq('UserID', userId);
+  }
+
+  void listenForNotifications(String userId) async {
+    _client
+        .channel('public:UserNotification')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'UserNotification',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'UserID',
+            value: userId,
+          ),
+          callback: (payload) async {
+            final userNotification = payload.newRecord;
+            final notificationId = userNotification['NotificationID'] as String;
+
+            // Get the notification details
+            final notificationResponse =
+                await _client
+                    .from('Notifications')
+                    .select('*, NotificationType(*)')
+                    .eq('NotificationID', notificationId)
+                    .single();
+
+            final notification = notificationResponse;
+            final notificationType =
+                notification['NotificationType'] as Map<String, dynamic>;
+
+            // Get latest preferences
+            final currentPrefs = await getNotificationPreferences(userId);
+            final typePref = currentPrefs.firstWhere(
+              (p) =>
+                  p.notificationTypeId ==
+                  notificationType['NotificationTypeID'],
+              orElse:
+                  () => NotificationPreferences(
+                    notificationTypeId: notificationType['NotificationTypeID'],
+                    userId: userId,
+                    isOn: true,
+                  ),
+            );
+
+            if (typePref.isOn) {
+              showLocalNotification(
+                title: notification['Title'] ?? 'Notification',
+                body: notification['Body'] ?? '',
+              );
+            }
+          },
+        )
+        .subscribe();
+  }
+
+  Future<TravelUser> getUserData(String userId) async {
+    try {
+      final response =
+          await _client.from('User').select('*').eq('UserID', userId).single();
+
+      if (response == null) {
+        throw Exception('User not found');
+      }
+
+      return TravelUser(
+        userID: userId,
+        name: response['Name'] as String? ?? '',
+        email: response['Email'] as String? ?? '',
+        password: response['Password'] as String? ?? '',
+        mobileNumber: response['MobileNumber'] as String? ?? '',
+        address: response['Address'] as String? ?? '',
+        gender: response['Gender'] as String? ?? '',
+        dateOfBirth:
+            response['DateOfBirth'] != null
+                ? DateTime.parse(response['DateOfBirth'] as String)
+                : DateTime.now(),
+        username: response['Username'] as String? ?? '',
+        profilePic: response['ProfilePic'] as String? ?? '',
+        isBlocked: response['IsBlocked'] as bool? ?? false,
+        isVerified: response['IsVerified'] as bool? ?? false,
+        signedUpAt:
+            response['SignedUpAt'] != null
+                ? DateTime.parse(response['SignedUpAt'] as String)
+                : DateTime.now(),
+      );
+    } catch (e) {
+      print('Error fetching user data: $e');
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> getUserPreferences(String userId) async {
+    try {
+      final response =
+          await _client
+              .from('User')
+              .select('*, Currency(*), City(*)')
+              .eq('UserID', userId)
+              .single();
+
+      return response;
+    } catch (e) {
+      print('Error fetching user preferences: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> updateUserPreferences({
+    required String userId,
+    required String currencyId,
+    required String cityId,
+  }) async {
+    try {
+      await _client
+          .from('User')
+          .update({'CurrencyID': currencyId, 'CityID': cityId})
+          .eq('UserID', userId);
+    } catch (e) {
+      rethrow;
+    }
   }
 }

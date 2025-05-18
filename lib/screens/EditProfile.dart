@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../database/auth_provider.dart';
+import '../database/supabase_service.dart';
+import 'package:intl/intl.dart';
+import '../models/user.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -11,26 +14,172 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  late String _firstName;
-  late String _lastName;
-  late String _email;
-  late String _mobileNumber;
-  late String _country;
+  late TextEditingController _nameController;
+  late TextEditingController _emailController;
+  late TextEditingController _addressController;
+  late TextEditingController _genderController;
+  late TextEditingController _dateOfBirthController;
+  String? _profilePicUrl;
+  bool _isLoading = false;
+  bool _isInitialLoading = true;
+  String? _error;
+  final SupabaseService _supabaseService = SupabaseService();
 
   @override
   void initState() {
     super.initState();
-    final user = Provider.of<AuthProvider>(context, listen: false).user;
-    _firstName = user?.name.split(' ').first ?? '';
-    _lastName = user?.name.split(' ').skip(1).join(' ') ?? '';
-    _email = user?.email ?? '';
-    _mobileNumber = user?.mobileNumber ?? '';
-    _country = user?.address ?? '';
+    _nameController = TextEditingController();
+    _emailController = TextEditingController();
+    _addressController = TextEditingController();
+    _genderController = TextEditingController();
+    _dateOfBirthController = TextEditingController();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    try {
+      final userId = Provider.of<AuthProvider>(context, listen: false).user?.userID;
+      if (userId == null) {
+        setState(() {
+          _error = 'User not logged in';
+          _isInitialLoading = false;
+        });
+        return;
+      }
+
+      final userData = await _supabaseService.getUserData(userId);
+      
+      setState(() {
+        _nameController.text = userData.name;
+        _emailController.text = userData.email;
+        _addressController.text = userData.address;
+        _genderController.text = userData.gender;
+        _dateOfBirthController.text = DateFormat('dd/MM/yyyy').format(userData.dateOfBirth);
+        _profilePicUrl = userData.profilePic;
+        _isInitialLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = 'Error loading user data: $e';
+        _isInitialLoading = false;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _addressController.dispose();
+    _genderController.dispose();
+    _dateOfBirthController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _selectDate() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setState(() {
+        _dateOfBirthController.text = DateFormat('dd/MM/yyyy').format(picked);
+      });
+    }
+  }
+
+  Future<void> _pickProfilePicture() async {
+    // TODO: Implement image picking and uploading to Supabase
+    // For now, we'll just show a message
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Profile picture upload will be implemented soon'),
+      ),
+    );
+  }
+
+  Future<void> _updateProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      await authProvider.updateProfile(
+        name: _nameController.text,
+        address: _addressController.text,
+        gender: _genderController.text,
+        dateOfBirth: DateFormat('dd/MM/yyyy').parse(_dateOfBirthController.text),
+        profilePic: _profilePicUrl,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profile updated successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      setState(() => _error = e.toString());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error updating profile: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final authProvider = Provider.of<AuthProvider>(context);
+    if (_isInitialLoading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (_error != null && _nameController.text.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: BackButton(color: Colors.black),
+        ),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                _error!,
+                style: const TextStyle(color: Colors.red),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _loadUserData,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -53,61 +202,85 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           child: Column(
             children: [
               const SizedBox(height: 16),
-              CircleAvatar(
-                radius: 70,
-                backgroundColor: Colors.grey[200],
-                child: Icon(Icons.person, size: 80, color: Colors.grey[400]),
+              GestureDetector(
+                onTap: _pickProfilePicture,
+                child: Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 70,
+                      backgroundColor: Colors.grey[200],
+                      backgroundImage: _profilePicUrl != null && _profilePicUrl!.isNotEmpty
+                          ? NetworkImage(_profilePicUrl!)
+                          : null,
+                      child: _profilePicUrl == null || _profilePicUrl!.isEmpty
+                          ? Icon(Icons.person, size: 80, color: Colors.grey[400])
+                          : null,
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: Colors.purple,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.camera_alt,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 32),
               Form(
                 key: _formKey,
                 child: Column(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField(
-                            label: 'First name',
-                            initialValue: _firstName,
-                            onChanged: (val) => _firstName = val,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: _buildTextField(
-                            label: 'Last name',
-                            initialValue: _lastName,
-                            onChanged: (val) => _lastName = val,
-                          ),
-                        ),
-                      ],
+                    _buildTextField(
+                      controller: _nameController,
+                      label: 'Name',
+                      validator: (val) => val?.isEmpty ?? true ? 'Required' : null,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
+                      controller: _emailController,
                       label: 'Email',
-                      initialValue: _email,
-                      onChanged: (val) => _email = val,
                       keyboardType: TextInputType.emailAddress,
+                      enabled: false, // Email cannot be changed
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
-                      label: 'Mobile number',
-                      initialValue: _mobileNumber,
-                      onChanged: (val) => _mobileNumber = val,
-                      keyboardType: TextInputType.phone,
-                      suffixIcon: const Icon(Icons.phone, color: Colors.purple),
+                      controller: _addressController,
+                      label: 'Address',
+                      validator: (val) => val?.isEmpty ?? true ? 'Required' : null,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
-                      label: 'Country',
-                      initialValue: _country,
-                      onChanged: (val) => _country = val,
-                      suffixIcon: const Icon(
-                        Icons.language,
-                        color: Colors.purple,
-                      ),
+                      controller: _genderController,
+                      label: 'Gender',
+                      validator: (val) => val?.isEmpty ?? true ? 'Required' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildTextField(
+                      controller: _dateOfBirthController,
+                      label: 'Date of Birth',
+                      validator: (val) => val?.isEmpty ?? true ? 'Required' : null,
+                      readOnly: true,
+                      onTap: _selectDate,
                     ),
                     const SizedBox(height: 32),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                      ),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -118,36 +291,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
-                        onPressed: () async {
-                          if (_formKey.currentState!.validate()) {
-                            final name = '$_firstName $_lastName'.trim();
-                            await authProvider.updateProfile(
-                              name: name,
-                              mobileNumber: _mobileNumber,
-                              address: _country,
-                              // Add email if your updateProfile supports it
-                            );
-                            if (authProvider.error == null) {
-                              Navigator.of(context).pop();
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(authProvider.error!)),
-                              );
-                            }
-                          }
-                        },
-                        child:
-                            authProvider.isLoading
-                                ? const CircularProgressIndicator(
+                        onPressed: _isLoading ? null : _updateProfile,
+                        child: _isLoading
+                            ? const CircularProgressIndicator(color: Colors.white)
+                            : const Text(
+                                'Save Changes',
+                                style: TextStyle(
+                                  fontSize: 18,
                                   color: Colors.white,
-                                )
-                                : const Text(
-                                  'Save',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    color: Colors.white,
-                                  ),
                                 ),
+                              ),
                       ),
                     ),
                   ],
@@ -161,14 +314,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _buildTextField({
+    required TextEditingController controller,
     required String label,
-    required String initialValue,
-    required ValueChanged<String> onChanged,
     TextInputType keyboardType = TextInputType.text,
-    Widget? suffixIcon,
+    String? Function(String?)? validator,
+    bool enabled = true,
+    bool readOnly = false,
+    VoidCallback? onTap,
   }) {
     return TextFormField(
-      initialValue: initialValue,
+      controller: controller,
+      enabled: enabled,
+      readOnly: readOnly,
+      onTap: onTap,
       decoration: InputDecoration(
         labelText: label,
         border: OutlineInputBorder(
@@ -179,11 +337,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: Colors.purple),
         ),
-        suffixIcon: suffixIcon,
       ),
       keyboardType: keyboardType,
-      onChanged: onChanged,
-      validator: (val) => (val == null || val.isEmpty) ? 'Required' : null,
+      validator: validator,
     );
   }
 }

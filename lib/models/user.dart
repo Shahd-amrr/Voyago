@@ -33,19 +33,23 @@ class TravelUser {
 
   factory TravelUser.fromMap(Map<String, dynamic> map) {
     return TravelUser(
-      userID: map['UserID'],
-      name: map['Name'],
-      mobileNumber: map['MobileNum'],
-      address: map['Address'],
-      email: map['Email'],
-      gender: map['Gender'],
-      dateOfBirth: DateTime.parse(map['DateOfBirth']),
-      username: map['Username'],
-      password: map['Password'],
-      profilePic: map['ProfilePic'],
-      signedUpAt: DateTime.parse(map['SignedUpAt']),
-      isBlocked: map['IsBlocked'],
-      isVerified: map['IsVerfied'],
+      userID: map['UserID'] ?? '',
+      name: map['Name'] ?? '',
+      mobileNumber: map['MobileNum'] ?? '',
+      address: map['Address'] ?? '',
+      email: map['Email'] ?? '',
+      gender: map['Gender'] ?? '',
+      dateOfBirth: map['DateOfBirth'] != null 
+          ? DateTime.parse(map['DateOfBirth']) 
+          : DateTime.now(),
+      username: map['Username'] ?? '',
+      password: map['Password'] ?? '',
+      profilePic: map['ProfilePic'] ?? '',
+      signedUpAt: map['SignedUpAt'] != null 
+          ? DateTime.parse(map['SignedUpAt']) 
+          : DateTime.now(),
+      isBlocked: map['IsBlocked'] ?? false,
+      isVerified: map['IsVerfied'] ?? false,
     );
   }
 
@@ -65,37 +69,5 @@ class TravelUser {
       'IsBlocked': isBlocked,
       'IsVerfied': isVerified,
     };
-  }
-
-  TravelUser copyWith({
-    String? userID,
-    String? name,
-    String? mobileNumber,
-    String? address,
-    String? email,
-    String? gender,
-    DateTime? dateOfBirth,
-    String? username,
-    String? password,
-    String? profilePic,
-    DateTime? signedUpAt,
-    bool? isBlocked,
-    bool? isVerified,
-  }) {
-    return TravelUser(
-      userID: userID ?? this.userID,
-      name: name ?? this.name,
-      mobileNumber: mobileNumber ?? this.mobileNumber,
-      address: address ?? this.address,
-      email: email ?? this.email,
-      gender: gender ?? this.gender,
-      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
-      username: username ?? this.username,
-      password: password ?? this.password,
-      profilePic: profilePic ?? this.profilePic,
-      signedUpAt: signedUpAt ?? this.signedUpAt,
-      isBlocked: isBlocked ?? this.isBlocked,
-      isVerified: isVerified ?? this.isVerified,
-    );
   }
 }

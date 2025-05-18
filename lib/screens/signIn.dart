@@ -147,11 +147,39 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                   onPressed: () async {
                     if (_formKey.currentState!.validate()) {
-                      await authProvider.signIn(
-                        email: _email,
-                        password: _password,
-                      );
-                      // TODO: Handle navigation on success
+                      try {
+                        await authProvider.signIn(
+                          email: _email,
+                          password: _password,
+                        );
+                        
+                        if (authProvider.error != null) {
+                          // Show error message
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(authProvider.error!),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        } else {
+                          // Successful login
+                          if (mounted) {
+                            // Navigate to home or profile screen
+                            context.go('/'); // or wherever you want to navigate after login
+                          }
+                        }
+                      } catch (e) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Login failed: ${e.toString()}'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      }
                     }
                   },
                   child:

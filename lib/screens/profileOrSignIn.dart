@@ -10,7 +10,7 @@ class ProfileOrSignIn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
-    if (authProvider.isAuthenticated || true) {
+    if (authProvider.isAuthenticated) {
       return const ProfileScreen();
     } else {
       return const SignInScreen();

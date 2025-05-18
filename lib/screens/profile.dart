@@ -1,22 +1,97 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../theme.dart';
-import '../models/detailItem.dart'; // <-- Use the generic interface
 import '../models/package.dart';
 import '../models/hotel.dart';
 import '../models/RentalProperty.dart';
+import '../models/user.dart';
 import '../cards/packageCard.dart';
 import '../cards/hotelCard.dart';
 import '../cards/propertyCard.dart';
 import '../database/dummyData.dart';
+import '../database/auth_provider.dart';
+import '../database/supabase_service.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final SupabaseService _supabaseService = SupabaseService();
+  TravelUser? _userData;
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    try {
+      final userId =
+          Provider.of<AuthProvider>(context, listen: false).user?.userID;
+      if (userId == null) {
+        setState(() {
+          _error = 'User not logged in';
+          _isLoading = false;
+        });
+        return;
+      }
+
+      final userData = await _supabaseService.getUserData(userId);
+      setState(() {
+        _userData = userData;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = 'Error loading user data: $e';
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     // Dummy data for demonstration
     final recentTrips = DummyData.dummyPackages.take(2).toList();
+
+    if (_isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (_error != null) {
+      return Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: BackButton(color: Colors.black),
+        ),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                _error!,
+                style: const TextStyle(color: Colors.red),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _loadUserData,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -49,7 +124,39 @@ class ProfileScreen extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 70,
                   backgroundColor: Colors.grey[200],
-                  child: Icon(Icons.person, size: 80, color: Colors.grey[400]),
+                  backgroundImage:
+                      _userData?.profilePic != null &&
+                              _userData!.profilePic.isNotEmpty
+                          ? NetworkImage(_userData!.profilePic)
+                          : null,
+                  child:
+                      _userData?.profilePic == null ||
+                              _userData!.profilePic.isEmpty
+                          ? Icon(
+                            Icons.person,
+                            size: 80,
+                            color: Colors.grey[400],
+                          )
+                          : null,
+                ),
+              ),
+              const SizedBox(height: 24),
+              // User Name
+              Center(
+                child: Text(
+                  _userData?.name ?? 'User',
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              // User Email
+              Center(
+                child: Text(
+                  _userData?.email ?? '',
+                  style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                 ),
               ),
               const SizedBox(height: 24),

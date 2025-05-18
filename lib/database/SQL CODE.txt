@@ -1,0 +1,476 @@
+-- Enable the uuid-ossp extension if you plan to generate UUIDs in the database
+-- In Supabase, this is often enabled by default, but you can enable it in the extensions menu.
+-- CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- Enable citext for case-insensitive text comparison if needed for usernames/emails
+-- In Supabase, you can enable this in the extensions menu.
+-- CREATE EXTENSION IF NOT EXISTS citext;
+
+CREATE TABLE "TourismCompany" (
+  "TourismCompID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "Name" VARCHAR(100) UNIQUE NOT NULL, -- Added UNIQUE and NOT NULL
+  "MobileNum" VARCHAR(20) NOT NULL, -- Added NOT NULL, consider UNIQUE if mobile numbers are unique
+  "Address" VARCHAR(255), -- Address can potentially be optional
+  "Email" VARCHAR(100) UNIQUE NOT NULL, -- Added UNIQUE and NOT NULL
+  "CreatedAt" timestamp with time zone NOT NULL DEFAULT now(), -- Added NOT NULL and default to current time
+  "IsActive" BOOLEAN NOT NULL DEFAULT TRUE -- Added NOT NULL and default to TRUE
+);
+
+-- ENUM types are fine for small, fixed sets of values.
+-- Alternatively, you could use a lookup table for 'Status' and 'Gender'.
+CREATE TYPE package_status AS ENUM ('Active', 'InActive', 'Archived');
+CREATE TYPE user_gender AS ENUM ('Male', 'Female', 'Other'); -- Added 'Other' for flexibility
+CREATE TYPE reservation_status AS ENUM ('Pending', 'Confirmed', 'Canceled', 'Completed');
+CREATE TYPE payment_status AS ENUM ('Pending', 'Paid', 'Failed', 'Refunded');
+
+
+CREATE TABLE "Package" (
+  "EntityID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "TourismCompID" UUID NOT NULL, -- Added NOT NULL
+  "Name" VARCHAR(255) NOT NULL, -- Added missing Name column, NOT NULL
+  "Description" TEXT NOT NULL, -- Added NOT NULL
+  "StartDate" DATE NOT NULL, -- Added NOT NULL
+  "EndDate" DATE NOT NULL, -- Added NOT NULL
+  "Days" INT NOT NULL CHECK ("Days" > 0), -- Added NOT NULL and check constraint
+  "Nights" INT NOT NULL CHECK ("Nights" >= 0), -- Added NOT NULL and check constraint
+  "Status" package_status NOT NULL DEFAULT 'Active', -- Using created ENUM type, added NOT NULL and default
+  "CreatedAt" timestamp with time zone NOT NULL DEFAULT now(), -- Added NOT NULL and default
+  CONSTRAINT "FK_Package_TourismCompID"
+    FOREIGN KEY ("TourismCompID")
+      REFERENCES "TourismCompany"("TourismCompID") ON DELETE CASCADE -- Added ON DELETE CASCADE
+      -- If a company is deleted, their packages are deleted too. Adjust if this is not desired.
+);
+
+-- This table seems redundant if Package can belong directly to a TourismCompany.
+-- If a package can belong to MULTIPLE companies, this is a many-to-many table and the original structure is fine.
+-- Assuming it's a many-to-many link table:
+CREATE TABLE "TourismCompanyPackage" (
+  "TourismCompID" UUID NOT NULL, -- Added NOT NULL
+  "EntityID" UUID NOT NULL, -- Added NOT NULL
+  PRIMARY KEY ("TourismCompID", "EntityID"),
+  CONSTRAINT "FK_TCP_TourismCompID"
+    FOREIGN KEY ("TourismCompID")
+      REFERENCES "TourismCompany"("TourismCompID") ON DELETE CASCADE, -- Added ON DELETE CASCADE
+  CONSTRAINT "FK_TCP_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Package"("EntityID") ON DELETE CASCADE -- Added ON DELETE CASCADE
+);
+
+
+CREATE TABLE "Country" (
+  "CountryID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "CountryName" VARCHAR(255) UNIQUE NOT NULL, -- Added UNIQUE and NOT NULL
+  "CountryCode" VARCHAR(20) UNIQUE NOT NULL -- Added UNIQUE and NOT NULL
+);
+
+CREATE TABLE "Currency" (
+  "CurrencyID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  -- CountryID might be optional if currency is global or tied to multiple countries
+  -- If tied to exactly one country, make it NOT NULL
+  "CountryID" UUID,
+  "CurrencyName" VARCHAR(255) UNIQUE NOT NULL, -- Added UNIQUE and NOT NULL
+  "CurrencySymbol" VARCHAR(255) NOT NULL, -- Added NOT NULL
+  "CurrencyCode" VARCHAR(20) UNIQUE NOT NULL, -- Added UNIQUE and NOT NULL
+  CONSTRAINT "FK_Currency_CountryID"
+    FOREIGN KEY ("CountryID")
+      REFERENCES "Country"("CountryID") ON DELETE SET NULL -- Set to NULL if Country is deleted
+);
+
+CREATE TABLE "City" (
+  "CityID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "CountryID" UUID NOT NULL, -- Added NOT NULL - City must belong to a country
+  "CityName" VARCHAR(255) NOT NULL, -- Added NOT NULL
+  "CityCode" VARCHAR(20), -- Code might be optional, consider UNIQUE composite (CountryID, CityCode) if needed
+  CONSTRAINT "UQ_City_CountryID_CityName" UNIQUE ("CountryID", "CityName"), -- Ensure city name is unique within a country
+  CONSTRAINT "FK_City_CountryID"
+    FOREIGN KEY ("CountryID")
+      REFERENCES "Country"("CountryID") ON DELETE CASCADE -- Added ON DELETE CASCADE - If country is deleted, its cities are deleted
+);
+
+CREATE TABLE "User" (
+  "UserID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "CurrencyID" UUID NOT NULL, -- Allow NULL if user currency is optional or defaults globally
+  "CityID" UUID NOT NULL, -- Allow NULL if user city is optional
+  "Name" VARCHAR(100), -- Added
+  "MobileNumber" VARCHAR(20) UNIQUE, -- Consider UNIQUE if mobile numbers are unique, allow NULL
+  "Address" VARCHAR(255), -- Address can be optional
+  "Username" VARCHAR(100) UNIQUE, -- Consider using citext for case-insensitivity; allow NULL if email is primary login
+  "Email" VARCHAR(100) UNIQUE NOT NULL, -- Added UNIQUE and NOT NULL
+  "PasswordHash" TEXT NOT NULL, -- Renamed to clarify it stores a hash, added NOT NULL
+  "Gender" user_gender, -- Using created ENUM type, allow NULL if optional
+  "DateOfBirth" DATE, -- Allow NULL if optional
+  "ProfilePic" TEXT, -- Renamed for clarity, stores URL, allow NULL
+  "SignedUpAt" timestamp with time zone NOT NULL DEFAULT now(), -- Added NOT NULL and default
+  "IsBlocked" BOOLEAN NOT NULL DEFAULT FALSE, -- Added NOT NULL and default
+  "IsVerified" BOOLEAN NOT NULL DEFAULT FALSE, -- Added NOT NULL and default
+  CONSTRAINT "FK_User_CurrencyID"
+    FOREIGN KEY ("CurrencyID")
+      REFERENCES "Currency"("CurrencyID") ON DELETE SET NULL, -- Set to NULL if Currency is deleted
+  CONSTRAINT "FK_User_CityID"
+    FOREIGN KEY ("CityID")
+      REFERENCES "City"("CityID") ON DELETE SET NULL -- Set to NULL if City is deleted
+);
+
+-- Reservable seems like a base table for items that can be reserved (packages, hotels, rentals, schedules, places to visit?)
+-- Ensure EntityTypeID is an FK to EntityType and NOT NULL if every reservable must have a type.
+CREATE TABLE "EntityType" (
+  "EntityTypeID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "Name" VARCHAR(255) UNIQUE NOT NULL -- Added UNIQUE and NOT NULL
+);
+
+CREATE TABLE "Reservable" (
+  "EntityID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "CityID" UUID NOT NULL, -- Added NOT NULL - Reservable must be in a city
+  "EntityTypeID" UUID NOT NULL, -- Added NOT NULL - Reservable must have a type
+  "EntityName" VARCHAR(255) NOT NULL, -- Added NOT NULL
+  "Price" DECIMAL(13,3) NOT NULL CHECK ("Price" >= 0), -- Added NOT NULL and check constraint
+  "MainImage" TEXT, -- Renamed for clarity, stores URL, allow NULL
+  CONSTRAINT "FK_Reservable_CityID"
+    FOREIGN KEY ("CityID")
+      REFERENCES "City"("CityID") ON DELETE RESTRICT, -- Restrict deleting a city if a reservable is in it
+  CONSTRAINT "FK_Reservable_EntityTypeID"
+    FOREIGN KEY ("EntityTypeID")
+      REFERENCES "EntityType"("EntityTypeID") ON DELETE RESTRICT -- Restrict deleting an entity type if a reservable uses it
+);
+
+CREATE TABLE "Images" (
+  "ImageID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "EntityID" UUID NOT NULL, -- Added NOT NULL - Image must belong to a reservable
+  "ImageURL" TEXT NOT NULL, -- Added NOT NULL
+  CONSTRAINT "FK_Images_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID") ON DELETE CASCADE -- Added ON DELETE CASCADE - If reservable is deleted, delete its images
+);
+
+CREATE TABLE "Review" (
+  "ReviewID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "UserID" UUID NOT NULL, -- Added NOT NULL - Review must have a user
+  "EntityID" UUID NOT NULL, -- Added NOT NULL - Review must be for a reservable
+  "ImageID" UUID, -- Allow NULL if image is optional for a review
+  "ReviewText" TEXT, -- Allow NULL if review text is optional (e.g., rating only)
+  "Rating" DECIMAL(2,1) NOT NULL CHECK ("Rating" >= 0.0 AND "Rating" <= 5.0), -- Added NOT NULL and check constraint
+  "Date" timestamp with time zone NOT NULL DEFAULT now(), -- Added NOT NULL and default
+  CONSTRAINT "FK_Review_UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID") ON DELETE CASCADE, -- Added ON DELETE CASCADE - If user is deleted, delete their reviews
+  CONSTRAINT "FK_Review_ImageID"
+    FOREIGN KEY ("ImageID")
+      REFERENCES "Images"("ImageID") ON DELETE SET NULL, -- Set to NULL if the referenced image is deleted
+  CONSTRAINT "FK_Review_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID") ON DELETE CASCADE -- Added ON DELETE CASCADE - If reservable is deleted, delete its reviews
+);
+
+
+CREATE TABLE "Reservation" (
+  "ReservationID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "UserID" UUID NOT NULL, -- Added NOT NULL
+  "EntityID" UUID NOT NULL, -- EntityID should reference the Reservable being reserved
+  -- "From" and "To" columns are ambiguous, removed or renamed. Assuming they are related to dates or locations already covered.
+  "Date" timestamp with time zone NOT NULL DEFAULT now(), -- Date of reservation creation, Added NOT NULL and default
+  "StartDate" DATE NOT NULL, -- Added NOT NULL
+  "EndDate" DATE NOT NULL, -- Added NOT NULL
+  "Status" reservation_status NOT NULL DEFAULT 'Pending', -- Using created ENUM type, added NOT NULL and default
+  "Notes" TEXT, -- Allow NULL
+  "Rooms" INT NOT NULL DEFAULT 0 CHECK ("Rooms" >= 0), -- Added NOT NULL, default, and check constraint
+  "Adults" INT NOT NULL DEFAULT 0 CHECK ("Adults" >= 0), -- Added NOT NULL, default, and check constraint
+  "Children" INT NOT NULL DEFAULT 0 CHECK ("Children" >= 0), -- Added NOT NULL, default, and check constraint
+  CONSTRAINT "FK_Reservation_UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID") ON DELETE RESTRICT, -- Restrict deleting user if they have reservations
+  CONSTRAINT "FK_Reservation_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID") ON DELETE RESTRICT, -- Restrict deleting reservable if it has reservations
+  CONSTRAINT "CHK_Reservation_StartDateBeforeEndDate" CHECK ("StartDate" <= "EndDate") -- Ensure start date is not after end date
+);
+
+
+CREATE TABLE "PaymentMethod" (
+  "PaymentMethodID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "PaymentName" VARCHAR(255) UNIQUE NOT NULL, -- Added UNIQUE and NOT NULL
+  "Description" TEXT, -- Allow NULL
+  "IsActive" BOOLEAN NOT NULL DEFAULT TRUE -- Added NOT NULL and default
+);
+
+CREATE TABLE "Payment" (
+  "PaymentID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "UserID" UUID NOT NULL, -- Added NOT NULL - Payment must be associated with a user
+  "CurrencyID" UUID NOT NULL, -- Added NOT NULL - Payment must have a currency
+  "ReservationID" UUID NOT NULL, -- Added missing FK column, NOT NULL - Payment must be for a reservation
+  "TotalCost" DECIMAL(13,3) NOT NULL CHECK ("TotalCost" >= 0), -- Added NOT NULL and check constraint
+  "PaymentStatus" payment_status NOT NULL DEFAULT 'Pending', -- Using created ENUM type, added NOT NULL and default
+  "PaymentDate" timestamp with time zone NOT NULL DEFAULT now(), -- Added NOT NULL and default
+  "DiscountApplied" DECIMAL(10,2) NOT NULL DEFAULT 0.0, -- Adjusted scale, added NOT NULL and default
+  CONSTRAINT "FK_Payment_UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID") ON DELETE RESTRICT, -- Restrict deleting user if they have payments
+  CONSTRAINT "FK_Payment_CurrencyID"
+    FOREIGN KEY ("CurrencyID")
+      REFERENCES "Currency"("CurrencyID") ON DELETE RESTRICT, -- Restrict deleting currency if payments use it
+  CONSTRAINT "FK_Payment_ReservationID"
+    FOREIGN KEY ("ReservationID")
+      REFERENCES "Reservation"("ReservationID") ON DELETE CASCADE -- Added FK and ON DELETE CASCADE - If a reservation is deleted, delete its payment
+);
+
+CREATE TABLE "PaymentPerMethod" (
+  "PaymentID" UUID NOT NULL, -- Added NOT NULL
+  "PaymentMethodID" UUID NOT NULL, -- Added NOT NULL
+  "Amount" DECIMAL(13,3) NOT NULL CHECK ("Amount" >= 0), -- Added NOT NULL and check constraint
+  PRIMARY KEY ("PaymentID", "PaymentMethodID"),
+  CONSTRAINT "FK_PPM_PaymentID"
+    FOREIGN KEY ("PaymentID")
+      REFERENCES "Payment"("PaymentID") ON DELETE CASCADE, -- Added ON DELETE CASCADE
+  CONSTRAINT "FK_PPM_PaymentMethodID"
+    FOREIGN KEY ("PaymentMethodID")
+      REFERENCES "PaymentMethod"("PaymentMethodID") ON DELETE RESTRICT -- Restrict deleting a payment method if payments use it
+);
+
+CREATE TABLE "Transportation" (
+  "TransportationID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "Name" VARCHAR(255) UNIQUE NOT NULL, -- Added UNIQUE and NOT NULL
+  "Capacity" INT CHECK ("Capacity" > 0) -- Capacity can be optional, added check constraint
+);
+
+-- Schedule seems to be a type of Reservable entity
+CREATE TABLE "Schedule" (
+  "EntityID" UUID PRIMARY KEY, -- PK should match Reservable.EntityID
+  "TransportationID" UUID NOT NULL, -- Added NOT NULL
+  "DestinationCityID" UUID NOT NULL, -- Added NOT NULL
+  "DepartureTime" timestamp with time zone NOT NULL, -- Added NOT NULL
+  "DestinationTime" timestamp with time zone NOT NULL, -- Added NOT NULL
+  "TripDuration" INTERVAL NOT NULL, -- Added NOT NULL
+  "TripType" VARCHAR(255), -- Allow NULL
+  CONSTRAINT "FK_Schedule_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID") ON DELETE CASCADE, -- FK to Reservable, ON DELETE CASCADE
+  CONSTRAINT "FK_Schedule_TransportationID"
+    FOREIGN KEY ("TransportationID")
+      REFERENCES "Transportation"("TransportationID") ON DELETE RESTRICT, -- Restrict deleting transportation if schedules use it
+  CONSTRAINT "FK_Schedule_DestinationCityID"
+    FOREIGN KEY ("DestinationCityID")
+      REFERENCES "City"("CityID") ON DELETE RESTRICT, -- Restrict deleting city if schedules go there
+  CONSTRAINT "CHK_Schedule_DepartureBeforeDestination" CHECK ("DepartureTime" < "DestinationTime") -- Ensure departure is before destination
+);
+
+CREATE TABLE "Amenity" (
+  "AmenityID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "AmenityName" VARCHAR(255) UNIQUE NOT NULL, -- Added UNIQUE and NOT NULL
+  "AmenityDescription" TEXT, -- Allow NULL
+  "AmenityIcon" TEXT -- Renamed for clarity, stores URL, allow NULL
+);
+
+-- Hotel seems to be a type of Reservable entity
+CREATE TABLE "Hotel" (
+  "EntityID" UUID PRIMARY KEY, -- PK should match Reservable.EntityID
+  "StarsNum" INT NOT NULL CHECK ("StarsNum" >= 1 AND "StarsNum" <= 5), -- Added NOT NULL and check constraint
+  CONSTRAINT "FK_Hotel_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID") ON DELETE CASCADE -- FK to Reservable, ON DELETE CASCADE
+);
+
+-- Assuming this links Packages to Hotel *options* within those packages
+CREATE TABLE "PackageHotelOptions" (
+  "PackageID" UUID NOT NULL, -- Added NOT NULL
+  "EntityID" UUID NOT NULL, -- EntityID should reference the Hotel (which is a Reservable)
+  "Price" DECIMAL(13,3) NOT NULL CHECK ("Price" >= 0), -- Added NOT NULL and check constraint
+  PRIMARY KEY ("PackageID", "EntityID"),
+  CONSTRAINT "FK_PHO_PackageID"
+    FOREIGN KEY ("PackageID")
+      REFERENCES "Package"("EntityID") ON DELETE CASCADE, -- Added ON DELETE CASCADE
+  CONSTRAINT "FK_PHO_EntityID"
+      -- This FK should point to Hotel, which in turn is linked to Reservable
+      -- This structure might be complex; consider if EntityID here should directly reference Reservable or Hotel.
+      -- Assuming it references Hotel's EntityID:
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Hotel"("EntityID") ON DELETE CASCADE -- Added ON DELETE CASCADE
+);
+
+-- PlaceToVisit seems to be a type of Reservable entity
+CREATE TABLE "PlaceToVisit" (
+  "EntityID" UUID PRIMARY KEY, -- PK should match Reservable.EntityID
+  "CityID" UUID NOT NULL, -- Added NOT NULL
+  "Name" VARCHAR(255) NOT NULL, -- Added NOT NULL
+  "Description" TEXT, -- Allow NULL
+  CONSTRAINT "FK_PlaceToVisit_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID") ON DELETE CASCADE, -- FK to Reservable, ON DELETE CASCADE
+  CONSTRAINT "FK_PlaceToVisit_CityID"
+    FOREIGN KEY ("CityID")
+      REFERENCES "City"("CityID") ON DELETE RESTRICT, -- Restrict deleting city if places are in it
+  CONSTRAINT "UQ_PlaceToVisit_CityID_Name" UNIQUE ("CityID", "Name") -- Ensure place name is unique within a city
+);
+
+-- Linking Packages to PlacesToVisit
+CREATE TABLE "PlaceToVisitPackage" (
+  "PlaceID" UUID NOT NULL, -- Added NOT NULL
+  "EntityID" UUID NOT NULL, -- EntityID should reference the Package (which is a Reservable)
+  PRIMARY KEY ("PlaceID", "EntityID"),
+  CONSTRAINT "FK_PTVP_PlaceID"
+    FOREIGN KEY ("PlaceID")
+      REFERENCES "PlaceToVisit"("EntityID") ON DELETE CASCADE, -- Added ON DELETE CASCADE
+  CONSTRAINT "FK_PTVP_PackageID"
+    FOREIGN KEY ("EntityID") -- Corrected FK name to reflect it points to Package
+      REFERENCES "Package"("EntityID") ON DELETE CASCADE -- Added ON DELETE CASCADE
+);
+
+-- Linking Packages to Schedules
+CREATE TABLE "PackageSchedule" (
+  "ScheduleID" UUID NOT NULL, -- Added NOT NULL
+  "EntityID" UUID NOT NULL, -- EntityID should reference the Package (which is a Reservable)
+  PRIMARY KEY ("ScheduleID", "EntityID"),
+  CONSTRAINT "FK_PS_ScheduleID"
+    FOREIGN KEY ("ScheduleID")
+      REFERENCES "Schedule"("EntityID") ON DELETE CASCADE, -- Added ON DELETE CASCADE
+  CONSTRAINT "FK_PS_PackageID"
+    FOREIGN KEY ("EntityID") -- Corrected FK name to reflect it points to Package
+      REFERENCES "Package"("EntityID") ON DELETE CASCADE -- Added ON DELETE CASCADE
+);
+
+-- Linking Packages to Countries (maybe countries covered by the package?)
+CREATE TABLE "PackageCountry" (
+  "CountryID" UUID NOT NULL, -- Added NOT NULL
+  "EntityID" UUID NOT NULL, -- EntityID should reference the Package (which is a Reservable)
+  PRIMARY KEY ("CountryID", "EntityID"),
+  CONSTRAINT "FK_PC_CountryID"
+    FOREIGN KEY ("CountryID")
+      REFERENCES "Country"("CountryID") ON DELETE CASCADE, -- Added ON DELETE CASCADE
+  CONSTRAINT "FK_PC_PackageID"
+    FOREIGN KEY ("EntityID") -- Corrected FK name to reflect it points to Package
+      REFERENCES "Package"("EntityID") ON DELETE CASCADE -- Added ON DELETE CASCADE
+);
+
+-- FixedPackage seems like a subtype of Package
+CREATE TABLE "FixedPackage" (
+  "EntityID" UUID PRIMARY KEY, -- PK should match Package.EntityID
+  CONSTRAINT "FK_FixedPackage_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Package"("EntityID") ON DELETE CASCADE -- FK to Package, ON DELETE CASCADE
+);
+
+CREATE TABLE "Saved" (
+  "SavedID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "UserID" UUID NOT NULL, -- Added NOT NULL
+  "EntityID" UUID NOT NULL, -- EntityID should reference Reservable
+  "Date" timestamp with time zone NOT NULL DEFAULT now(), -- Added NOT NULL and default
+  CONSTRAINT "UQ_Saved_UserID_EntityID" UNIQUE ("UserID", "EntityID"), -- Ensure a user can only save an entity once
+  CONSTRAINT "FK_Saved_UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID") ON DELETE CASCADE, -- Added ON DELETE CASCADE - If user deleted, remove their saved items
+  CONSTRAINT "FK_Saved_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID") ON DELETE CASCADE -- Added ON DELETE CASCADE - If reservable deleted, remove saved items referencing it
+);
+
+-- Facility seems to be a type of Reservable entity
+CREATE TABLE "Facility" (
+  "EntityID" UUID PRIMARY KEY, -- PK should match Reservable.EntityID
+  "MobileNumber" VARCHAR(50), -- Allow NULL
+  "IsAvailable" BOOLEAN NOT NULL DEFAULT TRUE, -- Added NOT NULL and default
+  "CreatedAt" timestamp with time zone NOT NULL DEFAULT now(), -- Added NOT NULL and default
+  "Description" TEXT, -- Allow NULL
+  "Provider" VARCHAR(255), -- Allow NULL
+  "Weather" TEXT, -- Allow NULL (maybe weather forecast link?)
+  "LocationLink" TEXT, -- Allow NULL (maybe Google Maps link?)
+  CONSTRAINT "FK_Facility_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID") ON DELETE CASCADE -- FK to Reservable, ON DELETE CASCADE
+);
+
+-- Linking Packages to Facilities
+CREATE TABLE "PackageFacility" (
+  "EntityID" UUID NOT NULL, -- EntityID should reference the Package (which is a Reservable)
+  "FacilityID" UUID NOT NULL, -- FacilityID should reference the Facility (which is a Reservable)
+  PRIMARY KEY ("EntityID", "FacilityID"),
+  CONSTRAINT "FK_PackageFacility_PackageID"
+    FOREIGN KEY ("EntityID") -- Corrected FK name to reflect it points to Package
+      REFERENCES "Package"("EntityID") ON DELETE CASCADE, -- Added ON DELETE CASCADE
+  CONSTRAINT "FK_PackageFacility_FacilityID"
+    FOREIGN KEY ("FacilityID")
+      REFERENCES "Facility"("EntityID") ON DELETE CASCADE -- Added ON DELETE CASCADE
+);
+
+-- CustomizedPackage seems like a subtype of Package
+CREATE TABLE "CustomizedPackage" (
+  "EntityID" UUID PRIMARY KEY, -- PK should match Package.EntityID
+  "RequestedBy" UUID NOT NULL, -- Added NOT NULL
+  CONSTRAINT "FK_CustomizedPackage_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Package"("EntityID") ON DELETE CASCADE, -- FK to Package, ON DELETE CASCADE
+  CONSTRAINT "FK_CustomizedPackage_RequestedBy"
+    FOREIGN KEY ("RequestedBy")
+      REFERENCES "User"("UserID") ON DELETE RESTRICT -- Restrict deleting user if they requested a customized package
+);
+
+
+-- Linking Facilities to Amenities
+CREATE TABLE "FacilityAmenity" ( -- Corrected typo from Amenity (space)
+  "AmenityID" UUID NOT NULL, -- Added NOT NULL
+  "EntityID" UUID NOT NULL, -- EntityID should reference the Facility (which is a Reservable)
+  PRIMARY KEY ("AmenityID", "EntityID"),
+  CONSTRAINT "FK_FacilityAmenity_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Facility"("EntityID") ON DELETE CASCADE, -- Added ON DELETE CASCADE
+  CONSTRAINT "FK_FacilityAmenity_AmenityID"
+    FOREIGN KEY ("AmenityID")
+      REFERENCES "Amenity"("AmenityID") ON DELETE CASCADE -- Added ON DELETE CASCADE
+);
+
+-- Rentals seems like a subtype of Reservable entity
+CREATE TABLE "Rentals" (
+  "EntityID" UUID PRIMARY KEY, -- PK should match Reservable.EntityID
+  "SecurityDeposit" DECIMAL(13,3) NOT NULL CHECK ("SecurityDeposit" >= 0), -- Added NOT NULL and check constraint
+  CONSTRAINT "FK_Rentals_EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID") ON DELETE CASCADE -- FK to Reservable, ON DELETE CASCADE
+);
+
+CREATE TABLE "NotificationType" (
+  "NotificationTypeID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "Type" VARCHAR(255) UNIQUE NOT NULL -- Added UNIQUE and NOT NULL
+);
+
+CREATE TABLE "Notifications" (
+  "NotificationID" UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Added default UUID generation
+  "NotificationTypeID" UUID NOT NULL, -- Added NOT NULL
+  "Title" VARCHAR(255) NOT NULL, -- Added NOT NULL
+  "Body" TEXT, -- Allow NULL
+  "CreatedAt" timestamp with time zone NOT NULL DEFAULT now(), -- Added NOT NULL and default
+  CONSTRAINT "FK_Notifications_NotificationTypeID"
+    FOREIGN KEY ("NotificationTypeID")
+      REFERENCES "NotificationType"("NotificationTypeID") ON DELETE RESTRICT -- Restrict deleting type if notifications use it
+);
+
+CREATE TABLE "UserNotification" (
+  "NotificationID" UUID NOT NULL, -- Added NOT NULL
+  "UserID" UUID NOT NULL, -- Added NOT NULL
+  "IsRead" BOOLEAN NOT NULL DEFAULT FALSE, -- Added NOT NULL and default
+  "ReadAt" timestamp with time zone, -- Allow NULL
+  PRIMARY KEY ("NotificationID", "UserID"),
+  CONSTRAINT "FK_UserNotification_NotificationID"
+    FOREIGN KEY ("NotificationID")
+      REFERENCES "Notifications"("NotificationID") ON DELETE CASCADE, -- Added ON DELETE CASCADE
+  CONSTRAINT "FK_UserNotification_UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID") ON DELETE CASCADE -- Added ON DELETE CASCADE - If user deleted, remove their notification links
+);
+
+CREATE TABLE "UserNotificationPreferences" (
+  "NotificationTypeID" UUID NOT NULL, -- Added NOT NULL
+  "UserID" UUID NOT NULL, -- Added NOT NULL
+  "IsOn" BOOLEAN NOT NULL DEFAULT TRUE, -- Added NOT NULL and default
+  PRIMARY KEY ("NotificationTypeID", "UserID"),
+  -- Combined FKs into the composite PK
+  CONSTRAINT "FK_UNP_NotificationTypeID"
+    FOREIGN KEY ("NotificationTypeID")
+      REFERENCES "NotificationType"("NotificationTypeID") ON DELETE CASCADE, -- Added ON DELETE CASCADE
+  CONSTRAINT "FK_UNP_UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID") ON DELETE CASCADE -- Added ON DELETE CASCADE - If user deleted, remove their preferences
+);
+
+-- Adding indexes for columns frequently used in WHERE clauses or JOINs (optional but good for performance)
+-- CREATE INDEX idx_package_start_date ON "Package" ("StartDate");
+-- CREATE INDEX idx_user_email ON "User" ("Email");
+-- CREATE INDEX idx_reservable_city_type ON "Reservable" ("CityID", "EntityTypeID");
+-- CREATE INDEX idx_review_entity_user ON "Review" ("EntityID", "UserID");
+-- CREATE INDEX idx_payment_reservation ON "Payment" ("ReservationID");

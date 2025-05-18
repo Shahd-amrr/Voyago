@@ -1,16 +1,28 @@
 // country.dart
 class Country {
-  final String id;
-  final String name;
-  final String code;
+  final String countryID;
+  final String countryName;
+  final String countryCode;
 
-  Country({required this.id, required this.name, required this.code});
+  Country({
+    required this.countryID,
+    required this.countryName,
+    required this.countryCode,
+  });
 
   factory Country.fromMap(Map<String, dynamic> map) {
     return Country(
-      id: map['CountryID'],
-      name: map['CountryName'],
-      code: map['CountryCode'],
+      countryID: map['CountryID'],
+      countryName: map['CountryName'],
+      countryCode: map['CountryCode'],
     );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'CountryID': countryID,
+      'CountryName': countryName,
+      'CountryCode': countryCode,
+    };
   }
 }

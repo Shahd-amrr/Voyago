@@ -67,9 +67,15 @@ class AuthProvider with ChangeNotifier {
       _error = null;
       notifyListeners();
 
-      _user = await _authService.signIn(email: email, password: password);
+      final response = await _authService.signIn(email: email, password: password);
+      _user = response;
+      _error = null;
+    } on AuthException catch (e) {
+      _error = e.message;
+      _user = null;
     } catch (e) {
       _error = e.toString();
+      _user = null;
     } finally {
       _isLoading = false;
       notifyListeners();

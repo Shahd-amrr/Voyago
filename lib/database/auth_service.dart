@@ -17,7 +17,9 @@ class AuthService {
       mobileNumber: user.userMetadata?['mobileNumber'] ?? '',
       address: user.userMetadata?['address'] ?? '',
       gender: user.userMetadata?['gender'] ?? '',
-      dateOfBirth: DateTime.parse(user.userMetadata!['dateOfBirth']),
+      dateOfBirth: user.userMetadata?['dateOfBirth'] != null 
+          ? DateTime.parse(user.userMetadata!['dateOfBirth'])
+          : DateTime.now(),
       username: user.userMetadata?['username'] ?? '',
       profilePic: user.userMetadata?['profilePic'] ?? '',
       isBlocked: user.userMetadata?['isBlocked'] ?? false,

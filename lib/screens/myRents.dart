@@ -24,14 +24,35 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
   }
 
   Future<void> _fetchRents() async {
-    final userId =
-        Provider.of<AuthProvider>(context, listen: false).user?.userID;
-    if (userId == null) return;
-    final rents = await SupabaseService().getUserRents(userId);
-    setState(() {
-      _rents = rents;
-      _loading = false;
-    });
+    try {
+      final userId = Provider.of<AuthProvider>(context, listen: false).user?.userID;
+      if (userId == null) {
+        setState(() {
+          _loading = false;
+        });
+        return;
+      }
+      
+      print('Fetching rents for user ID: $userId'); // Debug log
+      final rents = await SupabaseService().getUserRents(userId);
+      print('Fetched ${rents.length} rents'); // Debug log
+      
+      setState(() {
+        _rents = rents;
+        _loading = false;
+      });
+    } catch (e) {
+      print('Error fetching rents: $e'); // Debug log
+      setState(() {
+        _loading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error loading rents: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override

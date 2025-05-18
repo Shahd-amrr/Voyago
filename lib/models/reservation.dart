@@ -1,10 +1,13 @@
+import 'package:intl/intl.dart';
+import 'city.dart';
+
 class Reservation {
-  final DateTime Date = DateTime.now(); // w2t 2l 7gz fyh
-  final String startDate;
-  final String endDate;
+  final DateTime date = DateTime.now();
+  final DateTime startDate;
+  final DateTime endDate;
   final String itemID;
-  final String from;
-  final String to;
+  final City from;
+  final City to;
   final int rooms;
   final int adults;
   final int children;
@@ -23,4 +26,34 @@ class Reservation {
     this.status = "Active",
     this.notes = "",
   });
+
+  factory Reservation.fromMap(Map<String, dynamic> map) {
+    return Reservation(
+      startDate: map['StartDate'],
+      endDate: map['EndDate'],
+      itemID: map['ItemID'],
+      from: City.fromMap(map['From']),
+      to: City.fromMap(map['To']),
+      rooms: map['Rooms'],
+      adults: map['Adults'],
+      children: map['Children'],
+      status: map['Status'] ?? "Active",
+      notes: map['Notes'] ?? "",
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'StartDate': startDate,
+      'EndDate': endDate,
+      'ItemID': itemID,
+      'From': from.toMap(),
+      'To': to.toMap(),
+      'Rooms': rooms,
+      'Adults': adults,
+      'Children': children,
+      'Status': status,
+      'Notes': notes,
+    };
+  }
 }

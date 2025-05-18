@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
-// Your theme colors here
+import 'package:provider/provider.dart';
+import '../database/auth_provider.dart';
+import '../database/supabase_service.dart';
+import '../models/notificationsPreferences.dart';
+import '../models/notificationType.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({Key? key}) : super(key: key);
@@ -9,13 +13,104 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  bool _tripReminder = true;
-  bool _transportationReminder = true;
-  bool _offers = true;
-  bool _updates = true;
+  bool _loading = true;
+  List<NotificationType> _types = [];
+  Map<String, bool> _preferences = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    try {
+      final userId =
+          Provider.of<AuthProvider>(context, listen: false).user?.userID;
+      if (userId == null) {
+        print('No user ID found'); // Debug log
+        return;
+      }
+
+      final types = await SupabaseService().getNotificationTypes();
+      final prefs = await SupabaseService().getNotificationPreferences(userId);
+
+      setState(() {
+        _types = types;
+        _preferences = {
+          for (var pref in prefs) pref.notificationTypeId: pref.isOn,
+        };
+        _loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _loading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error loading notifications: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _updatePreference(String typeId, bool value) async {
+    try {
+      final userId = Provider.of<AuthProvider>(context, listen: false).user?.userID;
+      if (userId == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('User not logged in'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      // Update local state immediately for responsive UI
+      setState(() {
+        _preferences[typeId] = value;
+      });
+
+      // Create the preference object
+      final prefs = NotificationPreferences(
+        notificationTypeId: typeId,
+        userId: userId,
+        isOn: value,
+      );
+
+      // Update in Supabase
+      await SupabaseService().updateNotificationPreference(prefs);
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Notification preference updated'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      // Revert the local state if update fails
+      setState(() {
+        _preferences[typeId] = !value;
+      });
+
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to update preference: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -37,25 +132,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           child: Column(
             children: [
               const SizedBox(height: 32),
-              _buildSwitchTile(
-                label: 'Trip Reminder',
-                value: _tripReminder,
-                onChanged: (val) => setState(() => _tripReminder = val),
-              ),
-              _buildSwitchTile(
-                label: 'Transportation Reminder',
-                value: _transportationReminder,
-                onChanged: (val) => setState(() => _transportationReminder = val),
-              ),
-              _buildSwitchTile(
-                label: 'Offers',
-                value: _offers,
-                onChanged: (val) => setState(() => _offers = val),
-              ),
-              _buildSwitchTile(
-                label: 'Updates',
-                value: _updates,
-                onChanged: (val) => setState(() => _updates = val),
+              ..._types.map(
+                (type) => _buildSwitchTile(
+                  label: type.type,
+                  value: _preferences[type.id] ?? true,
+                  onChanged: (val) => _updatePreference(type.id, val),
+                ),
               ),
             ],
           ),
