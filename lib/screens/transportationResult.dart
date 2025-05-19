@@ -10,8 +10,8 @@ class TransportationResultScreen extends StatefulWidget {
   final List<String> selectedTransport;
   final String locationCityId;
   final String destinationCityId;
-  final String? minPrice;
-  final String? maxPrice;
+  final String minPrice;
+  final String maxPrice;
   final DateTime? departureDate;
   final DateTime? arrivalDate;
   final String tripType;
@@ -21,18 +21,20 @@ class TransportationResultScreen extends StatefulWidget {
     required this.selectedTransport,
     required this.locationCityId,
     required this.destinationCityId,
-    this.minPrice,
-    this.maxPrice,
+    this.minPrice = '0',
+    this.maxPrice = '',
     this.departureDate,
     this.arrivalDate,
     required this.tripType,
   });
 
   @override
-  State<TransportationResultScreen> createState() => _TransportationResultScreenState();
+  State<TransportationResultScreen> createState() =>
+      _TransportationResultScreenState();
 }
 
-class _TransportationResultScreenState extends State<TransportationResultScreen> {
+class _TransportationResultScreenState
+    extends State<TransportationResultScreen> {
   final SupabaseService _supabaseService = SupabaseService();
   bool _isLoading = true;
   List<Map<String, dynamic>> _schedules = [];
@@ -48,9 +50,10 @@ class _TransportationResultScreenState extends State<TransportationResultScreen>
   Future<void> _loadSchedules() async {
     try {
       setState(() => _isLoading = true);
-      
+
       // Get user's currency preference
-      final userId = Provider.of<AuthProvider>(context, listen: false).user?.userID;
+      final userId =
+          Provider.of<AuthProvider>(context, listen: false).user?.userID;
       if (userId != null) {
         _userCurrency = await _supabaseService.getUserCurrency(userId);
       }
@@ -84,22 +87,35 @@ class _TransportationResultScreenState extends State<TransportationResultScreen>
       return '${priceInLE.toStringAsFixed(2)} LE';
     }
 
-    final convertedPrice = _supabaseService.convertPrice(priceInLE, _userCurrency!.currencyCode);
+    final convertedPrice = _supabaseService.convertPrice(
+      priceInLE,
+      _userCurrency!.currencyCode,
+    );
     return '${_userCurrency!.currencySymbol}${convertedPrice.toStringAsFixed(2)}';
   }
 
   String _formatDuration(String duration) {
-    // Assuming duration is in PostgreSQL interval format
-    // You might need to adjust this based on your actual format
-    return duration.replaceAll(RegExp(r'[^0-9:]'), '');
+    final regex = RegExp(r'PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?');
+    final match = regex.firstMatch(duration);
+
+    if (match == null) return '';
+
+    final hours = match.group(1);
+    final minutes = match.group(2);
+    final seconds = match.group(3);
+
+    final parts = <String>[];
+    if (hours != null) parts.add('${int.parse(hours)}h');
+    if (minutes != null) parts.add('${int.parse(minutes)}m');
+    if (seconds != null) parts.add('${int.parse(seconds)}s');
+
+    return parts.join(' ');
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (_error != null) {
@@ -111,9 +127,7 @@ class _TransportationResultScreenState extends State<TransportationResultScreen>
             onPressed: () => Navigator.pop(context),
           ),
         ),
-        body: Center(
-          child: Text('Error: $_error'),
-        ),
+        body: Center(child: Text('Error: $_error')),
       );
     }
 
@@ -128,39 +142,60 @@ class _TransportationResultScreenState extends State<TransportationResultScreen>
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: _schedules.isEmpty
-          ? const Center(
-              child: Text('No transportation options found'),
-            )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var transportType in widget.selectedTransport) ...[
-                    SectionTitle(title: transportType),
-                    ..._schedules
-                        .where((schedule) =>
-                            schedule['Transportation']['Name'] == transportType)
-                        .map((schedule) {
-                      final departureTime = DateTime.parse(schedule['DepartureTime']);
-                      final destinationTime = DateTime.parse(schedule['DestinationTime']);
-                      
-                      return TransportCard(
-                        title: schedule['Transportation']['Name'],
-                        time: '${DateFormat('h:mm a').format(departureTime)} - ${DateFormat('h:mm a').format(destinationTime)}',
-                        route: '${schedule['DestinationCity']['CityName']}',
-                        duration: _formatDuration(schedule['TripDuration']),
-                        stops: schedule['TripType'],
-                        price: _formatPrice(schedule['Price'] ?? 0.0),
-                        logo: 'assets/${schedule['Transportation']['Name'].toLowerCase()}.svg',
-                      );
-                    }).toList(),
-                    const SizedBox(height: 20),
+      body:
+          _schedules.isEmpty
+              ? const Center(child: Text('No transportation options found '))
+              : SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var transportType in widget.selectedTransport) ...[
+                      if (_schedules
+                          .where(
+                            (schedule) =>
+                                schedule['Transportation']['Name'] ==
+                                transportType,
+                          )
+                          .isNotEmpty)
+                        SectionTitle(title: transportType),
+                      ..._schedules
+                          .where(
+                            (schedule) =>
+                                schedule['Transportation']['Name'] ==
+                                transportType,
+                          )
+                          .map((schedule) {
+                            final departureTime = DateTime.parse(
+                              schedule['DepartureTime'],
+                            );
+                            final destinationTime = DateTime.parse(
+                              schedule['DestinationTime'],
+                            );
+
+                            return TransportCard(
+                              title: schedule['Reservable']['EntityName'],
+                              time:
+                                  '${DateFormat('h:mm a').format(departureTime.toLocal())} - ${DateFormat('h:mm a').format(destinationTime.toLocal())}',
+                              route:
+                                  '${schedule['OriginCity']['CityCode']} - ${schedule['DestinationCity']['CityCode']}',
+                              duration: _formatDuration(
+                                schedule['TripDuration'],
+                              ),
+                              stops: schedule['TripType'],
+                              price: _formatPrice(
+                                schedule['Reservable']['Price'] ?? 0.0,
+                              ),
+                              logo:
+                                  'icons/${schedule['Transportation']['Name'].toLowerCase()}.svg',
+                            );
+                          })
+                          .toList(),
+                      const SizedBox(height: 20),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
     );
   }
 }
@@ -215,23 +250,29 @@ class TransportCard extends StatelessWidget {
           children: [
             logo != null
                 ? SvgPicture.asset(
-                    logo!,
-                    height: 60,
-                    width: 60,
-                    fit: BoxFit.contain,
-                  )
+                  logo!,
+                  height: 60,
+                  width: 60,
+                  fit: BoxFit.contain,
+                )
                 : Icon(icon, size: 40, color: Colors.black87),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 16)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(time,
-                      style: const TextStyle(fontWeight: FontWeight.w500)),
+                  Text(
+                    time,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
                   const SizedBox(height: 2),
                   Text(route),
                   const SizedBox(height: 2),
@@ -247,14 +288,17 @@ class TransportCard extends StatelessWidget {
             ),
             Column(
               children: [
-                Text(price,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  price,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 8),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xffB57DB0),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                   ),
                   onPressed: () {
                     // Handle booking
@@ -265,7 +309,7 @@ class TransportCard extends StatelessWidget {
                   ),
                 ),
               ],
-            )
+            ),
           ],
         ),
       ),

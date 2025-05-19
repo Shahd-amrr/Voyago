@@ -566,31 +566,40 @@ class SupabaseService {
     required String locationCityId,
     required String destinationCityId,
     required List<String> transportTypes,
-    String? minPrice,
-    String? maxPrice,
+    String minPrice = "0",
+    String maxPrice = "",
     DateTime? departureDate,
     DateTime? arrivalDate,
     String? tripType,
   }) async {
     try {
+      // Convert empty or invalid price strings to valid numeric values
+      double minPriceValue = double.tryParse(minPrice) ?? 0;
+      double maxPriceValue = double.tryParse(maxPrice) ?? double.infinity;
+
       // First get the transportation IDs for the selected types
       final transportResponse = await _client
           .from('Transportation')
           .select('TransportationID')
           .filter('Name', 'in', transportTypes);
 
-      final transportIds = (transportResponse as List)
-          .map((t) => t['TransportationID'] as String)
-          .toList();
+      final transportIds =
+          (transportResponse as List)
+              .map((t) => t['TransportationID'] as String)
+              .toList();
 
       // Build the query for schedules
       var query = _client
           .from('Schedule')
           .select('''
             *,
+            Reservable!inner(*),
             Transportation:TransportationID(*),
             DestinationCity:DestinationCityID(*)
           ''')
+          .gte('Reservable.Price', minPriceValue)
+          .lte('Reservable.Price', maxPriceValue)
+          .eq('Reservable.CityID', locationCityId)
           .eq('DestinationCityID', destinationCityId)
           .filter('TransportationID', 'in', transportIds);
 
@@ -607,7 +616,20 @@ class SupabaseService {
 
       final response = await query;
 
-      return response as List<Map<String, dynamic>>;
+      // Enrich each schedule with origin and destination city details
+      for (var schedule in response) {
+        // Origin City (Reservable.CityID)
+        final originCityResponse =
+            await _client
+                .from('City')
+                .select()
+                .eq('CityID', schedule['Reservable']['CityID'])
+                .single();
+
+        schedule['OriginCity'] = originCityResponse;
+      }
+
+      return List<Map<String, dynamic>>.from(response);
     } catch (e) {
       print('Error fetching transportation schedules: $e');
       rethrow;
@@ -617,19 +639,21 @@ class SupabaseService {
   // Get user's selected currency
   Future<Currency?> getUserCurrency(String userId) async {
     try {
-      final response = await _client
-          .from('User')
-          .select('CurrencyID')
-          .eq('UserID', userId)
-          .single();
+      final response =
+          await _client
+              .from('User')
+              .select('CurrencyID')
+              .eq('UserID', userId)
+              .single();
 
       if (response == null) return null;
 
-      final currencyResponse = await _client
-          .from('Currency')
-          .select()
-          .eq('CurrencyID', response['CurrencyID'])
-          .single();
+      final currencyResponse =
+          await _client
+              .from('Currency')
+              .select()
+              .eq('CurrencyID', response['CurrencyID'])
+              .single();
 
       return Currency.fromMap(currencyResponse);
     } catch (e) {

@@ -188,16 +188,16 @@ class _TransportationScreenState extends State<TransportationScreen> {
     }
 
     // If dates are entered, validate them
-    if (departureDateController.text.isNotEmpty) {
-      if (selectedTrip == 'Round Trip' && arrivalDateController.text.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Please select arrival date for round trip'),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return false;
-      }
+    if (departureDateController.text.isNotEmpty &&
+        selectedTrip == 'Round Trip' &&
+        arrivalDateController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select arrival date for round trip'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
     }
 
     return true;
@@ -445,7 +445,7 @@ class _TransportationScreenState extends State<TransportationScreen> {
               const SizedBox(height: 20),
 
               const Text(
-                'Price (Optional)',
+                'Price',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -496,7 +496,7 @@ class _TransportationScreenState extends State<TransportationScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          "Departure (Optional)",
+                          "Departure",
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -527,7 +527,7 @@ class _TransportationScreenState extends State<TransportationScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            "Arrival (Optional)",
+                            "Arrival",
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
