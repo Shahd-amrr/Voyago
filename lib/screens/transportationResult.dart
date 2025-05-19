@@ -187,7 +187,7 @@ class _TransportationResultScreenState
                                 schedule['Reservable']['Price'] ?? 0.0,
                               ),
                               logo:
-                                  'icons/${schedule['Transportation']['Name'].toLowerCase()}.svg',
+                                  'icons/${schedule['Reservable']['MainImage']?.toLowerCase() ?? "default"}.svg',
                             );
                           })
                           .toList(),
