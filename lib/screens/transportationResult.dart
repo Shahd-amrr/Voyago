@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../database/supabase_service.dart';
 import '../database/auth_provider.dart';
 import '../models/currency.dart';
@@ -40,10 +41,16 @@ class _TransportationResultScreenState
   List<Map<String, dynamic>> _schedules = [];
   Currency? _userCurrency;
   String? _error;
+  late SharedPreferences prefs;
 
   @override
   void initState() {
     super.initState();
+    _loadPrefs();
+  }
+
+  Future<void> _loadPrefs() async {
+    prefs = await SharedPreferences.getInstance();
     _loadSchedules();
   }
 
@@ -56,6 +63,13 @@ class _TransportationResultScreenState
           Provider.of<AuthProvider>(context, listen: false).user?.userID;
       if (userId != null) {
         _userCurrency = await _supabaseService.getUserCurrency(userId);
+      } else {
+        final currencies = await _supabaseService.getCurrencies();
+
+        _userCurrency = currencies.firstWhere(
+          (c) => c.currencyID == prefs.getString('CurrencyID'),
+          orElse: () => currencies.first,
+        );
       }
 
       // Fetch schedules
@@ -91,7 +105,7 @@ class _TransportationResultScreenState
       priceInLE,
       _userCurrency!.currencyCode,
     );
-    return '${_userCurrency!.currencySymbol}${convertedPrice.toStringAsFixed(2)}';
+    return '${convertedPrice.toStringAsFixed(2)}${_userCurrency!.currencySymbol}';
   }
 
   String _formatDuration(String duration) {

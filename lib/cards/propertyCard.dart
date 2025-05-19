@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../functions/chooseIcon.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../models/currency.dart';
+import '../database/supabase_service.dart';
+import '../database/auth_provider.dart';
 
 class PropertyCard extends StatelessWidget {
   final String id;
@@ -29,154 +34,176 @@ class PropertyCard extends StatelessWidget {
     this.onTap,
   });
 
+  Future<Currency?> _getCurrency(BuildContext context) async {
+    final supabaseService = SupabaseService();
+    final prefs = await SharedPreferences.getInstance();
+    final userId =
+        Provider.of<AuthProvider>(context, listen: false).user?.userID;
+
+    if (userId != null) {
+      return await supabaseService.getUserCurrency(userId);
+    } else {
+      final currencies = await supabaseService.getCurrencies();
+      return currencies.firstWhere(
+        (c) => c.currencyID == prefs.getString('CurrencyID'),
+        orElse: () => currencies.first,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 6),
-        decoration: BoxDecoration(
-          color: AppColors.SmokyWhite,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.10),
-              blurRadius: 15,
-              offset: const Offset(0, 5),
+    final supabaseService = SupabaseService();
+
+    return FutureBuilder<Currency?>(
+      future: _getCurrency(context),
+      builder: (context, snapshot) {
+        final userCurrency = snapshot.data;
+
+        return GestureDetector(
+          onTap: onTap,
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.SmokyWhite,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.10),
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Image + Stars
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 130),
-                child: Column(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        mainImage,
-                        width: 120,
-                        height: 100,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Image + Stars
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 130),
+                    child: Column(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.network(
+                            mainImage,
                             width: 120,
                             height: 100,
-                            color: AppColors.Platinum,
-                            child: const Icon(
-                              Icons.image_not_supported,
-                              color: AppColors.Fedora,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(5, (index) {
-                        return chooseIcon(
-                          'star',
-                          rating,
-                          index: index,
-                        );
-                      }),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              // Property Details + Price
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            chooseIcon('bed', bedrooms),
-                            const SizedBox(width: 4),
-                            Text('${bedrooms} Bedroom'),
-                          ],
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                width: 120,
+                                height: 100,
+                                color: AppColors.Platinum,
+                                child: const Icon(
+                                  Icons.image_not_supported,
+                                  color: AppColors.Fedora,
+                                ),
+                              );
+                            },
+                          ),
                         ),
+                        const SizedBox(height: 8),
                         Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: [
-                            chooseIcon('people', sleeps),
-                            const SizedBox(width: 4),
-                            Text('Sleeps ${sleeps}'),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            chooseIcon('bathroom', bathrooms),
-                            const SizedBox(width: 4),
-                            Text('${bathrooms} Bathroom'),
-                          ],
+                          children: List.generate(5, (index) {
+                            return chooseIcon('star', rating, index: index);
+                          }),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    GestureDetector(
-                      onTap: () async {
-                        final url =
-                            'https://maps.google.com/?q=${locationLink}';
-                        if (await canLaunch(url)) {
-                          await launch(url);
-                        }
-                      },
-                      child: Row(
-                        children: [
-                          chooseIcon('location', locationLink),
-                          const SizedBox(width: 4),
-                          Text(
-                            'View on Maps',
-                            style: TextStyle(
-                              color: AppColors.Plum,
-                              decoration: TextDecoration.underline,
+                  ),
+                  const SizedBox(width: 16),
+                  // Property Details + Price
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 4,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                chooseIcon('bed', bedrooms),
+                                const SizedBox(width: 4),
+                                Text('${bedrooms} Bedroom'),
+                              ],
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                chooseIcon('people', sleeps),
+                                const SizedBox(width: 4),
+                                Text('Sleeps ${sleeps}'),
+                              ],
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                chooseIcon('bathroom', bathrooms),
+                                const SizedBox(width: 4),
+                                Text('${bathrooms} Bathroom'),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        GestureDetector(
+                          onTap: () async {
+                            final url =
+                                'https://maps.google.com/?q=${locationLink}';
+                            if (await canLaunchUrl(Uri.parse(url))) {
+                              await launchUrl(Uri.parse(url));
+                            }
+                          },
+                          child: Row(
+                            children: [
+                              chooseIcon('location', locationLink),
+                              const SizedBox(width: 4),
+                              Text(
+                                'View on Maps',
+                                style: TextStyle(
+                                  color: AppColors.Plum,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            '${supabaseService.convertPrice(price, userCurrency?.currencyCode ?? '')} ${userCurrency?.currencySymbol ?? "E"}',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        '${price.toStringAsFixed(2)}\$',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

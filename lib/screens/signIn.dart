@@ -26,7 +26,7 @@ class _SignInScreenState extends State<SignInScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -40,7 +40,11 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                   GestureDetector(
                     onTap: () => context.push('/settings'),
-                    child: Icon(Icons.settings, color: Colors.purple[200], size: 36),
+                    child: Icon(
+                      Icons.settings,
+                      color: Colors.purple[200],
+                      size: 36,
+                    ),
                   ),
                 ],
               ),
@@ -152,10 +156,10 @@ class _SignInScreenState extends State<SignInScreen> {
                   onPressed: () async {
                     if (_formKey.currentState!.validate()) {
                       try {
-                      await authProvider.signIn(
-                        email: _email,
-                        password: _password,
-                      );
+                        await authProvider.signIn(
+                          email: _email,
+                          password: _password,
+                        );
 
                         if (authProvider.error != null) {
                           // Show error message

@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 import '../models/package.dart';
 import '../models/hotel.dart';
 import '../models/RentalProperty.dart';
-import '../database/dummyData.dart';
 import '../cards/hotelCard.dart';
 import '../cards/packageCard.dart';
 import '../cards/propertyCard.dart';
+import '../database/supabase_service.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -21,6 +21,7 @@ class _SearchScreenState extends State<SearchScreen> {
   bool _isLoading = false;
 
   Map<String, dynamic>? _filters;
+  List<String> _availableTypes = [];
 
   List<Package> _packageResults = [];
   List<Hotel> _hotelResults = [];
@@ -30,13 +31,34 @@ class _SearchScreenState extends State<SearchScreen> {
   void initState() {
     super.initState();
     _searchController.text = '';
-    _performSearch();
+    _loadEntityTypes();
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadEntityTypes() async {
+    try {
+      final types = await SupabaseService().getEntityTypes();
+      setState(() {
+        _availableTypes = types;
+        _filters = {
+          'types': types, // Initialize with all types selected
+        };
+      });
+      _performSearch();
+    } catch (e) {
+      print('Error loading entity types: $e');
+      // Use default types if database connection fails
+      setState(() {
+        _availableTypes = ['Packages', 'Hotels', 'Rentals'];
+        _filters = {'types': _availableTypes};
+      });
+      _performSearch();
+    }
   }
 
   void _performSearch() {
@@ -48,104 +70,113 @@ class _SearchScreenState extends State<SearchScreen> {
     _fetchPackages();
     _fetchHotels();
     _fetchRentals();
-  }
-
-  void _fetchPackages() async {
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    final filtered =
-        DummyData.dummyPackages.where((pkg) {
-          if (_searchQuery.isNotEmpty &&
-              pkg.name.toLowerCase().contains(_searchQuery) &&
-              pkg.provider.toLowerCase().contains(_searchQuery))
-            return false;
-
-          if (_filters?['types'] != null &&
-              !_filters!['types'].contains('Packages'))
-            return false;
-
-          if (_filters?['tourismCompany'] != null &&
-              pkg.provider != _filters!['tourismCompany'])
-            return false;
-
-          if (_filters?['days'] != null &&
-              pkg.duration as double < _filters!['days'])
-            return false;
-
-          if (_filters?['priceRange'] != null &&
-              (pkg.price < _filters!['priceRange'][0] ||
-                  pkg.price > _filters!['priceRange'][1]))
-            return false;
-
-          return true;
-        }).toList();
 
     setState(() {
-      _packageResults = filtered;
-    });
-  }
-
-  void _fetchHotels() async {
-    await Future.delayed(const Duration(milliseconds: 700));
-
-    final filtered =
-        DummyData.dummyHotels.where((hotel) {
-          if (_searchQuery.isNotEmpty &&
-              hotel.name.toLowerCase().contains(_searchQuery) &&
-              hotel.address.toLowerCase().contains(_searchQuery))
-            return false;
-
-          if (_filters?['types'] != null &&
-              !_filters!['types'].contains('Hotels'))
-            return false;
-
-          if (_filters?['priceRange'] != null &&
-              (hotel.price < _filters!['priceRange'][0] ||
-                  hotel.price > _filters!['priceRange'][1]))
-            return false;
-
-          if (_filters?['days'] != null &&
-              /*hotel.minStayDays*/ 1 < _filters!['days'])
-            return false;
-
-          return true;
-        }).toList();
-
-    setState(() {
-      _hotelResults = filtered;
       _isLoading = false;
     });
   }
 
+  void _fetchPackages() async {
+    setState(() => _isLoading = true);
+    final minPrice =
+        _filters?['minPrice'] != null
+            ? double.tryParse(_filters!['minPrice'])
+            : 0.0;
+    final maxPrice =
+        _filters?['maxPrice'] != null
+            ? double.tryParse(_filters!['maxPrice'])
+            : double.infinity;
+    final minDays =
+        _filters?['days'] != null ? int.tryParse(_filters!['days']) : null;
+    final types = _filters?['types'] as List<String>?;
+    final tourismCompany = _filters?['tourismCompany'] as String?;
+
+    try {
+      final packages = await SupabaseService().searchPackages(
+        query: _searchQuery,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        minDays: minDays,
+        types: types,
+        tourismCompany: tourismCompany,
+      );
+      packages.forEach((package) {
+        print('Package ID: ${package.id}');
+        print('Package Name: ${package.name}');
+        print('Package Provider: ${package.provider}');
+        print('Package Duration: ${package.duration}');
+        print('Package Main Image: ${package.mainImage}');
+        print('------------------------');
+      });
+      setState(() {
+        _packageResults = packages;
+      });
+    } catch (e) {
+      print('Error fetching packages: $e');
+      // Optionally show an error message to the user
+    }
+  }
+
+  void _fetchHotels() async {
+    setState(() => _isLoading = true);
+    final minPrice =
+        _filters?['minPrice'] != null
+            ? double.tryParse(_filters!['minPrice'])
+            : 0.0;
+    final maxPrice =
+        _filters?['maxPrice'] != null
+            ? double.tryParse(_filters!['maxPrice'])
+            : double.infinity;
+    final minDays =
+        _filters?['days'] != null ? int.tryParse(_filters!['days']) : null;
+    final types = _filters?['types'] as List<String>?;
+
+    try {
+      final hotels = await SupabaseService().searchHotels(
+        query: _searchQuery,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        minDays: minDays,
+        types: types,
+      );
+      setState(() {
+        _hotelResults = hotels;
+      });
+    } catch (e) {
+      print('Error fetching hotels: $e');
+      // Optionally show an error message to the user
+    }
+  }
+
   void _fetchRentals() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    setState(() => _isLoading = true);
+    final minPrice =
+        _filters?['minPrice'] != null
+            ? double.tryParse(_filters!['minPrice'])
+            : 0.0;
+    final maxPrice =
+        _filters?['maxPrice'] != null
+            ? double.tryParse(_filters!['maxPrice'])
+            : double.infinity;
+    final minDays =
+        _filters?['days'] != null ? int.tryParse(_filters!['days']) : null;
+    final types = _filters?['types'] as List<String>?;
 
-    final filtered =
-        DummyData.dummyProperties.where((rental) {
-          if (_searchQuery.isNotEmpty &&
-              rental.name.toLowerCase().contains(_searchQuery) &&
-              rental.address.toLowerCase().contains(_searchQuery))
-            return false;
-
-          if (_filters?['types'] != null &&
-              !_filters!['types'].contains('Rentals'))
-            return false;
-
-          if (_filters?['priceRange'] != null &&
-              (rental.price < _filters!['priceRange'][0] ||
-                  rental.price > _filters!['priceRange'][1]))
-            return false;
-
-          if (_filters?['days'] != null &&
-              /*rental.minimumStay*/ 1 < _filters!['days'])
-            return false;
-
-          return true;
-        }).toList();
-
-    setState(() {
-      _rentalResults = filtered;
-    });
+    try {
+      final rentals = await SupabaseService().searchProperties(
+        query: _searchQuery,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        minDays: minDays,
+        types: types,
+      );
+      setState(() {
+        _rentalResults = rentals;
+      });
+    } catch (e) {
+      print('Error fetching rentals: $e');
+      // Optionally show an error message to the user
+    }
   }
 
   @override

@@ -5,7 +5,7 @@ import 'package:voyago/cards/hotelCard.dart';
 import 'package:voyago/cards/propertyCard.dart';
 import 'package:provider/provider.dart';
 import '../database/auth_provider.dart';
-import '../models/detailItem.dart'; // <-- Use the generic interface
+import '../models/detailItem.dart';
 import '../models/package.dart';
 import '../models/review.dart';
 import '../models/hotel.dart';
@@ -13,35 +13,14 @@ import '../models/RentalProperty.dart';
 import '../cards/packageCard.dart';
 import '../cards/reviewCard.dart';
 import '../theme.dart';
-import '../database/dummyData.dart';
+import '../database/supabase_service.dart';
+import 'package:uuid/uuid.dart';
 
 class DetailScreen extends StatefulWidget {
   final String itemID;
   final String type;
-  final item;
 
-  DetailScreen({super.key, required this.itemID, required this.type})
-    : item = _findItem(itemID, type);
-
-  // Static method to find the item
-  static DetailItem? _findItem(String id, String type) {
-    try {
-      if (type == "Package") {
-        return DummyData.dummyPackages.firstWhere(
-          (package) => package.id == id,
-        );
-      } else if (type == "Hotel") {
-        return DummyData.dummyHotels.firstWhere((hotel) => hotel.id == id);
-      } else if (type == "Property") {
-        return DummyData.dummyProperties.firstWhere(
-          (property) => property.id == id,
-        );
-      }
-      return null; // Return null if no item is found
-    } catch (e) {
-      return null;
-    }
-  }
+  const DetailScreen({super.key, required this.itemID, required this.type});
 
   @override
   State<DetailScreen> createState() => _DetailScreenState();
@@ -50,8 +29,57 @@ class DetailScreen extends StatefulWidget {
 class _DetailScreenState extends State<DetailScreen> {
   final TextEditingController _commentController = TextEditingController();
   final List<String> _selectedImages = [];
-  // Add to your state class
   final ImagePicker _imagePicker = ImagePicker();
+  bool _isLoading = true;
+  DetailItem? _item;
+  List<DetailItem> _similarItems = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadItemDetails();
+  }
+
+  Future<void> _loadItemDetails() async {
+    setState(() => _isLoading = true);
+    try {
+      final supabaseService = SupabaseService();
+      DetailItem? item;
+      List<DetailItem> similarItems = [];
+
+      switch (widget.type) {
+        case 'Package':
+          item = await supabaseService.getPackage(widget.itemID);
+          similarItems = await supabaseService.getSimilarPackages(
+            widget.itemID,
+          );
+          break;
+        case 'Hotel':
+          item = await supabaseService.getHotel(widget.itemID);
+          similarItems = await supabaseService.getSimilarHotels(widget.itemID);
+          break;
+        case 'Property':
+          item = await supabaseService.getProperty(widget.itemID);
+          similarItems = await supabaseService.getSimilarProperties(
+            widget.itemID,
+          );
+          break;
+      }
+
+      if (mounted) {
+        setState(() {
+          _item = item;
+          _similarItems = similarItems;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      print('Error loading item details: $e');
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -65,25 +93,38 @@ class _DetailScreenState extends State<DetailScreen> {
     });
   }
 
-  void _submitComment() {
+  Future<void> _submitComment() async {
     if (_commentController.text.isEmpty) return;
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-    final newReview = Review(
-      reviewID: "1",
-      entityID: widget.itemID,
-      userID: authProvider.user?.userID ?? '',
-      rating: 5,
-      reviewText: _commentController.text,
-      imagesUrl: _selectedImages,
-      date: DateTime.now(),
-    );
+    try {
+      final review = Review(
+        reviewID: const Uuid().v4(),
+        entityID: widget.itemID,
+        userID: authProvider.user?.userID ?? '',
+        rating: 5,
+        reviewText: _commentController.text,
+        imagesUrl: _selectedImages,
+        date: DateTime.now(),
+      );
 
-    setState(() {
-      widget.item?.addReview(newReview);
-      _commentController.clear();
-      _selectedImages.clear();
-    });
+      await SupabaseService().addReview(review);
+
+      if (mounted) {
+        setState(() {
+          _commentController.clear();
+          _selectedImages.clear();
+        });
+        _loadItemDetails(); // Reload to get updated reviews
+      }
+    } catch (e) {
+      print('Error submitting review: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to submit review')),
+        );
+      }
+    }
   }
 
   Future<void> _pickImage() async {
@@ -95,30 +136,30 @@ class _DetailScreenState extends State<DetailScreen> {
         requestFullMetadata: false,
       );
 
-      if (pickedFiles.isNotEmpty) {
+      if (pickedFiles.isNotEmpty && mounted) {
         setState(() {
           _selectedImages.addAll(pickedFiles.map((file) => file.path));
         });
       }
     } catch (e) {
-      print(
-        'Error picking images: $e', // Show error message to user
-      ); // Show error message to user
-
-      // Show error message to user
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Failed to pick images')));
+      print('Error picking images: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Failed to pick images')));
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.item == null) {
-      return _buildErrorScreen(context);
+    if (_isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    final item = widget.item!;
+    if (_item == null) {
+      return _buildErrorScreen(context);
+    }
 
     return Scaffold(
       backgroundColor: AppColors.SmokyWhite,
@@ -129,42 +170,28 @@ class _DetailScreenState extends State<DetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Hero packageData image and header section
-                  _buildHeroSection(item),
-                  SizedBox(height: 10),
-
-                  // Destination and agency info
-                  _buildInfoSection(item),
-                  SizedBox(height: 10),
-
-                  // Book Now button
-                  _buildBookButton(item),
-                  SizedBox(height: 10),
-
-                  // Details section
-                  _buildDetailsSection(item),
-                  SizedBox(height: 10),
-
-                  // Details section
-                  if (item is Hotel || item is Property)
-                    _buildAmenitiesSection(item),
-                  if (item is Hotel || item is Property) SizedBox(height: 10),
-
-                  // Preview section
-                  _buildPreviewSection(item),
-                  SizedBox(height: 10),
-
-                  // Other Prices section
-                  _buildOtherPricesSection(DummyData.dummyPackages),
-                  SizedBox(height: 10),
-
-                  // Reviews section
-                  _buildReviewsSection(item),
-                  SizedBox(height: 10),
-
-                  // Bottom Book Now button
-                  _buildBookButton(item),
-                  SizedBox(height: 10),
+                  _buildHeroSection(_item!),
+                  const SizedBox(height: 10),
+                  _buildInfoSection(_item!),
+                  const SizedBox(height: 10),
+                  _buildBookButton(_item!),
+                  const SizedBox(height: 10),
+                  _buildDetailsSection(_item!),
+                  const SizedBox(height: 10),
+                  if (_item is Hotel || _item is Property)
+                    _buildAmenitiesSection(_item!),
+                  if (_item is Hotel || _item is Property)
+                    const SizedBox(height: 10),
+                  _buildPreviewSection(_item!),
+                  const SizedBox(height: 10),
+                  if (_similarItems.isNotEmpty) ...[
+                    _buildOtherPricesSection(_similarItems),
+                    const SizedBox(height: 10),
+                  ],
+                  _buildReviewsSection(_item!),
+                  const SizedBox(height: 10),
+                  _buildBookButton(_item!),
+                  const SizedBox(height: 10),
                 ],
               ),
             ),

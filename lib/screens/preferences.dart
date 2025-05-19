@@ -53,10 +53,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         final countries = await _supabaseService.getCountries();
         final currencies = await _supabaseService.getCurrencies();
 
-        final userCurrency = currencies.firstWhere(
-          (c) => c.currencyID == userPrefs['CurrencyID'],
-          orElse: () => currencies.first,
-        );
+        final userCurrency = await _supabaseService.getUserCurrency(userId);
 
         final userCountry = await _supabaseService.getCountryByCity(
           userPrefs['CityID'],
@@ -83,9 +80,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         final countries = await _supabaseService.getCountries();
         final currencies = await _supabaseService.getCurrencies();
 
-        final savedCurrencyId = prefs.getString('currency_id');
+        final savedCurrencyId = prefs.getString('CurrencyID');
         final savedCountryId = prefs.getString('country_id');
-        final savedCityId = prefs.getString('city_id');
+        final savedCityId = prefs.getString('CityID');
         final savedDarkTheme = prefs.getBool('dark_theme') ?? false;
 
         final userCurrency =
@@ -117,16 +114,16 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           }
         }
 
-    setState(() {
-      _countries = countries;
+        setState(() {
+          _countries = countries;
           _cities = cities;
-      _currencies = currencies;
+          _currencies = currencies;
           _selectedCurrency = userCurrency;
           _selectedCountry = userCountry;
           _selectedCity = userCity;
           _darkTheme = savedDarkTheme;
-      _loading = false;
-    });
+          _loading = false;
+        });
       }
     } catch (e) {
       print('Error loading preferences: $e');
@@ -156,9 +153,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         );
       } else {
         // Save to local storage for unauthenticated users
-        await prefs.setString('currency_id', _selectedCurrency!.currencyID);
+        await prefs.setString('CurrencyID', _selectedCurrency!.currencyID);
         await prefs.setString('country_id', _selectedCountry!.countryID);
-        await prefs.setString('city_id', _selectedCity!.cityID);
+        await prefs.setString('CityID', _selectedCity!.cityID);
         await prefs.setBool('dark_theme', _darkTheme);
       }
 
@@ -269,26 +266,26 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                     children: [
                       const SizedBox(height: 32),
                       if (!isAuthenticated) ...[
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Dark Theme',
-                            style: TextStyle(fontSize: 18),
-                          ),
-                          Switch(
-                            value: _darkTheme,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Dark Theme',
+                              style: TextStyle(fontSize: 18),
+                            ),
+                            Switch(
+                              value: _darkTheme,
                               onChanged: (value) {
-                              setState(() {
+                                setState(() {
                                   _darkTheme = value;
-                              });
+                                });
                                 _updateUserPreferences();
-                            },
+                              },
                               activeColor: Colors.purple,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 32),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 32),
                       ],
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

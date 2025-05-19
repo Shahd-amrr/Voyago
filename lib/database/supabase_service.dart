@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
-import 'package:voyago/models/user.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../models/user.dart';
 import '../models/hotel.dart';
 import '../models/package.dart';
 import '../models/RentalProperty.dart';
@@ -15,14 +16,46 @@ import '../functions/notificationHelper.dart';
 class SupabaseService {
   final SupabaseClient _client = Supabase.instance.client;
 
+  getHotelsQuery() {
+    return _client
+        .from('Facility')
+        .select('''
+          *, 
+          Hotel!inner(*), 
+          Reservable(*, Images(*), City(*, Country(*)), Reviews:Review(*) ),
+          Amenities:Amenity(*)
+        ''')
+        .eq('IsAvailable', true);
+  }
+
+  getPackagesQuery() {
+    return _client
+        .from('Package')
+        .select('''
+          *, 
+          Reservable(*, Images(*), City(*, Country(*)), Reviews:Review(*) ), 
+          PackageHotelOptions(*), 
+          PlaceToVisitPackage(*),
+          TourismCompany(*)
+        ''')
+        .eq('Status', 'Active');
+  }
+
+  getPropertiesQuery() {
+    return _client
+        .from('Facility')
+        .select(''' 
+          *, 
+          Rentals!inner(*), 
+          Reservable(*, Images(*), City(*, Country(*)), Reviews:Review(*) ),
+          Amenities:Amenity(*)
+          ''')
+        .eq('IsAvailable', true);
+  }
+
   // Hotel Operations
   Future<List<Hotel>> getHotels() async {
-    final response = await _client
-        .from('Facility')
-        .select(
-          '*, Hotel(*), Reviews:Review(*), Images:Images(*), Amenities:Amentity(*), City(*, Country(*))',
-        )
-        .eq('IsAvailable', true);
+    final response = await getHotelsQuery();
 
     return (response as List)
         .map((json) => Hotel.fromMap(json as Map<String, dynamic>))
@@ -30,12 +63,7 @@ class SupabaseService {
   }
 
   Future<Hotel> getHotel(String id) async {
-    final response =
-        await _client
-            .from('facility')
-            .select('*, hotel!inner(*)')
-            .eq('id', id)
-            .single();
+    final response = await getHotelsQuery().eq('EntityID', id).single();
     return Hotel.fromMap(response);
   }
 
@@ -61,20 +89,14 @@ class SupabaseService {
 
   // Package Operations
   Future<List<Package>> getPackages() async {
-    final response = await _client
-        .from('package')
-        .select('*, packageHotelOptions(*), placeToVisitPackage(*)')
-        .eq('status', 'Active');
-    return response.map((json) => Package.fromMap(json)).toList();
+    final response = await getPackagesQuery();
+    return (response as List)
+        .map((json) => Package.fromMap(json as Map<String, dynamic>))
+        .toList();
   }
 
   Future<Package> getPackage(String id) async {
-    final response =
-        await _client
-            .from('package')
-            .select('*, packageHotelOptions(*), placeToVisitPackage(*)')
-            .eq('id', id)
-            .single();
+    final response = await getPackagesQuery().eq('EntityID', id).single();
     return Package.fromMap(response);
   }
 
@@ -134,20 +156,52 @@ class SupabaseService {
 
   // Rental Property Operations
   Future<List<Property>> getProperties() async {
-    final response = await _client
-        .from('facility')
-        .select('*, rentals!inner(*)')
-        .eq('isAvailable', true);
-    return response.map((json) => Property.fromMap(json)).toList();
+    try {
+      final response = await getPropertiesQuery();
+      print('Response: ${response.toString()}');
+
+      return (response as List).map((json) {
+        // Ensure we have the required nested structure
+        final reservable = json['Reservable'] as Map<String, dynamic>? ?? {};
+        final facility = json as Map<String, dynamic>;
+        final rentals = json['Rentals'] as Map<String, dynamic>? ?? {};
+
+        // Create a properly structured map for Property.fromMap
+        final propertyMap = {
+          'EntityID': facility['EntityID'],
+          'Reservable': {
+            'MainImage': reservable['MainImage'],
+            'EntityName': reservable['EntityName'],
+            'Price': reservable['Price'],
+            'City': reservable['City'],
+            'Country': reservable['Country'],
+            'Reviews': reservable['Reviews'],
+          },
+          'Description': facility['Description'],
+          'Provider': facility['Provider'],
+          'MobileNumber': facility['MobileNumber'],
+          'IsAvailable': facility['IsAvailable'],
+          'Images': json['Images'] ?? [],
+          'Amenities': json['Amenities'] ?? [],
+          'Rentals': {
+            'SecurityDeposit': rentals['SecurityDeposit'],
+            'Bedrooms': rentals['Bedrooms'],
+            'Sleeps': rentals['Sleeps'],
+            'Bathrooms': rentals['Bathrooms'],
+          },
+          'LocationLink': facility['LocationLink'],
+        };
+
+        return Property.fromMap(propertyMap);
+      }).toList();
+    } catch (e) {
+      print('Error in getProperties: $e');
+      return [];
+    }
   }
 
   Future<Property> getProperty(String id) async {
-    final response =
-        await _client
-            .from('facility')
-            .select('*, rentals!inner(*)')
-            .eq('id', id)
-            .single();
+    final response = await getPropertiesQuery().eq('EntityID', id).single();
     return Property.fromMap(response);
   }
 
@@ -188,39 +242,93 @@ class SupabaseService {
   }
 
   // Search Operations
-  Future<List<Hotel>> searchHotels(String query) async {
-    final response = await _client
-        .from('facility')
-        .select('*, hotel!inner(*)')
-        .or('name.ilike.%$query%,country.ilike.%$query%')
-        .eq('isAvailable', true);
+  Future<List<Hotel>> searchHotels({
+    String? query,
+    double? minPrice,
+    double? maxPrice,
+    int? minDays,
+    List<String>? types,
+  }) async {
+    var supabaseQuery = getHotelsQuery();
+
+    if (query != null && query.isNotEmpty) {
+      supabaseQuery = supabaseQuery.or('EntityName.ilike.%$query%');
+    }
+    if (minPrice != null) {
+      supabaseQuery = supabaseQuery.gte('Reservable.Price', minPrice);
+    }
+    if (maxPrice != null) {
+      supabaseQuery = supabaseQuery.lte('Reservable.Price', maxPrice);
+    }
+    // Add more filters as needed
+
+    final response = await supabaseQuery;
     return response.map((json) => Hotel.fromMap(json)).toList();
   }
 
-  Future<List<Package>> searchPackages(String query) async {
-    final response = await _client
-        .from('package')
-        .select('*, packageHotelOptions(*), placeToVisitPackage(*)')
-        .or('packageName.ilike.%$query%,country.ilike.%$query%')
-        .eq('status', 'Active');
+  Future<List<Package>> searchPackages({
+    String? query,
+    double? minPrice,
+    double? maxPrice,
+    int? minDays,
+    List<String>? types,
+    String? tourismCompany,
+  }) async {
+    var supabaseQuery = getPackagesQuery();
+
+    if (query != null && query.isNotEmpty) {
+      supabaseQuery = supabaseQuery.or('EntityName.ilike.%$query%');
+    }
+    if (minPrice != null) {
+      supabaseQuery = supabaseQuery.gte('Reservable.Price', minPrice);
+    }
+    if (maxPrice != null) {
+      supabaseQuery = supabaseQuery.lte('Reservable.Price', maxPrice);
+    }
+    if (tourismCompany != null && tourismCompany != 'Any') {
+      supabaseQuery = supabaseQuery.eq('Facility.Provider', tourismCompany);
+    }
+    // Add more filters as needed
+
+    final response = await supabaseQuery;
+    print('Response: ${response.toString()}');
     return response.map((json) => Package.fromMap(json)).toList();
   }
 
-  Future<List<Property>> searchProperties(String query) async {
-    final response = await _client
-        .from('facility')
-        .select('*, rentals!inner(*)')
-        .or('name.ilike.%$query%,country.ilike.%$query%')
-        .eq('isAvailable', true);
+  Future<List<Property>> searchProperties({
+    String? query,
+    double? minPrice,
+    double? maxPrice,
+    int? minDays,
+    List<String>? types,
+  }) async {
+    var supabaseQuery = getPropertiesQuery();
+
+    if (query != null && query.isNotEmpty) {
+      supabaseQuery = supabaseQuery.or('EntityName.ilike.%$query%');
+    }
+    if (minPrice != null) {
+      supabaseQuery = supabaseQuery.gte('Reservable.Price', minPrice);
+    }
+    if (maxPrice != null) {
+      supabaseQuery = supabaseQuery.lte('Reservable.Price', maxPrice);
+    }
+    // Add more filters as needed
+
+    final response = await supabaseQuery;
     return response.map((json) => Property.fromMap(json)).toList();
   }
 
   Future<List<Hotel>> getSavedHotels(String userId) async {
     final response = await _client
         .from('Saved')
-        .select(
-          'Facility(*, Hotel(*), Reviews:Review(*), Images:Images(*), Amenities:Amentity(*), City(*, Country(*)))',
-        )
+        .select('''
+        Reservable(
+        *, 
+        Facility(*,Hotel(*) ), 
+        City(*, Country(*))),
+        Reviews:Review(*)
+        ''')
         .eq('UserID', userId);
 
     // The response will be a list of maps, each with a 'Hotel' key
@@ -232,9 +340,13 @@ class SupabaseService {
   Future<List<Hotel>> getSavedPackages(String userId) async {
     final response = await _client
         .from('Saved')
-        .select(
-          'Facility(*, Package(*), Reviews:Review(*), Images:Images(*), Amenities:Amentity(*), City(*, Country(*)))',
-        )
+        .select('''
+        Reservable(
+        *, 
+        Package(*), 
+        City(*, Country(*))),
+        Reviews:Review(*)
+        ''')
         .eq('UserID', userId);
 
     // The response will be a list of maps, each with a 'Package' key
@@ -246,9 +358,13 @@ class SupabaseService {
   Future<List<Hotel>> getSavedRentalProperties(String userId) async {
     final response = await _client
         .from('Saved')
-        .select(
-          'Facility(*, Rentals(*), Reviews:Review(*), Images:Images(*), Amenities:Amentity(*), City(*, Country(*)))',
-        )
+        .select('''
+        Reservable(
+        *, 
+        Facility(*,Rentals(*) ), 
+        City(*, Country(*))),
+        Reviews:Review(*)
+        ''')
         .eq('UserID', userId);
 
     // The response will be a list of maps, each with a 'Rental' key
@@ -674,6 +790,136 @@ class SupabaseService {
         return priceInLE / eurToLE;
       default:
         return priceInLE; // Return in LE if currency not supported
+    }
+  }
+
+  Future<List<String>> getTourismCompanies() async {
+    try {
+      final response = await _client
+          .from('TourismCompany')
+          .select('Name')
+          .eq('IsActive', true);
+
+      final companies =
+          (response as List).map((json) => json['Name'] as String).toList();
+
+      // Save to SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('tourism_companies', companies);
+
+      return companies;
+    } catch (e) {
+      print('Error fetching tourism companies: $e');
+      // Try to load from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getStringList('tourism_companies') ?? ['Any'];
+    }
+  }
+
+  Future<List<String>> getEntityTypes() async {
+    try {
+      final response = await _client.from('EntityType').select('Name');
+
+      final types =
+          (response as List).map((json) => json['Name'] as String).toList();
+
+      // Save to SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('entity_types', types);
+
+      return types;
+    } catch (e) {
+      print('Error fetching entity types: $e');
+      // Try to load from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getStringList('entity_types') ??
+          ['Packages', 'Hotels', 'Rentals'];
+    }
+  }
+
+  Future<List<Package>> getSimilarPackages(String currentPackageId) async {
+    try {
+      // First get the current package's EntityName and TourismCompany
+      final currentPackage =
+          await _client
+              .from('Package')
+              .select(
+                'Reservable!inner(EntityName), TourismCompany!inner(Name)',
+              )
+              .eq('EntityID', currentPackageId)
+              .single();
+
+      final entityName = currentPackage['Reservable']['EntityName'];
+      final tourismCompany = currentPackage['TourismCompany']['Name'];
+
+      // Get similar packages with same EntityName but different TourismCompany
+      final response = await getPackagesQuery()
+          .eq('Reservable.EntityName', entityName)
+          .neq('TourismCompany.Name', tourismCompany)
+          .limit(5);
+
+      return (response as List)
+          .map((json) => Package.fromMap(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print('Error fetching similar packages: $e');
+      return [];
+    }
+  }
+
+  Future<List<Hotel>> getSimilarHotels(String currentHotelId) async {
+    try {
+      // First get the current hotel's EntityName and Provider
+      final currentHotel =
+          await _client
+              .from('Facility')
+              .select('Reservable!inner(EntityName), Provider')
+              .eq('EntityID', currentHotelId)
+              .single();
+
+      final entityName = currentHotel['Reservable']['EntityName'];
+      final provider = currentHotel['Provider'];
+
+      // Get similar hotels with same EntityName but different Provider
+      final response = await getHotelsQuery()
+          .eq('Reservable.EntityName', entityName)
+          .neq('Provider', provider)
+          .limit(5);
+
+      return (response as List)
+          .map((json) => Hotel.fromMap(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print('Error fetching similar hotels: $e');
+      return [];
+    }
+  }
+
+  Future<List<Property>> getSimilarProperties(String currentPropertyId) async {
+    try {
+      // First get the current property's EntityName and Provider
+      final currentProperty =
+          await _client
+              .from('Facility')
+              .select('Reservable!inner(EntityName), Provider')
+              .eq('EntityID', currentPropertyId)
+              .single();
+
+      final entityName = currentProperty['Reservable']['EntityName'];
+      final provider = currentProperty['Provider'];
+
+      // Get similar properties with same EntityName but different Provider
+      final response = await getPropertiesQuery()
+          .eq('Reservable.EntityName', entityName)
+          .neq('Provider', provider)
+          .limit(5);
+
+      return (response as List)
+          .map((json) => Property.fromMap(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print('Error fetching similar properties: $e');
+      return [];
     }
   }
 }

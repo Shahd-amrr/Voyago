@@ -61,28 +61,53 @@ abstract class DetailItem {
   ) {
     final item = creator({
       'id': map['EntityID'] ?? '',
-      'mainImage': map['MainImage'] ?? '',
-      'name': map['EntityName'] ?? '',
-      'price': (map['Price'] ?? 0.0).toDouble(),
+      'mainImage': map['Reservable']['MainImage'] ?? '',
+      'name': map['Reservable']['EntityName'] ?? '',
+      'price': (map['Reservable']['Price'] ?? 0.0).toDouble(),
       'description': map['Description'] ?? '',
-      'provider': map['Provider'] ?? '',
-      'weather': map['Weather'] ?? '',
+      'provider':
+          map['Provider'] ??
+          (map['TourismCompany'] as List?)
+              ?.map((company) => company['Name'] as String)
+              .join(', ') ??
+          '',
       'mobileNumber': map['MobileNumber'] ?? '',
-      'city': map['City']?['CityName'] ?? '',
-      'country': map['City']?['Country']?['CountryName'] ?? '',
+      'days': map['Days'] ?? 0,
+      'nights': map['Nights'] ?? 0,
+      'status': map['Status'] ?? 'Active',
+      'placesToVisit':
+          (map['PlacesToVisit'] as List<dynamic>? ?? [])
+              .map((e) => e as String)
+              .toList(),
+      'city':
+          map['City']?['CityName'] ??
+          map['Hotel']?['City']?['CityName'] ??
+          map['Reservable']?['City']?['CityName'] ??
+          '',
+      'country':
+          map['City']?['Country']?['CountryName'] ??
+          map['Reservable']?['City']?['Country']?['CountryName'] ??
+          '',
       'isAvailable': map['IsAvailable'] ?? true,
       'imagesUrl':
           (map['Images'] as List<dynamic>? ?? [])
               .map((e) => e['ImageURL'] as String)
               .toList(),
       'reviews':
-          (map['Reviews'] as List<dynamic>? ?? [])
+          (map['Reviews'] as List<dynamic>? ??
+                  map['Reservable']?['Reviews'] as List<dynamic>? ??
+                  [])
               .map((e) => Review.fromMap(e as Map<String, dynamic>))
               .toList(),
       'amenities':
           (map['Amenities'] as List<dynamic>? ?? [])
               .map((e) => e as String)
               .toList(),
+      'starsNumber': map['Hotel']?['StarsNumber'] ?? 0,
+      'bedrooms': map['Rentals']?['Bedrooms'] ?? 0,
+      'sleeps': map['Rentals']?['Sleeps'] ?? 0,
+      'bathrooms': map['Rentals']?['Bathrooms'] ?? 0,
+      'securityDeposit': (map['Rentals']?['SecurityDeposit'] ?? 0.0).toDouble(),
     });
     return item;
   }

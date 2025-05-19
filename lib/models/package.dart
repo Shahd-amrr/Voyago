@@ -62,13 +62,11 @@ class Package extends DetailItem {
         startDate:
             m['startDate'] is DateTime
                 ? m['startDate']
-                : DateFormat('dd/MM/yyyy').tryParse(m['startDate'] ?? '') ??
-                    DateFormat('dd/MM/yyyy').format(DateTime.now()),
+                : DateTime.tryParse(m['startDate'] ?? '') ?? DateTime.now(),
         endDate:
             m['endDate'] is DateTime
                 ? m['endDate']
-                : DateFormat('dd/MM/yyyy').tryParse(m['endDate'] ?? '') ??
-                    DateFormat('dd/MM/yyyy').format(DateTime.now()),
+                : DateTime.tryParse(m['endDate'] ?? '') ?? DateTime.now(),
         status: m['status'] ?? 'Active',
       ),
     );

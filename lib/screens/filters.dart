@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:voyago/theme.dart';
-
+import 'package:go_router/go_router.dart';
+import '../database/supabase_service.dart';
 
 class FiltersScreen extends StatefulWidget {
   const FiltersScreen({super.key});
@@ -16,11 +17,11 @@ class _FiltersScreenState extends State<FiltersScreen> {
 
   // Travelers
   int _adults = 1;
-  int _children = 2;
+  int _children = 0;
 
   // Selected types
-  final List<String> _availableTypes = ['Packages', 'Hotels', 'Rentals'];
-  final List<String> _selectedTypes = ['Packages', 'Hotels', 'Rentals'];
+  List<String> _availableTypes = [];
+  List<String> _selectedTypes = [];
 
   // Sort options
   final List<String> _sortOptions = [
@@ -43,21 +44,38 @@ class _FiltersScreenState extends State<FiltersScreen> {
   String _selectedDaysOption = 'Any';
 
   // Tourism companies
-  final List<String> _tourismCompanies = [
-    'Any',
-    'Flamingo_Tripss',
-    'GoTripseg',
-    'Jawla Tours',
-    'Egypt Tours',
-    'Cairo Travel',
-  ];
+  List<String> _tourismCompanies = ['Any'];
   String _selectedTourismCompany = 'Any';
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
     _minPriceController.text = 'Minimum';
-    _maxPriceController.text = '10,000';
+    _maxPriceController.text = 'Maximum';
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    setState(() => _isLoading = true);
+    try {
+      final supabaseService = SupabaseService();
+
+      // Load entity types
+      _availableTypes = await supabaseService.getEntityTypes();
+      _selectedTypes = List.from(_availableTypes); // Select all by default
+
+      // Load tourism companies
+      _tourismCompanies = [
+        'Any',
+        ...await supabaseService.getTourismCompanies(),
+      ];
+
+      setState(() => _isLoading = false);
+    } catch (e) {
+      print('Error loading filter data: $e');
+      setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -79,8 +97,12 @@ class _FiltersScreenState extends State<FiltersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
     return Scaffold(
-      backgroundColor:AppColors.SmokyWhite ,
+      backgroundColor: AppColors.SmokyWhite,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,6 +172,11 @@ class _FiltersScreenState extends State<FiltersScreen> {
                                     _minPriceController.clear();
                                   }
                                 },
+                                onEditingComplete: () {
+                                  if (_maxPriceController.text.isEmpty) {
+                                    _minPriceController.text = 'Minimum';
+                                  }
+                                },
                               ),
                             ),
                           ),
@@ -158,7 +185,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
                           Expanded(
                             child: Container(
                               decoration: BoxDecoration(
-                                color: Colors.grey[300],
+                                color: AppColors.Platinum,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: TextField(
@@ -171,6 +198,16 @@ class _FiltersScreenState extends State<FiltersScreen> {
                                   ),
                                   border: InputBorder.none,
                                 ),
+                                onTap: () {
+                                  if (_maxPriceController.text == 'Maximum') {
+                                    _maxPriceController.clear();
+                                  }
+                                },
+                                onEditingComplete: () {
+                                  if (_maxPriceController.text.isEmpty) {
+                                    _maxPriceController.text = 'Maximum';
+                                  }
+                                },
                               ),
                             ),
                           ),
@@ -215,6 +252,9 @@ class _FiltersScreenState extends State<FiltersScreen> {
                                       if (value.isNotEmpty) {
                                         setState(() {
                                           _adults = int.tryParse(value) ?? 1;
+                                          if (_adults < 1) {
+                                            _adults = 1;
+                                          }
                                         });
                                       }
                                     },
@@ -397,14 +437,14 @@ class _FiltersScreenState extends State<FiltersScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     // Apply filters and return to search screen
-                    Navigator.pop(context, {
+                    context.pop({
                       'minPrice':
                           _minPriceController.text == 'Minimum'
-                              ? null
+                              ? "0"
                               : _minPriceController.text,
                       'maxPrice':
-                          _maxPriceController.text == '10,000'
-                              ? null
+                          _maxPriceController.text == 'Maximum'
+                              ? double.infinity.toString()
                               : _maxPriceController.text,
                       'adults': _adults,
                       'children': _children,

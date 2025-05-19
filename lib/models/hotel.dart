@@ -45,7 +45,7 @@ class Hotel extends DetailItem {
           (m['reviews'] ?? []).map((review) => review as Review),
         ),
         amenities: List<String>.from(m['amenities'] ?? []),
-        starsNum: m['starsNum'] ?? m['StarsNum'] ?? 0,
+        starsNum: m['starsNum'] ?? 0,
       ),
     );
   }

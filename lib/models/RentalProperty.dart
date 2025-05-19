@@ -39,10 +39,10 @@ class Property extends DetailItem {
         name: map['name'] ?? '',
         price: (map['price'] ?? 0.0).toDouble(),
         locationLink: map['locationLink'] ?? '',
-        description: map['description'],
-        provider: map['provider'],
-        weather: map['weather'],
-        mobileNumber: map['mobileNumber'],
+        description: map['description'] ?? '',
+        provider: map['provider'] ?? '',
+        weather: map['weather'] ?? '',
+        mobileNumber: map['mobileNumber'] ?? '',
         isAvailable: map['isAvailable'] ?? true,
         imagesUrl: List<String>.from(map['imagesUrl'] ?? []),
         reviews: List<Review>.from(
@@ -54,7 +54,7 @@ class Property extends DetailItem {
         bathrooms: map['bathrooms'] ?? 0,
         city: map['city'] ?? '',
         country: map['country'] ?? '',
-        securityDeposit: (map['securityDeposit'] ?? 0.0).toDouble(),
+        securityDeposit: map['securityDeposit'] ?? 0.0,
       ),
     );
   }
