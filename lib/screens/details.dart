@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:voyago/cards/hotelCard.dart';
 import 'package:voyago/cards/propertyCard.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../database/auth_provider.dart';
 import '../models/detailItem.dart';
 import '../models/package.dart';
@@ -33,11 +34,13 @@ class _DetailScreenState extends State<DetailScreen> {
   bool _isLoading = true;
   DetailItem? _item;
   List<DetailItem> _similarItems = [];
+  bool _isFavorite = false;
 
   @override
   void initState() {
     super.initState();
     _loadItemDetails();
+    _checkFavoriteStatus();
   }
 
   Future<void> _loadItemDetails() async {
@@ -77,6 +80,157 @@ class _DetailScreenState extends State<DetailScreen> {
       print('Error loading item details: $e');
       if (mounted) {
         setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  Future<void> _checkFavoriteStatus() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final prefs = await SharedPreferences.getInstance();
+
+    // Get saved items from local storage
+    final savedPackages = prefs.getStringList('saved_packages') ?? [];
+    final savedHotels = prefs.getStringList('saved_hotel') ?? [];
+    final savedRentals = prefs.getStringList('saved_rentals') ?? [];
+
+    // Check if item is saved locally
+    bool isSavedLocally = false;
+    switch (widget.type) {
+      case 'Package':
+        isSavedLocally = savedPackages.contains(widget.itemID);
+        break;
+      case 'Hotel':
+        isSavedLocally = savedHotels.contains(widget.itemID);
+        break;
+      case 'Property':
+        isSavedLocally = savedRentals.contains(widget.itemID);
+        break;
+    }
+
+    setState(() {
+      _isFavorite = isSavedLocally;
+    });
+
+    // If authenticated, check database
+    if (authProvider.isAuthenticated) {
+      try {
+        final isSaved = await SupabaseService().isItemSaved(
+          authProvider.user!.userID,
+          widget.itemID,
+        );
+        setState(() {
+          _isFavorite = isSaved;
+        });
+      } catch (e) {
+        print('Error checking favorite status: $e');
+      }
+    }
+  }
+
+  Future<void> _toggleFavorite() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final prefs = await SharedPreferences.getInstance();
+
+    // Get current saved items
+    final savedPackages = prefs.getStringList('saved_packages') ?? [];
+    final savedHotels = prefs.getStringList('saved_hotel') ?? [];
+    final savedRentals = prefs.getStringList('saved_rentals') ?? [];
+
+    setState(() {
+      _isFavorite = !_isFavorite;
+    });
+
+    if (_isFavorite) {
+      // Save locally
+      switch (widget.type) {
+        case 'Package':
+          savedPackages.add(widget.itemID);
+          await prefs.setStringList('saved_packages', savedPackages);
+          break;
+        case 'Hotel':
+          savedHotels.add(widget.itemID);
+          await prefs.setStringList('saved_hotel', savedHotels);
+          break;
+        case 'Property':
+          savedRentals.add(widget.itemID);
+          await prefs.setStringList('saved_rentals', savedRentals);
+          break;
+      }
+
+      // Save to database if authenticated
+      if (authProvider.isAuthenticated) {
+        try {
+          await SupabaseService().saveItem(
+            authProvider.user!.userID,
+            widget.itemID,
+          );
+        } catch (e) {
+          print('Error saving to database: $e');
+          // Revert local state if database save fails
+          switch (widget.type) {
+            case 'Package':
+              savedPackages.remove(widget.itemID);
+              await prefs.setStringList('saved_packages', savedPackages);
+              break;
+            case 'Hotel':
+              savedHotels.remove(widget.itemID);
+              await prefs.setStringList('saved_hotel', savedHotels);
+              break;
+            case 'Property':
+              savedRentals.remove(widget.itemID);
+              await prefs.setStringList('saved_rentals', savedRentals);
+              break;
+          }
+          setState(() {
+            _isFavorite = false;
+          });
+        }
+      }
+    } else {
+      // Remove locally
+      switch (widget.type) {
+        case 'Package':
+          savedPackages.remove(widget.itemID);
+          await prefs.setStringList('saved_packages', savedPackages);
+          break;
+        case 'Hotel':
+          savedHotels.remove(widget.itemID);
+          await prefs.setStringList('saved_hotel', savedHotels);
+          break;
+        case 'Property':
+          savedRentals.remove(widget.itemID);
+          await prefs.setStringList('saved_rentals', savedRentals);
+          break;
+      }
+
+      // Remove from database if authenticated
+      if (authProvider.isAuthenticated) {
+        try {
+          await SupabaseService().unsaveItem(
+            authProvider.user!.userID,
+            widget.itemID,
+          );
+        } catch (e) {
+          print('Error removing from database: $e');
+          // Revert local state if database removal fails
+          switch (widget.type) {
+            case 'Package':
+              savedPackages.add(widget.itemID);
+              await prefs.setStringList('saved_packages', savedPackages);
+              break;
+            case 'Hotel':
+              savedHotels.add(widget.itemID);
+              await prefs.setStringList('saved_hotel', savedHotels);
+              break;
+            case 'Property':
+              savedRentals.add(widget.itemID);
+              await prefs.setStringList('saved_rentals', savedRentals);
+              break;
+          }
+          setState(() {
+            _isFavorite = true;
+          });
+        }
       }
     }
   }
@@ -296,14 +450,10 @@ class _DetailScreenState extends State<DetailScreen> {
                 // Add location-related logic
               }),
               const SizedBox(width: 8),
-              // _buildIconButton(
-              //   item.isFavorite ? Icons.favorite : Icons.favorite_border,
-              //   () {
-              //     setState(() {
-              //       item.isFavorite = !item.isFavorite;
-              //     });
-              //   },
-              // ),
+              _buildIconButton(
+                _isFavorite ? Icons.favorite : Icons.favorite_border,
+                _toggleFavorite,
+              ),
             ],
           ),
         ],
@@ -343,8 +493,6 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 
   Widget _buildDetailsSection(DetailItem item) {
-    bool isExpanded = false;
-
     return StatefulBuilder(
       builder: (context, setState) {
         return GestureDetector(

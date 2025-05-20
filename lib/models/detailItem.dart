@@ -61,7 +61,7 @@ abstract class DetailItem {
   ) {
     final item = creator({
       'id': map['EntityID'] ?? '',
-      'mainImage': map['Reservable']['MainImage'] ?? '',
+      'mainImage': map['Reservable']?['MainImage'] ?? '',
       'name': map['Reservable']['EntityName'] ?? '',
       'price': (map['Reservable']['Price'] ?? 0.0).toDouble(),
       'description': map['Description'] ?? '',

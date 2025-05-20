@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
 import '../database/auth_provider.dart';
 import '../database/supabase_service.dart';
 import '../cards/hotelCard.dart';
@@ -17,58 +16,118 @@ class SavedScreen extends StatefulWidget {
 }
 
 class _SavedScreenState extends State<SavedScreen> {
-  Future<void> _saveToPrefs(String key, dynamic data) async {
+  Future<void> _saveToPrefs(String key, List<String> data) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(key, jsonEncode(data));
+    await prefs.setStringList(key, data);
   }
 
-  Future<dynamic> _getFromPrefs(String key) async {
+  Future<List<String>> _getFromPrefs(String key) async {
     final prefs = await SharedPreferences.getInstance();
-    final String? data = prefs.getString(key);
-    return data != null ? jsonDecode(data) : [];
+    return prefs.getStringList(key) ?? [];
+  }
+
+  Future<List<dynamic>> _getSavedItems() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+    // Get local saved IDs first
+    final localPackageIds = await _getFromPrefs('saved_packages');
+    final localHotelIds = await _getFromPrefs('saved_hotel');
+    final localRentalIds = await _getFromPrefs('saved_rentals');
+
+    if (authProvider.isAuthenticated) {
+      try {
+        // Get items from database
+        final savedPackages = await SupabaseService().getSavedPackages(
+          authProvider.user!.userID,
+        );
+        final savedHotels = await SupabaseService().getSavedHotels(
+          authProvider.user!.userID,
+        );
+        final savedRentals = await SupabaseService().getSavedRentalProperties(
+          authProvider.user!.userID,
+        );
+
+        // Sync local IDs with database
+        // Add any local IDs that aren't in the database
+        for (final id in localPackageIds) {
+          if (!savedPackages.any((p) => p.id == id)) {
+            await SupabaseService().saveItem(authProvider.user!.userID, id);
+          }
+        }
+        for (final id in localHotelIds) {
+          if (!savedHotels.any((h) => h.id == id)) {
+            await SupabaseService().saveItem(authProvider.user!.userID, id);
+          }
+        }
+        for (final id in localRentalIds) {
+          if (!savedRentals.any((r) => r.id == id)) {
+            await SupabaseService().saveItem(authProvider.user!.userID, id);
+          }
+        }
+
+        // Get updated list after sync
+        final updatedPackages = await SupabaseService().getSavedPackages(
+          authProvider.user!.userID,
+        );
+        final updatedHotels = await SupabaseService().getSavedHotels(
+          authProvider.user!.userID,
+        );
+        final updatedRentals = await SupabaseService().getSavedRentalProperties(
+          authProvider.user!.userID,
+        );
+
+        // Update local storage
+        await _saveToPrefs(
+          'saved_packages',
+          updatedPackages.map((p) => p.id).toList(),
+        );
+        await _saveToPrefs(
+          'saved_hotel',
+          updatedHotels.map((h) => h.id).toList(),
+        );
+        await _saveToPrefs(
+          'saved_rentals',
+          updatedRentals.map((r) => r.id).toList(),
+        );
+
+        return [updatedPackages, updatedHotels, updatedRentals];
+      } catch (e) {
+        print('Error fetching saved items: $e');
+        // Fallback to local storage
+        final savedPackages = await Future.wait(
+          localPackageIds.map((id) => SupabaseService().getPackage(id)),
+        );
+        final savedHotels = await Future.wait(
+          localHotelIds.map((id) => SupabaseService().getHotel(id)),
+        );
+        final savedRentals = await Future.wait(
+          localRentalIds.map((id) => SupabaseService().getProperty(id)),
+        );
+
+        return [savedPackages, savedHotels, savedRentals];
+      }
+    } else {
+      // For non-authenticated users, only use local storage
+      final savedPackages = await Future.wait(
+        localPackageIds.map((id) => SupabaseService().getPackage(id)),
+      );
+      final savedHotels = await Future.wait(
+        localHotelIds.map((id) => SupabaseService().getHotel(id)),
+      );
+      final savedRentals = await Future.wait(
+        localRentalIds.map((id) => SupabaseService().getProperty(id)),
+      );
+
+      return [savedPackages, savedHotels, savedRentals];
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final authProvider = Provider.of<AuthProvider>(context);
-
     return Scaffold(
       body: SafeArea(
         child: FutureBuilder(
-          future: Future.wait([
-            if (authProvider.isAuthenticated)
-              SupabaseService()
-                  .getSavedPackages(authProvider.user!.userID)
-                  .then((packages) {
-                    _saveToPrefs('saved_packages', packages);
-                    return packages;
-                  })
-                  .catchError((error) => _getFromPrefs('saved_packages'))
-            else
-              _getFromPrefs('saved_packages'),
-
-            if (authProvider.isAuthenticated)
-              SupabaseService()
-                  .getSavedHotels(authProvider.user!.userID)
-                  .then((hotels) {
-                    _saveToPrefs('saved_hotels', hotels);
-                    return hotels;
-                  })
-                  .catchError((error) => _getFromPrefs('saved_hotels'))
-            else
-              _getFromPrefs('saved_hotels'),
-
-            if (authProvider.isAuthenticated)
-              SupabaseService()
-                  .getSavedRentalProperties(authProvider.user!.userID)
-                  .then((rentals) {
-                    _saveToPrefs('saved_rentals', rentals);
-                    return rentals;
-                  })
-                  .catchError((error) => _getFromPrefs('saved_rentals'))
-            else
-              _getFromPrefs('saved_rentals'),
-          ]),
+          future: _getSavedItems(),
           builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
@@ -126,7 +185,6 @@ class _SavedScreenState extends State<SavedScreen> {
                 const SizedBox(height: 24),
 
                 if (favoritePackages.isNotEmpty) ...[
-                  // Packages
                   _buildSectionTitle('Packages'),
                   const SizedBox(height: 12),
                   ...favoritePackages.map(
@@ -137,7 +195,7 @@ class _SavedScreenState extends State<SavedScreen> {
                         image: pkg.mainImage,
                         title: pkg.name,
                         top: pkg.provider,
-                        buttom: pkg.duration,
+                        buttom: '${pkg.days} days/${pkg.nights} nights',
                         onTap: () {
                           context.push('/details/${pkg.id}/Package');
                         },
@@ -148,7 +206,6 @@ class _SavedScreenState extends State<SavedScreen> {
                 ],
 
                 if (favoriteHotels.isNotEmpty) ...[
-                  // Hotels
                   _buildSectionTitle('Hotels'),
                   const SizedBox(height: 12),
                   ...favoriteHotels.map(
@@ -170,7 +227,6 @@ class _SavedScreenState extends State<SavedScreen> {
                 ],
 
                 if (favoriteRentals.isNotEmpty) ...[
-                  // Rentals
                   _buildSectionTitle('Rentals'),
                   const SizedBox(height: 12),
                   ...favoriteRentals.map(

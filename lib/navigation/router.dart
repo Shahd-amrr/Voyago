@@ -74,10 +74,18 @@ final GoRouter router = GoRouter(
       path: '/addRent',
       builder: (context, state) => const AddRentScreen(),
     ),
-    GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
+    GoRoute(
+      path: '/search',
+      builder:
+          (context, state) =>
+              SearchScreen(filters: state.extra as Map<String, dynamic>?),
+    ),
     GoRoute(
       path: '/filters',
-      builder: (context, state) => const FiltersScreen(),
+      builder:
+          (context, state) => FiltersScreen(
+            initialFilters: state.extra as Map<String, dynamic>?,
+          ),
     ),
     GoRoute(
       path: '/customize',

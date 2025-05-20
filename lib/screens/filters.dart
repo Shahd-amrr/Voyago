@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../database/supabase_service.dart';
 
 class FiltersScreen extends StatefulWidget {
-  const FiltersScreen({super.key});
+  final Map<String, dynamic>? initialFilters;
+
+  const FiltersScreen({super.key, this.initialFilters});
 
   @override
   State<FiltersScreen> createState() => _FiltersScreenState();
@@ -16,8 +18,8 @@ class _FiltersScreenState extends State<FiltersScreen> {
   final TextEditingController _maxPriceController = TextEditingController();
 
   // Travelers
-  int _adults = 1;
-  int _children = 0;
+  late int _adults;
+  late int _children;
 
   // Selected types
   List<String> _availableTypes = [];
@@ -31,7 +33,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
     'Popularity',
     'Distance',
   ];
-  String _selectedSortOption = 'Price Low to High';
+  late String _selectedSortOption;
 
   // Days options
   final List<String> _daysOptions = [
@@ -41,18 +43,34 @@ class _FiltersScreenState extends State<FiltersScreen> {
     '8-14 days',
     '15+ days',
   ];
-  String _selectedDaysOption = 'Any';
+  late String _selectedDaysOption;
 
-  // Tourism companies
+  // Tourism companies and Providers
   List<String> _tourismCompanies = ['Any'];
-  String _selectedTourismCompany = 'Any';
+  List<String> _providers = ['Any'];
+  late String _selectedTourismCompany;
+  late String _selectedProvider;
   bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _minPriceController.text = 'Minimum';
-    _maxPriceController.text = 'Maximum';
+
+    // Initialize with default or provided values
+    _minPriceController.text =
+        widget.initialFilters?['minPrice']?.toString() == '0'
+            ? 'Minimum'
+            : widget.initialFilters?['minPrice']?.toString() ?? 'Minimum';
+    _maxPriceController.text =
+        widget.initialFilters?['maxPrice']?.toString() == 'Infinity'
+            ? 'Maximum'
+            : widget.initialFilters?['maxPrice']?.toString() ?? 'Maximum';
+    _selectedSortOption =
+        widget.initialFilters?['sortBy'] ?? 'Price Low to High';
+    _selectedDaysOption = widget.initialFilters?['days'] ?? 'Any';
+    _selectedTourismCompany = widget.initialFilters?['tourismCompany'] ?? 'Any';
+    _selectedProvider = widget.initialFilters?['provider'] ?? 'Any';
+
     _loadData();
   }
 
@@ -63,13 +81,18 @@ class _FiltersScreenState extends State<FiltersScreen> {
 
       // Load entity types
       _availableTypes = await supabaseService.getEntityTypes();
-      _selectedTypes = List.from(_availableTypes); // Select all by default
-
-      // Load tourism companies
+      _selectedTypes =
+          widget.initialFilters?['types'] != null
+              ? List<String>.from(widget.initialFilters!['types'])
+              : List.from(
+                _availableTypes.where((type) => type != 'Transportation'),
+              );
+      // Load tourism companies and providers
       _tourismCompanies = [
         'Any',
         ...await supabaseService.getTourismCompanies(),
       ];
+      _providers = ['Any', ...await supabaseService.getProviders()];
 
       setState(() => _isLoading = false);
     } catch (e) {
@@ -93,6 +116,16 @@ class _FiltersScreenState extends State<FiltersScreen> {
         _selectedTypes.add(type);
       }
     });
+  }
+
+  bool _shouldShowTourismCompany() {
+    return _selectedTypes.contains('Package');
+  }
+
+  bool _shouldShowProvider() {
+    return _selectedTypes.contains('Hotel') ||
+        _selectedTypes.contains('Property') ||
+        _selectedTypes.contains('Rental');
   }
 
   @override
@@ -173,7 +206,8 @@ class _FiltersScreenState extends State<FiltersScreen> {
                                   }
                                 },
                                 onEditingComplete: () {
-                                  if (_maxPriceController.text.isEmpty) {
+                                  if (_minPriceController.text.isEmpty ||
+                                      _minPriceController.text == '0') {
                                     _minPriceController.text = 'Minimum';
                                   }
                                 },
@@ -204,7 +238,8 @@ class _FiltersScreenState extends State<FiltersScreen> {
                                   }
                                 },
                                 onEditingComplete: () {
-                                  if (_maxPriceController.text.isEmpty) {
+                                  if (_maxPriceController.text.isEmpty ||
+                                      _maxPriceController.text == 'Infinity') {
                                     _maxPriceController.text = 'Maximum';
                                   }
                                 },
@@ -213,101 +248,101 @@ class _FiltersScreenState extends State<FiltersScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      // const SizedBox(height: 24),
 
-                      // Adults and Children
-                      Row(
-                        children: [
-                          // Adults
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Adults',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey[300],
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: TextField(
-                                    controller: TextEditingController(
-                                      text: _adults.toString(),
-                                    ),
-                                    keyboardType: TextInputType.number,
-                                    decoration: const InputDecoration(
-                                      contentPadding: EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 16,
-                                      ),
-                                      border: InputBorder.none,
-                                    ),
-                                    onChanged: (value) {
-                                      if (value.isNotEmpty) {
-                                        setState(() {
-                                          _adults = int.tryParse(value) ?? 1;
-                                          if (_adults < 1) {
-                                            _adults = 1;
-                                          }
-                                        });
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          // Children
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Childs',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey[300],
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: TextField(
-                                    controller: TextEditingController(
-                                      text: _children.toString(),
-                                    ),
-                                    keyboardType: TextInputType.number,
-                                    decoration: const InputDecoration(
-                                      contentPadding: EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 16,
-                                      ),
-                                      border: InputBorder.none,
-                                    ),
-                                    onChanged: (value) {
-                                      if (value.isNotEmpty) {
-                                        setState(() {
-                                          _children = int.tryParse(value) ?? 0;
-                                        });
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                      // // Adults and Children
+                      // Row(
+                      //   children: [
+                      //     // Adults
+                      //     Expanded(
+                      //       child: Column(
+                      //         crossAxisAlignment: CrossAxisAlignment.start,
+                      //         children: [
+                      //           const Text(
+                      //             'Adults',
+                      //             style: TextStyle(
+                      //               fontSize: 18,
+                      //               fontWeight: FontWeight.bold,
+                      //             ),
+                      //           ),
+                      //           const SizedBox(height: 8),
+                      //           Container(
+                      //             decoration: BoxDecoration(
+                      //               color: Colors.grey[300],
+                      //               borderRadius: BorderRadius.circular(12),
+                      //             ),
+                      //             child: TextField(
+                      //               controller: TextEditingController(
+                      //                 text: _adults.toString(),
+                      //               ),
+                      //               keyboardType: TextInputType.number,
+                      //               decoration: const InputDecoration(
+                      //                 contentPadding: EdgeInsets.symmetric(
+                      //                   horizontal: 16,
+                      //                   vertical: 16,
+                      //                 ),
+                      //                 border: InputBorder.none,
+                      //               ),
+                      //               onChanged: (value) {
+                      //                 if (value.isNotEmpty) {
+                      //                   setState(() {
+                      //                     _adults = int.tryParse(value) ?? 1;
+                      //                     if (_adults < 1) {
+                      //                       _adults = 1;
+                      //                     }
+                      //                   });
+                      //                 }
+                      //               },
+                      //             ),
+                      //           ),
+                      //         ],
+                      //       ),
+                      //     ),
+                      //     const SizedBox(width: 16),
+                      //     // Children
+                      //     Expanded(
+                      //       child: Column(
+                      //         crossAxisAlignment: CrossAxisAlignment.start,
+                      //         children: [
+                      //           const Text(
+                      //             'Childs',
+                      //             style: TextStyle(
+                      //               fontSize: 18,
+                      //               fontWeight: FontWeight.bold,
+                      //             ),
+                      //           ),
+                      //           const SizedBox(height: 8),
+                      //           Container(
+                      //             decoration: BoxDecoration(
+                      //               color: Colors.grey[300],
+                      //               borderRadius: BorderRadius.circular(12),
+                      //             ),
+                      //             child: TextField(
+                      //               controller: TextEditingController(
+                      //                 text: _children.toString(),
+                      //               ),
+                      //               keyboardType: TextInputType.number,
+                      //               decoration: const InputDecoration(
+                      //                 contentPadding: EdgeInsets.symmetric(
+                      //                   horizontal: 16,
+                      //                   vertical: 16,
+                      //                 ),
+                      //                 border: InputBorder.none,
+                      //               ),
+                      //               onChanged: (value) {
+                      //                 if (value.isNotEmpty) {
+                      //                   setState(() {
+                      //                     _children = int.tryParse(value) ?? 0;
+                      //                   });
+                      //                 }
+                      //               },
+                      //             ),
+                      //           ),
+                      //         ],
+                      //       ),
+                      //     ),
+                      //   ],
+                      // ),
                       const SizedBox(height: 24),
 
                       // Days dropdown
@@ -404,24 +439,46 @@ class _FiltersScreenState extends State<FiltersScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Tourism Company dropdown
-                      const Text(
-                        'Tourism Company',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                      // Tourism Company dropdown (only for packages)
+                      if (_shouldShowTourismCompany()) ...[
+                        const Text(
+                          'Tourism Company',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      _buildDropdown(
-                        _tourismCompanies,
-                        _selectedTourismCompany,
-                        (value) {
+                        const SizedBox(height: 8),
+                        _buildDropdown(
+                          _tourismCompanies,
+                          _selectedTourismCompany,
+                          (value) {
+                            setState(() {
+                              _selectedTourismCompany = value!;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+
+                      // Provider dropdown (for hotels and rentals)
+                      if (_shouldShowProvider()) ...[
+                        const Text(
+                          'Provider',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        _buildDropdown(_providers, _selectedProvider, (value) {
                           setState(() {
-                            _selectedTourismCompany = value!;
+                            _selectedProvider = value!;
                           });
-                        },
-                      ),
+                        }),
+                        const SizedBox(height: 24),
+                      ],
+
                       const SizedBox(height: 32),
                     ],
                   ),
@@ -446,8 +503,8 @@ class _FiltersScreenState extends State<FiltersScreen> {
                           _maxPriceController.text == 'Maximum'
                               ? double.infinity.toString()
                               : _maxPriceController.text,
-                      'adults': _adults,
-                      'children': _children,
+                      //'adults': _adults,
+                      //'children': _children,
                       'days':
                           _selectedDaysOption == 'Any'
                               ? null
@@ -458,6 +515,8 @@ class _FiltersScreenState extends State<FiltersScreen> {
                           _selectedTourismCompany == 'Any'
                               ? null
                               : _selectedTourismCompany,
+                      'provider':
+                          _selectedProvider == 'Any' ? null : _selectedProvider,
                     });
                   },
                   style: ElevatedButton.styleFrom(

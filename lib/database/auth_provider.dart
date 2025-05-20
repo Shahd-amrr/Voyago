@@ -47,11 +47,7 @@ class AuthProvider with ChangeNotifier {
         password: password,
         name: name,
         mobileNumber: mobileNumber,
-        address: address,
-        gender: gender,
-        dateOfBirth: dateOfBirth,
         username: username,
-        profilePic: profilePic,
       );
     } catch (e) {
       _error = e.toString();

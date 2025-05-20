@@ -44,17 +44,8 @@ class AuthService {
     final response = await _client.auth.signUp(
       email: email,
       password: password,
-      data: {
-        'name': name,
-        'mobileNumber': mobileNumber,
-        'address': address,
-        'gender': gender,
-        'dateOfBirth': dateOfBirth != null ? DateFormat('dd/MM/yyyy').format(dateOfBirth) : DateFormat('dd/MM/yyyy').format(DateTime.now()),
-        'username': username,
-        'profilePic': profilePic,
-        'isBlocked': false,
-        'isVerified': false,
-      },
+      phone: mobileNumber,
+      data: {'name': name, 'username': username, 'isVerified': false},
     );
 
     if (response.user == null) {

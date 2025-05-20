@@ -9,7 +9,9 @@ import '../cards/propertyCard.dart';
 import '../database/supabase_service.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  final Map<String, dynamic>? filters;
+
+  const SearchScreen({super.key, this.filters});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -23,6 +25,12 @@ class _SearchScreenState extends State<SearchScreen> {
   Map<String, dynamic>? _filters;
   List<String> _availableTypes = [];
 
+  // Store all data locally
+  List<Package> _allPackages = [];
+  List<Hotel> _allHotels = [];
+  List<Property> _allRentals = [];
+
+  // Filtered results
   List<Package> _packageResults = [];
   List<Hotel> _hotelResults = [];
   List<Property> _rentalResults = [];
@@ -32,6 +40,7 @@ class _SearchScreenState extends State<SearchScreen> {
     super.initState();
     _searchController.text = '';
     _loadEntityTypes();
+    _loadAllData();
   }
 
   @override
@@ -40,24 +49,41 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  Future<void> _loadAllData() async {
+    setState(() => _isLoading = true);
+    try {
+      final supabaseService = SupabaseService();
+
+      // Load all data from database
+      _allPackages = await supabaseService.getPackages();
+      _allHotels = await supabaseService.getHotels();
+      _allRentals = await supabaseService.getProperties();
+
+      // Initial search with no filters
+      _performSearch();
+    } catch (e) {
+      print('Error loading data: $e');
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
   Future<void> _loadEntityTypes() async {
     try {
       final types = await SupabaseService().getEntityTypes();
       setState(() {
         _availableTypes = types;
         _filters = {
-          'types': types, // Initialize with all types selected
+          'types': types,
+          if (widget.filters != null) ...widget.filters!,
         };
       });
-      _performSearch();
     } catch (e) {
       print('Error loading entity types: $e');
-      // Use default types if database connection fails
       setState(() {
         _availableTypes = ['Packages', 'Hotels', 'Rentals'];
         _filters = {'types': _availableTypes};
       });
-      _performSearch();
     }
   }
 
@@ -67,116 +93,208 @@ class _SearchScreenState extends State<SearchScreen> {
       _searchQuery = _searchController.text.toLowerCase();
     });
 
-    _fetchPackages();
-    _fetchHotels();
-    _fetchRentals();
+    _filterPackages();
+    _filterHotels();
+    _filterRentals();
 
     setState(() {
       _isLoading = false;
     });
   }
 
-  void _fetchPackages() async {
-    setState(() => _isLoading = true);
-    final minPrice =
-        _filters?['minPrice'] != null
-            ? double.tryParse(_filters!['minPrice'])
-            : 0.0;
-    final maxPrice =
-        _filters?['maxPrice'] != null
-            ? double.tryParse(_filters!['maxPrice'])
-            : double.infinity;
-    final minDays =
-        _filters?['days'] != null ? int.tryParse(_filters!['days']) : null;
-    final types = _filters?['types'] as List<String>?;
-    final tourismCompany = _filters?['tourismCompany'] as String?;
-
-    try {
-      final packages = await SupabaseService().searchPackages(
-        query: _searchQuery,
-        minPrice: minPrice,
-        maxPrice: maxPrice,
-        minDays: minDays,
-        types: types,
-        tourismCompany: tourismCompany,
-      );
-      packages.forEach((package) {
-        print('Package ID: ${package.id}');
-        print('Package Name: ${package.name}');
-        print('Package Provider: ${package.provider}');
-        print('Package Duration: ${package.duration}');
-        print('Package Main Image: ${package.mainImage}');
-        print('------------------------');
-      });
-      setState(() {
-        _packageResults = packages;
-      });
-    } catch (e) {
-      print('Error fetching packages: $e');
-      // Optionally show an error message to the user
+  void _filterPackages() {
+    if (!_filters!['types'].contains('Packages')) {
+      setState(() => _packageResults = []);
+      return;
     }
+
+    var filteredPackages =
+        _allPackages.where((package) {
+          // Search query filter
+          if (_searchQuery.isNotEmpty) {
+            if (!package.name.toLowerCase().contains(_searchQuery)) {
+              return false;
+            }
+          }
+
+          // Price filter
+          final minPrice =
+              _filters?['minPrice'] != null
+                  ? double.tryParse(_filters!['minPrice'])
+                  : 0.0;
+          final maxPrice =
+              _filters?['maxPrice'] != null
+                  ? double.tryParse(_filters!['maxPrice'])
+                  : double.infinity;
+          if (package.price < (minPrice ?? 0) ||
+              package.price > (maxPrice ?? double.infinity)) {
+            return false;
+          }
+
+          // Days filter
+          final days = _filters?['days'];
+          if (days != null && days != 'Any') {
+            final range = days.split('-');
+            if (range.length == 2) {
+              final minDays = int.parse(range[0]);
+              final maxDays = int.parse(range[1]);
+              if (int.parse(package.duration) < minDays ||
+                  int.parse(package.duration) > maxDays) {
+                return false;
+              }
+            } else if (days == '15+') {
+              if (int.parse(package.duration) < 15) {
+                return false;
+              }
+            }
+          }
+
+          // Tourism company filter
+          final tourismCompany = _filters?['tourismCompany'];
+          if (tourismCompany != null && tourismCompany != 'Any') {
+            if (package.provider != tourismCompany) {
+              return false;
+            }
+          }
+
+          return true;
+        }).toList();
+
+    // Apply sorting
+    final sortBy = _filters?['sortBy'];
+    if (sortBy != null) {
+      switch (sortBy) {
+        case 'Price Low to High':
+          filteredPackages.sort((a, b) => a.price.compareTo(b.price));
+          break;
+        case 'Price High to Low':
+          filteredPackages.sort((a, b) => b.price.compareTo(a.price));
+          break;
+        case 'Rating High to Low':
+          filteredPackages.sort((a, b) => b.rating.compareTo(a.rating));
+          break;
+      }
+    }
+
+    setState(() => _packageResults = filteredPackages);
   }
 
-  void _fetchHotels() async {
-    setState(() => _isLoading = true);
-    final minPrice =
-        _filters?['minPrice'] != null
-            ? double.tryParse(_filters!['minPrice'])
-            : 0.0;
-    final maxPrice =
-        _filters?['maxPrice'] != null
-            ? double.tryParse(_filters!['maxPrice'])
-            : double.infinity;
-    final minDays =
-        _filters?['days'] != null ? int.tryParse(_filters!['days']) : null;
-    final types = _filters?['types'] as List<String>?;
-
-    try {
-      final hotels = await SupabaseService().searchHotels(
-        query: _searchQuery,
-        minPrice: minPrice,
-        maxPrice: maxPrice,
-        minDays: minDays,
-        types: types,
-      );
-      setState(() {
-        _hotelResults = hotels;
-      });
-    } catch (e) {
-      print('Error fetching hotels: $e');
-      // Optionally show an error message to the user
+  void _filterHotels() {
+    if (!_filters!['types'].contains('Hotels')) {
+      setState(() => _hotelResults = []);
+      return;
     }
+
+    var filteredHotels =
+        _allHotels.where((hotel) {
+          // Search query filter
+          if (_searchQuery.isNotEmpty) {
+            if (!hotel.name.toLowerCase().contains(_searchQuery)) {
+              return false;
+            }
+          }
+
+          // Price filter
+          final minPrice =
+              _filters?['minPrice'] != null
+                  ? double.tryParse(_filters!['minPrice'])
+                  : 0.0;
+          final maxPrice =
+              _filters?['maxPrice'] != null
+                  ? double.tryParse(_filters!['maxPrice'])
+                  : double.infinity;
+          if (hotel.price < (minPrice ?? 0) ||
+              hotel.price > (maxPrice ?? double.infinity)) {
+            return false;
+          }
+
+          // Provider filter
+          final provider = _filters?['provider'];
+          if (provider != null && provider != 'Any') {
+            if (hotel.provider != provider) {
+              return false;
+            }
+          }
+
+          return true;
+        }).toList();
+
+    // Apply sorting
+    final sortBy = _filters?['sortBy'];
+    if (sortBy != null) {
+      switch (sortBy) {
+        case 'Price Low to High':
+          filteredHotels.sort((a, b) => a.price.compareTo(b.price));
+          break;
+        case 'Price High to Low':
+          filteredHotels.sort((a, b) => b.price.compareTo(a.price));
+          break;
+        case 'Rating High to Low':
+          filteredHotels.sort((a, b) => b.rating.compareTo(a.rating));
+          break;
+      }
+    }
+
+    setState(() => _hotelResults = filteredHotels);
   }
 
-  void _fetchRentals() async {
-    setState(() => _isLoading = true);
-    final minPrice =
-        _filters?['minPrice'] != null
-            ? double.tryParse(_filters!['minPrice'])
-            : 0.0;
-    final maxPrice =
-        _filters?['maxPrice'] != null
-            ? double.tryParse(_filters!['maxPrice'])
-            : double.infinity;
-    final minDays =
-        _filters?['days'] != null ? int.tryParse(_filters!['days']) : null;
-    final types = _filters?['types'] as List<String>?;
-
-    try {
-      final rentals = await SupabaseService().searchProperties(
-        query: _searchQuery,
-        minPrice: minPrice,
-        maxPrice: maxPrice,
-        minDays: minDays,
-        types: types,
-      );
-      setState(() {
-        _rentalResults = rentals;
-      });
-    } catch (e) {
-      print('Error fetching rentals: $e');
-      // Optionally show an error message to the user
+  void _filterRentals() {
+    if (!_filters!['types'].contains('Rentals')) {
+      setState(() => _rentalResults = []);
+      return;
     }
+
+    var filteredRentals =
+        _allRentals.where((rental) {
+          // Search query filter
+          if (_searchQuery.isNotEmpty) {
+            if (!rental.name.toLowerCase().contains(_searchQuery)) {
+              return false;
+            }
+          }
+
+          // Price filter
+          final minPrice =
+              _filters?['minPrice'] != null
+                  ? double.tryParse(_filters!['minPrice'])
+                  : 0.0;
+          final maxPrice =
+              _filters?['maxPrice'] != null
+                  ? double.tryParse(_filters!['maxPrice'])
+                  : double.infinity;
+          if (rental.price < (minPrice ?? 0) ||
+              rental.price > (maxPrice ?? double.infinity)) {
+            return false;
+          }
+
+          // Provider filter
+          final provider = _filters?['provider'];
+          if (provider != null && provider != 'Any') {
+            if (rental.provider != provider) {
+              return false;
+            }
+          }
+
+          return true;
+        }).toList();
+
+    // Apply sorting
+    final sortBy = _filters?['sortBy'];
+    if (sortBy != null) {
+      switch (sortBy) {
+        case 'Price Low to High':
+          filteredRentals.sort((a, b) => a.price.compareTo(b.price));
+          break;
+        case 'Price High to Low':
+          filteredRentals.sort((a, b) => b.price.compareTo(a.price));
+          break;
+        case 'Rating High to Low':
+          filteredRentals.sort((a, b) => b.rating.compareTo(a.rating));
+          break;
+      }
+    }
+
+    setState(() => _rentalResults = filteredRentals);
   }
 
   @override
@@ -217,6 +335,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       onPressed: () async {
                         final result = await context.push<Map<String, dynamic>>(
                           '/filters',
+                          extra: _filters,
                         );
                         if (result != null && mounted) {
                           setState(() {
