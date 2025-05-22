@@ -19,9 +19,15 @@ class _HotelsScreenState extends State<HotelsScreen> {
         if (snapshot.hasError) {
           return Center(child: Text('Error: ${snapshot.error}'));
         }
+        // Check if the snapshot has data and if it's empty
+        // If the data is empty, show a message
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const Center(child: Text('No Hotels found at the moment'));
+        }
 
         if (snapshot.hasData) {
           final hotels = snapshot.data!;
+
           return Scaffold(
             body: ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 16),
@@ -55,7 +61,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
           );
         }
 
-        return const Center(child: Text('No data available'));
+        return const Center(child: Text('No Hotels found at the moment'));
       },
     );
   }

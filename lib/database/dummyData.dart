@@ -57,7 +57,7 @@ class DummyData {
           reviewID: 'rev1',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'Absolutely amazing experience! The hotel was luxurious and the tours were well-organized.',
           date: DateTime(2023, 5, 10),
@@ -66,7 +66,7 @@ class DummyData {
           reviewID: 'rev2',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.5,
+          rating: 4,
           reviewText:
               'Great package overall, though the weather could have been better.',
           date: DateTime(2023, 4, 22),
@@ -119,7 +119,7 @@ class DummyData {
           reviewID: 'rev3',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'Incredible experience! The cultural immersion was beyond expectations.',
           date: DateTime(2023, 3, 15),
@@ -172,7 +172,7 @@ class DummyData {
           reviewID: 'rev4',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'Pure bliss! The resorts were heavenly and the service impeccable.',
           date: DateTime(2023, 2, 28),
@@ -181,7 +181,7 @@ class DummyData {
           reviewID: 'rev5',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.0,
+          rating: 4,
           reviewText: 'Beautiful location, though some excursions felt rushed.',
           date: DateTime(2023, 1, 15),
         ),
@@ -232,7 +232,7 @@ class DummyData {
           reviewID: 'rev6',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.5,
+          rating: 4,
           reviewText:
               'Fantastic way to see NYC! The hotel location was perfect.',
           date: DateTime(2023, 4, 5),
@@ -284,7 +284,7 @@ class DummyData {
           reviewID: 'rev7',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'The perfect Italian experience! Every detail was thoughtfully arranged.',
           date: DateTime(2023, 3, 20),
@@ -293,7 +293,7 @@ class DummyData {
           reviewID: 'rev8',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.0,
+          rating: 4,
           reviewText:
               'Wonderful trip, though some days were quite packed with activities.',
           date: DateTime(2023, 2, 10),
@@ -335,7 +335,7 @@ class DummyData {
           reviewID: 'rev-h1',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'Absolutely stunning hotel with exceptional service. The rooftop bar has amazing views!',
           date: DateTime(2023, 5, 15),
@@ -344,7 +344,7 @@ class DummyData {
           reviewID: 'rev-h2',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.5,
+          rating: 4,
           reviewText:
               'Beautiful rooms and great location, though the breakfast could have more variety.',
           date: DateTime(2023, 4, 22),
@@ -384,7 +384,7 @@ class DummyData {
           reviewID: 'rev-h3',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.0,
+          rating: 4,
           reviewText:
               'Great location right on the beach. Rooms were clean and comfortable.',
           date: DateTime(2023, 6, 10),
@@ -424,7 +424,7 @@ class DummyData {
           reviewID: 'rev-h4',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'Perfect getaway! The views were incredible and the staff was very friendly.',
           date: DateTime(2023, 2, 15),
@@ -433,7 +433,7 @@ class DummyData {
           reviewID: 'rev-h5',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.0,
+          rating: 4,
           reviewText:
               'Great for nature lovers. The restaurant had delicious local cuisine.',
           date: DateTime(2023, 1, 30),
@@ -471,7 +471,7 @@ class DummyData {
           reviewID: 'rev-h6',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.5,
+          rating: 4,
           reviewText:
               'Loved the design aesthetic and the central location. Perfect for exploring the city.',
           date: DateTime(2023, 3, 12),
@@ -511,7 +511,7 @@ class DummyData {
           reviewID: 'rev-h7',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'The most luxurious experience of my life! Every detail was perfection.',
           date: DateTime(2023, 4, 5),
@@ -520,7 +520,7 @@ class DummyData {
           reviewID: 'rev-h8',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText: 'Worth every penny. The service was beyond expectations.',
           date: DateTime(2023, 3, 18),
         ),
@@ -569,7 +569,7 @@ class DummyData {
           reviewID: 'rev-r1',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'Absolutely perfect! The views were breathtaking and the house had everything we needed.',
           date: DateTime(2023, 6, 15),
@@ -578,7 +578,7 @@ class DummyData {
           reviewID: 'rev-r2',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.5,
+          rating: 4,
           reviewText:
               'Great location and beautiful property. The pool was fantastic for the kids.',
           date: DateTime(2023, 5, 22),
@@ -620,7 +620,7 @@ class DummyData {
           reviewID: 'rev-r3',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.0,
+          rating: 4,
           reviewText:
               'Fantastic location and very stylish apartment. Would definitely stay again.',
           date: DateTime(2023, 4, 10),
@@ -663,7 +663,7 @@ class DummyData {
           reviewID: 'rev-r4',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'The perfect winter getaway! The cabin was so cozy and the hot tub was amazing after skiing.',
           date: DateTime(2023, 2, 15),
@@ -672,7 +672,7 @@ class DummyData {
           reviewID: 'rev-r5',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.0,
+          rating: 4,
           reviewText:
               'Beautiful location and very peaceful. The cabin had everything we needed.',
           date: DateTime(2023, 1, 30),
@@ -714,7 +714,7 @@ class DummyData {
           reviewID: 'rev-r6',
           entityID: 'p1',
           userID: 'user1',
-          rating: 4.5,
+          rating: 4,
           reviewText:
               'Loved the character of this apartment! Perfect location for exploring Rome.',
           date: DateTime(2023, 3, 12),
@@ -756,7 +756,7 @@ class DummyData {
           reviewID: 'rev-r7',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'Absolutely spectacular! The views were incredible and the service was impeccable.',
           date: DateTime(2023, 4, 5),
@@ -765,7 +765,7 @@ class DummyData {
           reviewID: 'rev-r8',
           entityID: 'p1',
           userID: 'user1',
-          rating: 5.0,
+          rating: 5,
           reviewText:
               'The best rental experience we\'ve ever had. Worth every penny.',
           date: DateTime(2023, 3, 18),

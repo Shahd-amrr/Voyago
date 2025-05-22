@@ -31,8 +31,8 @@ class _PackagesScreenState extends State<PackagesScreen> {
           return Center(child: Text('Error: ${snapshot.error}'));
         }
 
-        if (!snapshot.hasData) {
-          return const Center(child: Text('No packages found'));
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const Center(child: Text('No packages found at the moment'));
         }
 
         final packages = snapshot.data!;

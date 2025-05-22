@@ -9,6 +9,24 @@ class HotDeals extends StatelessWidget {
   final String tabName;
   const HotDeals({super.key, required this.tabName});
 
+  final List<Map<String, String>> destinations = const [
+    {
+      "city": "Paris",
+      "image":
+          "https://a.storyblok.com/f/239725/4096x2731/c3337fde3a/01_fr_par_hero_eiffeltower.png/m/3840x2560",
+    },
+    {
+      "city": "London",
+      "image":
+          "https://res.cloudinary.com/aenetworks/image/upload/c_fill,ar_2,w_3840,h_1920,g_auto/dpr_auto/f_auto/q_auto:eco/v1/topic-london-gettyimages-760251843-feature?_a=BAVAZGDX0",
+    },
+    {
+      "city": "Tokyo",
+      "image":
+          "https://media.cntraveller.com/photos/6343df288d5d266e2e66f082/16:9/w_2560%2Cc_limit/tokyoGettyImages-1031467664.jpeg",
+    },
+  ];
+
   @override
   Widget build(BuildContext context) {
     final textColor = Theme.of(context).textTheme.bodyMedium!.color;
@@ -51,20 +69,16 @@ class HotDeals extends StatelessWidget {
             height: 130,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              children: [
-                _destinationCard(
-                  "Paris",
-                  'https://a.storyblok.com/f/239725/4096x2731/c3337fde3a/01_fr_par_hero_eiffeltower.png/m/3840x2560',
-                ),
-                _destinationCard(
-                  "London",
-                  'https://res.cloudinary.com/aenetworks/image/upload/c_fill,ar_2,w_3840,h_1920,g_auto/dpr_auto/f_auto/q_auto:eco/v1/topic-london-gettyimages-760251843-feature?_a=BAVAZGDX0',
-                ),
-                _destinationCard(
-                  "Tokyo",
-                  'https://media.cntraveller.com/photos/6343df288d5d266e2e66f082/16:9/w_2560%2Cc_limit/tokyoGettyImages-1031467664.jpeg',
-                ),
-              ],
+              children:
+                  destinations
+                      .map(
+                        (destination) => _destinationCard(
+                          context,
+                          destination["city"]!,
+                          destination["image"]!,
+                        ),
+                      )
+                      .toList(),
             ),
           ),
           Padding(
@@ -93,31 +107,42 @@ class HotDeals extends StatelessWidget {
     );
   }
 
-  Widget _destinationCard(String city, String imagePath) {
-    return Container(
-      width: 120,
-      margin: const EdgeInsets.only(right: 12),
-      child: Column(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.network(
-              imagePath,
-              width: 120,
-              height: 80,
-              fit: BoxFit.cover,
-              errorBuilder:
-                  (context, error, stackTrace) => Container(
-                    height: 120,
-                    width: 80,
-                    color: AppColors.Platinum,
-                    child: const Icon(Icons.image, color: AppColors.Fedora),
-                  ),
+  Widget _destinationCard(BuildContext context, String city, String imagePath) {
+    return GestureDetector(
+      onTap: () {
+        context.push(
+          '/search',
+          extra: {
+            'types': ['Hotel', 'Package', 'Property'],
+            'searchQuery': city,
+          },
+        );
+      },
+      child: Container(
+        width: 120,
+        margin: const EdgeInsets.only(right: 12),
+        child: Column(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.network(
+                imagePath,
+                width: 120,
+                height: 80,
+                fit: BoxFit.cover,
+                errorBuilder:
+                    (context, error, stackTrace) => Container(
+                      height: 120,
+                      width: 80,
+                      color: AppColors.Platinum,
+                      child: const Icon(Icons.image, color: AppColors.Fedora),
+                    ),
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(city, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ],
+            const SizedBox(height: 8),
+            Text(city, style: const TextStyle(fontWeight: FontWeight.w600)),
+          ],
+        ),
       ),
     );
   }

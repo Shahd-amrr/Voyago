@@ -3,13 +3,14 @@ import 'review.dart';
 
 class Hotel extends DetailItem {
   final int starsNum;
+  final String locationLink;
 
   Hotel({
     required super.id,
     required super.mainImage,
     required super.name,
-    required String locationLink,
     required super.price,
+    required this.locationLink,
     super.description,
     super.provider,
     super.weather,

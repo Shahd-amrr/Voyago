@@ -3,7 +3,7 @@ class Review {
   final String userID;
   final String entityID;
   final String reviewText;
-  final double rating;
+  final int rating;
   List<String> imagesUrl;
   final DateTime date;
 
@@ -23,7 +23,7 @@ class Review {
       userID: map['UserID'],
       entityID: map['EntityID'],
       reviewText: map['ReviewText'],
-      rating: double.parse(map['Rating'].toString()),
+      rating: int.parse(map['Rating'].toString()),
       date: DateTime.parse(map['Date']),
       imagesUrl:
           (map['Images'] as List<dynamic>? ?? [])

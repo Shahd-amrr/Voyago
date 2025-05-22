@@ -66,7 +66,7 @@ abstract class DetailItem {
       'price': (map['Reservable']['Price'] ?? 0.0).toDouble(),
       'description': map['Description'] ?? '',
       'provider':
-          map['Provider'] ??
+          map['Provider']?['ProviderName'] ??
           (map['TourismCompany'] as List?)
               ?.map((company) => company['Name'] as String)
               .join(', ') ??

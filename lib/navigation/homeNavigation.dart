@@ -29,12 +29,12 @@ class _HomeNavigationState extends State<HomeNavigation> {
       icon: Icons.favorite_border,
       selectedIcon: Icons.favorite,
     ),
-    (
-      path: '/weather',
-      label: 'Weather',
-      icon: Icons.cloud_outlined,
-      selectedIcon: Icons.cloud,
-    ),
+    // (
+    //   path: '/weather',
+    //   label: 'Weather',
+    //   icon: Icons.cloud_outlined,
+    //   selectedIcon: Icons.cloud,
+    // ),
     (
       path: '/profile',
       label: 'Profile',

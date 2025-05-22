@@ -12,6 +12,8 @@ import '../models/city.dart';
 import '../models/notificationsPreferences.dart';
 import '../models/notificationType.dart';
 import '../functions/notificationHelper.dart';
+import 'dart:io';
+import 'package:path/path.dart' as path;
 
 class SupabaseService {
   final SupabaseClient _client = Supabase.instance.client;
@@ -21,6 +23,7 @@ class SupabaseService {
         .from('Facility')
         .select('''
           *, 
+          Provider(ProviderName),
           Hotel!inner(*), 
           Reservable!inner(*, Images(*), City(*, Country(*)), Reviews:Review(*) ),
           Amenities:Amenity(*)
@@ -46,6 +49,7 @@ class SupabaseService {
         .from('Facility')
         .select(''' 
           *, 
+          Provider(ProviderName),
           Rentals!inner(*), 
           Reservable(*, Images(*), City(*, Country(*)), Reviews:Review(*) ),
           Amenities:Amenity(*)
@@ -55,11 +59,15 @@ class SupabaseService {
 
   // Hotel Operations
   Future<List<Hotel>> getHotels() async {
-    final response = await getHotelsQuery();
-
-    return (response as List)
-        .map((json) => Hotel.fromMap(json as Map<String, dynamic>))
-        .toList();
+    try {
+      final response = await getHotelsQuery();
+      return (response as List)
+          .map((json) => Hotel.fromMap(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print('Error in getHotels: $e');
+      return [];
+    }
   }
 
   Future<Hotel> getHotel(String id) async {
@@ -89,10 +97,15 @@ class SupabaseService {
 
   // Package Operations
   Future<List<Package>> getPackages() async {
-    final response = await getPackagesQuery();
-    return (response as List)
-        .map((json) => Package.fromMap(json as Map<String, dynamic>))
-        .toList();
+    try {
+      final response = await getPackagesQuery();
+      return (response as List)
+          .map((json) => Package.fromMap(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print('Error in getPackages: $e');
+      return [];
+    }
   }
 
   Future<Package> getPackage(String id) async {
@@ -158,41 +171,9 @@ class SupabaseService {
   Future<List<Property>> getProperties() async {
     try {
       final response = await getPropertiesQuery();
-
-      return (response as List).map((json) {
-        // Ensure we have the required nested structure
-        final reservable = json['Reservable'] as Map<String, dynamic>? ?? {};
-        final facility = json as Map<String, dynamic>;
-        final rentals = json['Rentals'] as Map<String, dynamic>? ?? {};
-
-        // Create a properly structured map for Property.fromMap
-        final propertyMap = {
-          'EntityID': facility['EntityID'],
-          'Reservable': {
-            'MainImage': reservable['MainImage'],
-            'EntityName': reservable['EntityName'],
-            'Price': reservable['Price'],
-            'City': reservable['City'],
-            'Country': reservable['Country'],
-            'Reviews': reservable['Reviews'],
-          },
-          'Description': facility['Description'],
-          'Provider': facility['Provider'],
-          'MobileNumber': facility['MobileNumber'],
-          'IsAvailable': facility['IsAvailable'],
-          'Images': json['Images'] ?? [],
-          'Amenities': json['Amenities'] ?? [],
-          'Rentals': {
-            'SecurityDeposit': rentals['SecurityDeposit'],
-            'Bedrooms': rentals['Bedrooms'],
-            'Sleeps': rentals['Sleeps'],
-            'Bathrooms': rentals['Bathrooms'],
-          },
-          'LocationLink': facility['LocationLink'],
-        };
-
-        return Property.fromMap(propertyMap);
-      }).toList();
+      return (response as List)
+          .map((json) => Property.fromMap(json as Map<String, dynamic>))
+          .toList();
     } catch (e) {
       print('Error in getProperties: $e');
       return [];
@@ -238,163 +219,6 @@ class SupabaseService {
 
   Future<void> deleteProperty(String id) async {
     await _client.from('facility').delete().eq('id', id);
-  }
-
-  // Search Operations
-  Future<List<Hotel>> searchHotels({
-    String? query,
-    double? minPrice,
-    double? maxPrice,
-    int? minDays,
-    List<String>? types,
-    String? provider,
-    String? sortBy,
-  }) async {
-    var supabaseQuery = getHotelsQuery();
-
-    if (query != null && query.isNotEmpty) {
-      supabaseQuery = supabaseQuery.or('name.ilike.%$query%');
-    }
-    if (minPrice != null) {
-      supabaseQuery = supabaseQuery.gte('price', minPrice);
-    }
-    if (maxPrice != null) {
-      supabaseQuery = supabaseQuery.lte('price', maxPrice);
-    }
-    if (provider != null && provider != 'Any') {
-      supabaseQuery = supabaseQuery.eq('provider', provider);
-    }
-
-    // Apply sorting
-    if (sortBy != null) {
-      switch (sortBy) {
-        case 'Price Low to High':
-          supabaseQuery = supabaseQuery.order('price');
-          break;
-        case 'Price High to Low':
-          supabaseQuery = supabaseQuery.order('price', ascending: false);
-          break;
-        case 'Rating High to Low':
-          supabaseQuery = supabaseQuery.order('rating', ascending: false);
-          break;
-        case 'Popularity':
-          // You might want to implement a popularity metric
-          break;
-        case 'Distance':
-          // You might want to implement distance-based sorting
-          break;
-      }
-    }
-
-    final response = await supabaseQuery;
-    return (response as List)
-        .map((json) => Hotel.fromMap(json as Map<String, dynamic>))
-        .toList();
-  }
-
-  Future<List<Package>> searchPackages({
-    String? query,
-    double? minPrice,
-    double? maxPrice,
-    int? minDays,
-    List<String>? types,
-    String? tourismCompany,
-    String? sortBy,
-  }) async {
-    var supabaseQuery = getPackagesQuery();
-
-    if (query != null && query.isNotEmpty) {
-      supabaseQuery = supabaseQuery.or('name.ilike.%$query%');
-    }
-    if (minPrice != null) {
-      supabaseQuery = supabaseQuery.gte('price', minPrice);
-    }
-    if (maxPrice != null) {
-      supabaseQuery = supabaseQuery.lte('price', maxPrice);
-    }
-    if (minDays != null) {
-      supabaseQuery = supabaseQuery.gte('days', minDays);
-    }
-    if (tourismCompany != null && tourismCompany != 'Any') {
-      supabaseQuery = supabaseQuery.eq('tourism_company', tourismCompany);
-    }
-
-    // Apply sorting
-    if (sortBy != null) {
-      switch (sortBy) {
-        case 'Price Low to High':
-          supabaseQuery = supabaseQuery.order('price');
-          break;
-        case 'Price High to Low':
-          supabaseQuery = supabaseQuery.order('price', ascending: false);
-          break;
-        case 'Rating High to Low':
-          supabaseQuery = supabaseQuery.order('rating', ascending: false);
-          break;
-        case 'Popularity':
-          // You might want to implement a popularity metric
-          break;
-        case 'Distance':
-          // You might want to implement distance-based sorting
-          break;
-      }
-    }
-
-    final response = await supabaseQuery;
-    return (response as List)
-        .map((json) => Package.fromMap(json as Map<String, dynamic>))
-        .toList();
-  }
-
-  Future<List<Property>> searchProperties({
-    String? query,
-    double? minPrice,
-    double? maxPrice,
-    int? minDays,
-    List<String>? types,
-    String? provider,
-    String? sortBy,
-  }) async {
-    var supabaseQuery = getPropertiesQuery();
-
-    if (query != null && query.isNotEmpty) {
-      supabaseQuery = supabaseQuery.or('name.ilike.%$query%');
-    }
-    if (minPrice != null) {
-      supabaseQuery = supabaseQuery.gte('price', minPrice);
-    }
-    if (maxPrice != null) {
-      supabaseQuery = supabaseQuery.lte('price', maxPrice);
-    }
-    if (provider != null && provider != 'Any') {
-      supabaseQuery = supabaseQuery.eq('provider', provider);
-    }
-
-    // Apply sorting
-    if (sortBy != null) {
-      switch (sortBy) {
-        case 'Price Low to High':
-          supabaseQuery = supabaseQuery.order('price');
-          break;
-        case 'Price High to Low':
-          supabaseQuery = supabaseQuery.order('price', ascending: false);
-          break;
-        case 'Rating High to Low':
-          supabaseQuery = supabaseQuery.order('rating', ascending: false);
-          break;
-        case 'Popularity':
-          // You might want to implement a popularity metric
-          break;
-        case 'Distance':
-          // You might want to implement distance-based sorting
-          break;
-      }
-    }
-
-    final response = await supabaseQuery;
-    return (response as List)
-        .map((json) => Property.fromMap(json as Map<String, dynamic>))
-        .toList();
   }
 
   Future<List<Hotel>> getSavedHotels(String userId) async {
@@ -1038,28 +862,45 @@ class SupabaseService {
 
   Future<List<String>> getProviders() async {
     try {
-      final response = await _client
-          .from('Facility')
-          .select('Provider')
-          .eq('IsAvailable', true)
-          .order('Provider');
+      final response = await _client.from('Provider').select('ProviderName');
 
-      final providers =
+      final results =
           (response as List)
-              .map((json) => json['Provider'] as String)
-              .toSet() // Remove duplicates
+              .map((json) => json['ProviderName'] as String)
               .toList();
 
       // Save to SharedPreferences
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList('providers', providers);
+      await prefs.setStringList('providers', results);
 
-      return providers;
+      return results;
     } catch (e) {
       print('Error fetching providers: $e');
       // Try to load from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       return prefs.getStringList('providers') ?? ['Any'];
     }
+  }
+
+  Future<List<String>> uploadReviewImages(List<String> imagePaths) async {
+    List<String> uploadedUrls = [];
+
+    for (String imagePath in imagePaths) {
+      final file = File(imagePath);
+      final fileName =
+          '${DateTime.now().millisecondsSinceEpoch}_${path.basename(imagePath)}';
+      final fileExt = path.extension(imagePath);
+      final filePath = 'reviews/$fileName$fileExt';
+
+      // Upload to Supabase Storage
+      await _client.storage.from('reviews').upload(filePath, file);
+
+      // Get public URL
+      final imageUrl = _client.storage.from('reviews').getPublicUrl(filePath);
+
+      uploadedUrls.add(imageUrl);
+    }
+
+    return uploadedUrls;
   }
 }

@@ -16,6 +16,9 @@ import '../cards/reviewCard.dart';
 import '../theme.dart';
 import '../database/supabase_service.dart';
 import 'package:uuid/uuid.dart';
+import 'dart:io';
+import 'package:path/path.dart' as path;
+import 'package:url_launcher/url_launcher.dart';
 
 class DetailScreen extends StatefulWidget {
   final String itemID;
@@ -35,6 +38,7 @@ class _DetailScreenState extends State<DetailScreen> {
   DetailItem? _item;
   List<DetailItem> _similarItems = [];
   bool _isFavorite = false;
+  int _rating = 0;
 
   @override
   void initState() {
@@ -247,22 +251,194 @@ class _DetailScreenState extends State<DetailScreen> {
     });
   }
 
+  Widget _buildCommentInput() {
+    final authProvider = Provider.of<AuthProvider>(context);
+
+    if (!authProvider.isAuthenticated) {
+      return Container(
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const Text(
+              'Please sign in to add a review',
+              style: TextStyle(fontSize: 16, color: Colors.grey),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () => context.go('/profile'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.Plum,
+                foregroundColor: AppColors.SmokyWhite,
+              ),
+              child: const Text('Sign In'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        // Rating selector
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(5, (index) {
+            return IconButton(
+              icon: Icon(
+                index < (_rating ?? 0) ? Icons.star : Icons.star_border,
+                color: Colors.amber,
+                size: 32,
+              ),
+              onPressed: () {
+                setState(() {
+                  _rating = index + 1;
+                });
+              },
+            );
+          }),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            // User Avatar
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: CircleAvatar(
+                radius: 20,
+                backgroundImage: NetworkImage(
+                  authProvider.user?.profilePic ??
+                      'https://example.com/default_avatar.jpg',
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey[300]!),
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _commentController,
+                        decoration: const InputDecoration(
+                          hintText: 'Add a comment...',
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        maxLines: null,
+                        keyboardType: TextInputType.multiline,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: Icon(Icons.image, color: Colors.grey[400]),
+                      onPressed: _pickImage,
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.send, color: Colors.blue),
+                      onPressed: _submitComment,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
+        ),
+        if (_selectedImages.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8.0),
+            child: SizedBox(
+              height: 100,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: _selectedImages.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder:
+                    (context, index) => Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.file(
+                            File(_selectedImages[index]),
+                            width: 100,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        Positioned(
+                          top: 4,
+                          right: 4,
+                          child: GestureDetector(
+                            onTap: () => _removeImage(index),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.black54,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(
+                                Icons.close,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   Future<void> _submitComment() async {
     if (_commentController.text.isEmpty) return;
+
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (!authProvider.isAuthenticated) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please sign in to add a review')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
 
     try {
+      final supabaseService = SupabaseService();
+      List<String> uploadedImageUrls = [];
+
+      // Upload images if any
+      if (_selectedImages.isNotEmpty) {
+        uploadedImageUrls = await supabaseService.uploadReviewImages(
+          _selectedImages,
+        );
+      }
+
       final review = Review(
         reviewID: const Uuid().v4(),
         entityID: widget.itemID,
-        userID: authProvider.user?.userID ?? '',
-        rating: 5,
+        userID: authProvider.user!.userID,
+        rating: _rating, // You might want to add a rating selector
         reviewText: _commentController.text,
-        imagesUrl: _selectedImages,
+        imagesUrl: uploadedImageUrls,
         date: DateTime.now(),
       );
 
-      await SupabaseService().addReview(review);
+      await supabaseService.addReview(review);
 
       if (mounted) {
         setState(() {
@@ -270,6 +446,9 @@ class _DetailScreenState extends State<DetailScreen> {
           _selectedImages.clear();
         });
         _loadItemDetails(); // Reload to get updated reviews
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Review added successfully')),
+        );
       }
     } catch (e) {
       print('Error submitting review: $e');
@@ -277,6 +456,10 @@ class _DetailScreenState extends State<DetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to submit review')),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
       }
     }
   }
@@ -301,6 +484,24 @@ class _DetailScreenState extends State<DetailScreen> {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Failed to pick images')));
+      }
+    }
+  }
+
+  Future<void> _openLink(String link) async {
+    if (link.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Link not available')));
+      return;
+    }
+
+    final Uri url = Uri.parse(link);
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Could not open link')));
       }
     }
   }
@@ -418,41 +619,43 @@ class _DetailScreenState extends State<DetailScreen> {
   Widget _buildInfoSection(DetailItem item) {
     return Padding(
       padding: const EdgeInsets.all(16.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  item.provider,
-                  style: TextStyle(fontSize: 16, color: AppColors.Fedora),
-                ),
-              ],
-            ),
+          Text(
+            item.name,
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
+          const SizedBox(height: 4),
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildIconButton(Icons.cloud, () {
-                // Add cloud-related logic
-              }),
-              const SizedBox(width: 8),
-              _buildIconButton(Icons.location_on, () {
-                // Add location-related logic
-              }),
-              const SizedBox(width: 8),
-              _buildIconButton(
-                _isFavorite ? Icons.favorite : Icons.favorite_border,
-                _toggleFavorite,
+              Text(
+                item.provider,
+                style: TextStyle(fontSize: 16, color: AppColors.Fedora),
+              ),
+              Row(
+                children: [
+                  _buildIconButton(Icons.cloud, () {
+                    _openLink(item.weather);
+                  }),
+                  const SizedBox(width: 8),
+                  _buildIconButton(
+                    Icons.location_on,
+                    () => _openLink(
+                      item is Property
+                          ? item.locationLink
+                          : item is Hotel
+                          ? item.locationLink
+                          : '',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _buildIconButton(
+                    _isFavorite ? Icons.favorite : Icons.favorite_border,
+                    _toggleFavorite,
+                  ),
+                ],
               ),
             ],
           ),
@@ -795,110 +998,6 @@ class _DetailScreenState extends State<DetailScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildCommentInput() {
-    return Column(
-      children: [
-        Row(
-          children: [
-            // User Avatar
-            Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: CircleAvatar(
-                radius: 20,
-                backgroundImage: NetworkImage(
-                  'https://example.com/current_user_avatar.jpg', // Replace with actual user avatar
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey[300]!),
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _commentController,
-                        decoration: const InputDecoration(
-                          hintText: 'Add a comment...',
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                        maxLines: null,
-                        keyboardType: TextInputType.multiline,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: Icon(Icons.image, color: Colors.grey[400]),
-                      onPressed: _pickImage,
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.send, color: Colors.blue),
-                      onPressed: _submitComment,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-          ],
-        ),
-        if (_selectedImages.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0),
-            child: SizedBox(
-              height: 100,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: _selectedImages.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder:
-                    (context, index) => Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.network(
-                            _selectedImages[index],
-                            width: 100,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        Positioned(
-                          top: 4,
-                          right: 4,
-                          child: GestureDetector(
-                            onTap: () => _removeImage(index),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.black54,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Icon(
-                                Icons.close,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 

@@ -30,8 +30,6 @@ class _FiltersScreenState extends State<FiltersScreen> {
     'Price Low to High',
     'Price High to Low',
     'Rating High to Low',
-    'Popularity',
-    'Distance',
   ];
   late String _selectedSortOption;
 

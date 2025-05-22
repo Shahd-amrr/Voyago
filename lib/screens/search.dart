@@ -38,9 +38,18 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    _searchController.text = '';
+    _searchController.text = widget.filters?['searchQuery'] ?? '';
     _loadEntityTypes();
     _loadAllData();
+  }
+
+  @override
+  void didUpdateWidget(SearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.filters?['searchQuery'] != oldWidget.filters?['searchQuery']) {
+      _searchController.text = widget.filters?['searchQuery'] ?? '';
+      _performSearch();
+    }
   }
 
   @override
@@ -93,9 +102,24 @@ class _SearchScreenState extends State<SearchScreen> {
       _searchQuery = _searchController.text.toLowerCase();
     });
 
-    _filterPackages();
-    _filterHotels();
-    _filterRentals();
+    // Filter each type
+    if (_filters!['types'].contains('Package')) {
+      _filterPackages();
+    } else {
+      setState(() => _packageResults = []);
+    }
+
+    if (_filters!['types'].contains('Hotel')) {
+      _filterHotels();
+    } else {
+      setState(() => _hotelResults = []);
+    }
+
+    if (_filters!['types'].contains('Property')) {
+      _filterRentals();
+    } else {
+      setState(() => _rentalResults = []);
+    }
 
     setState(() {
       _isLoading = false;
@@ -103,7 +127,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _filterPackages() {
-    if (!_filters!['types'].contains('Packages')) {
+    if (!_filters!['types'].contains('Package')) {
       setState(() => _packageResults = []);
       return;
     }
@@ -112,18 +136,26 @@ class _SearchScreenState extends State<SearchScreen> {
         _allPackages.where((package) {
           // Search query filter
           if (_searchQuery.isNotEmpty) {
-            if (!package.name.toLowerCase().contains(_searchQuery)) {
+            final nameMatch = package.name.toLowerCase().contains(
+              _searchQuery.toLowerCase(),
+            );
+            final addressMatch = package.address.toLowerCase().contains(
+              _searchQuery.toLowerCase(),
+            );
+            if (!nameMatch && !addressMatch) {
               return false;
             }
           }
 
           // Price filter
           final minPrice =
-              _filters?['minPrice'] != null
+              _filters?['minPrice'] != null &&
+                      _filters!['minPrice'] != 'Minimum'
                   ? double.tryParse(_filters!['minPrice'])
                   : 0.0;
           final maxPrice =
-              _filters?['maxPrice'] != null
+              _filters?['maxPrice'] != null &&
+                      _filters!['maxPrice'] != 'Maximum'
                   ? double.tryParse(_filters!['maxPrice'])
                   : double.infinity;
           if (package.price < (minPrice ?? 0) ||
@@ -180,27 +212,30 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _filterHotels() {
-    if (!_filters!['types'].contains('Hotels')) {
-      setState(() => _hotelResults = []);
-      return;
-    }
-
     var filteredHotels =
         _allHotels.where((hotel) {
           // Search query filter
           if (_searchQuery.isNotEmpty) {
-            if (!hotel.name.toLowerCase().contains(_searchQuery)) {
+            final nameMatch = hotel.name.toLowerCase().contains(
+              _searchQuery.toLowerCase(),
+            );
+            final addressMatch = hotel.address.toLowerCase().contains(
+              _searchQuery.toLowerCase(),
+            );
+            if (!nameMatch && !addressMatch) {
               return false;
             }
           }
 
           // Price filter
           final minPrice =
-              _filters?['minPrice'] != null
+              _filters?['minPrice'] != null &&
+                      _filters!['minPrice'] != 'Minimum'
                   ? double.tryParse(_filters!['minPrice'])
                   : 0.0;
           final maxPrice =
-              _filters?['maxPrice'] != null
+              _filters?['maxPrice'] != null &&
+                      _filters!['maxPrice'] != 'Maximum'
                   ? double.tryParse(_filters!['maxPrice'])
                   : double.infinity;
           if (hotel.price < (minPrice ?? 0) ||
@@ -215,7 +250,6 @@ class _SearchScreenState extends State<SearchScreen> {
               return false;
             }
           }
-
           return true;
         }).toList();
 
@@ -239,7 +273,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _filterRentals() {
-    if (!_filters!['types'].contains('Rentals')) {
+    if (!_filters!['types'].contains('Property')) {
       setState(() => _rentalResults = []);
       return;
     }
@@ -248,18 +282,26 @@ class _SearchScreenState extends State<SearchScreen> {
         _allRentals.where((rental) {
           // Search query filter
           if (_searchQuery.isNotEmpty) {
-            if (!rental.name.toLowerCase().contains(_searchQuery)) {
+            final nameMatch = rental.name.toLowerCase().contains(
+              _searchQuery.toLowerCase(),
+            );
+            final addressMatch = rental.address.toLowerCase().contains(
+              _searchQuery.toLowerCase(),
+            );
+            if (!nameMatch && !addressMatch) {
               return false;
             }
           }
 
           // Price filter
           final minPrice =
-              _filters?['minPrice'] != null
+              _filters?['minPrice'] != null &&
+                      _filters!['minPrice'] != 'Minimum'
                   ? double.tryParse(_filters!['minPrice'])
                   : 0.0;
           final maxPrice =
-              _filters?['maxPrice'] != null
+              _filters?['maxPrice'] != null &&
+                      _filters!['maxPrice'] != 'Maximum'
                   ? double.tryParse(_filters!['maxPrice'])
                   : double.infinity;
           if (rental.price < (minPrice ?? 0) ||
@@ -327,7 +369,12 @@ class _SearchScreenState extends State<SearchScreen> {
                           isDense: true,
                           contentPadding: EdgeInsets.symmetric(vertical: 15),
                         ),
-                        onSubmitted: (_) => _performSearch(),
+                        onChanged: (value) {
+                          _performSearch();
+                        },
+                        onSubmitted: (_) {
+                          _performSearch();
+                        },
                       ),
                     ),
                     IconButton(
@@ -429,6 +476,22 @@ class _SearchScreenState extends State<SearchScreen> {
                                     },
                                   );
                                 },
+                              ),
+                            ],
+                            if (_packageResults.isEmpty &&
+                                _hotelResults.isEmpty &&
+                                _rentalResults.isEmpty) ...[
+                              const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(32.0),
+                                  child: Text(
+                                    'No results found',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                             const SizedBox(height: 24),
