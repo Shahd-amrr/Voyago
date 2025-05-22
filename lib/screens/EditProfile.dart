@@ -38,7 +38,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _loadUserData() async {
     try {
-      final userId = Provider.of<AuthProvider>(context, listen: false).user?.userID;
+      final userId =
+          Provider.of<AuthProvider>(context, listen: false).user?.userID;
       if (userId == null) {
         setState(() {
           _error = 'User not logged in';
@@ -48,13 +49,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
 
       final userData = await _supabaseService.getUserData(userId);
-      
+
       setState(() {
         _nameController.text = userData.name;
         _emailController.text = userData.email;
         _addressController.text = userData.address;
         _genderController.text = userData.gender;
-        _dateOfBirthController.text = DateFormat('dd/MM/yyyy').format(userData.dateOfBirth);
+        _dateOfBirthController.text = DateFormat(
+          'dd/MM/yyyy',
+        ).format(userData.dateOfBirth!);
         _profilePicUrl = userData.profilePic;
         _isInitialLoading = false;
       });
@@ -114,7 +117,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         name: _nameController.text,
         address: _addressController.text,
         gender: _genderController.text,
-        dateOfBirth: DateFormat('dd/MM/yyyy').parse(_dateOfBirthController.text),
+        dateOfBirth: DateFormat(
+          'dd/MM/yyyy',
+        ).parse(_dateOfBirthController.text),
         profilePic: _profilePicUrl,
       );
 
@@ -147,11 +152,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isInitialLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (_error != null && _nameController.text.isEmpty) {
@@ -209,12 +210,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     CircleAvatar(
                       radius: 70,
                       backgroundColor: Colors.grey[200],
-                      backgroundImage: _profilePicUrl != null && _profilePicUrl!.isNotEmpty
-                          ? NetworkImage(_profilePicUrl!)
-                          : null,
-                      child: _profilePicUrl == null || _profilePicUrl!.isEmpty
-                          ? Icon(Icons.person, size: 80, color: Colors.grey[400])
-                          : null,
+                      backgroundImage:
+                          _profilePicUrl != null && _profilePicUrl!.isNotEmpty
+                              ? NetworkImage(_profilePicUrl!)
+                              : null,
+                      child:
+                          _profilePicUrl == null || _profilePicUrl!.isEmpty
+                              ? Icon(
+                                Icons.person,
+                                size: 80,
+                                color: Colors.grey[400],
+                              )
+                              : null,
                     ),
                     Positioned(
                       bottom: 0,
@@ -243,7 +250,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _buildTextField(
                       controller: _nameController,
                       label: 'Name',
-                      validator: (val) => val?.isEmpty ?? true ? 'Required' : null,
+                      validator:
+                          (val) => val?.isEmpty ?? true ? 'Required' : null,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
@@ -256,19 +264,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _buildTextField(
                       controller: _addressController,
                       label: 'Address',
-                      validator: (val) => val?.isEmpty ?? true ? 'Required' : null,
+                      validator:
+                          (val) => val?.isEmpty ?? true ? 'Required' : null,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
                       controller: _genderController,
                       label: 'Gender',
-                      validator: (val) => val?.isEmpty ?? true ? 'Required' : null,
+                      validator:
+                          (val) => val?.isEmpty ?? true ? 'Required' : null,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
                       controller: _dateOfBirthController,
                       label: 'Date of Birth',
-                      validator: (val) => val?.isEmpty ?? true ? 'Required' : null,
+                      validator:
+                          (val) => val?.isEmpty ?? true ? 'Required' : null,
                       readOnly: true,
                       onTap: _selectDate,
                     ),
@@ -292,15 +303,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
                         onPressed: _isLoading ? null : _updateProfile,
-                        child: _isLoading
-                            ? const CircularProgressIndicator(color: Colors.white)
-                            : const Text(
-                                'Save Changes',
-                                style: TextStyle(
-                                  fontSize: 18,
+                        child:
+                            _isLoading
+                                ? const CircularProgressIndicator(
                                   color: Colors.white,
+                                )
+                                : const Text(
+                                  'Save Changes',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    color: Colors.white,
+                                  ),
                                 ),
-                              ),
                       ),
                     ),
                   ],

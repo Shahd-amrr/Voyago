@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../database/auth_provider.dart';
 import '../theme.dart';
 
@@ -209,19 +210,18 @@ class _SignInScreenState extends State<SignInScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   _SocialIconButton(
-                    icon: Image.asset(
-                      'assets/google.png',
+                    icon: SvgPicture.asset(
+                      '../assets/google.svg',
                       height: 36,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 36,
-                          color: AppColors.Platinum,
-                          child: const Icon(
-                            Icons.image_not_supported,
-                            color: AppColors.Fedora,
+                      placeholderBuilder:
+                          (context) => Container(
+                            height: 36,
+                            color: AppColors.Platinum,
+                            child: const Icon(
+                              Icons.image_not_supported,
+                              color: AppColors.Fedora,
+                            ),
                           ),
-                        );
-                      },
                     ),
                     onTap: () async {
                       await authProvider.signInWithProvider(
@@ -230,20 +230,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     },
                   ),
                   _SocialIconButton(
-                    icon: Image.asset(
-                      'assets/apple.png',
-                      height: 36,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 36,
-                          color: AppColors.Platinum,
-                          child: const Icon(
-                            Icons.image_not_supported,
-                            color: AppColors.Fedora,
-                          ),
-                        );
-                      },
-                    ),
+                    icon: Icon(Icons.apple, size: 50, color: Colors.black),
                     onTap: () async {
                       await authProvider.signInWithProvider(
                         OAuthProvider.apple,
@@ -251,20 +238,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     },
                   ),
                   _SocialIconButton(
-                    icon: Image.asset(
-                      'assets/facebook.png',
-                      height: 36,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 36,
-                          color: AppColors.Platinum,
-                          child: const Icon(
-                            Icons.image_not_supported,
-                            color: AppColors.Fedora,
-                          ),
-                        );
-                      },
-                    ),
+                    icon: Icon(Icons.facebook, size: 50, color: Colors.blue),
                     onTap: () async {
                       await authProvider.signInWithProvider(
                         OAuthProvider.facebook,

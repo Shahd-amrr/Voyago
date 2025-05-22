@@ -211,7 +211,6 @@ class AuthProvider with ChangeNotifier {
         address: address,
         gender: gender,
         dateOfBirth: dateOfBirth,
-        username: username,
         profilePic: profilePic,
       );
     } catch (e) {

@@ -897,6 +897,10 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 
   Widget _buildOtherPricesSection(List<DetailItem> items) {
+    if (items.isEmpty) {
+      return const SizedBox.shrink(); // Return empty widget if no items
+    }
+    
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -924,41 +928,42 @@ class _DetailScreenState extends State<DetailScreen> {
                   (context, index) => const SizedBox(height: 16), // spacing
               itemCount: items.length,
               itemBuilder: (context, index) {
-                if (items[0] is Package) {
+                final item = items[index];
+                if (item is Package) {
                   return PackageCard(
-                    id: items[index].id,
-                    image: items[index].mainImage,
-                    title: (items[index] as Package).middle,
-                    top: (items[index] as Package).top,
-                    buttom: (items[index] as Package).buttom,
+                    id: item.id,
+                    image: item.mainImage,
+                    title: item.middle,
+                    top: item.top,
+                    buttom: item.buttom,
                     onTap: () {
-                      context.push('/details/${items[index].id}');
+                      context.push('/details/${item.id}');
                     },
                   );
-                } else if (items[0] is Hotel) {
+                } else if (item is Hotel) {
                   return HotelCard(
-                    id: items[index].id,
-                    image: items[index].mainImage,
-                    title: items[index].name,
-                    subTitle: items[index].address,
-                    rating: items[index].rating,
+                    id: item.id,
+                    image: item.mainImage,
+                    title: item.name,
+                    subTitle: item.address,
+                    rating: item.rating,
                     onTap: () {
-                      context.push('/details/${items[index].id}');
+                      context.push('/details/${item.id}');
                     },
                   );
-                } else if (items[0] is Property) {
+                } else if (item is Property) {
                   return PropertyCard(
-                    id: items[index].id,
-                    mainImage: items[index].mainImage,
-                    name: items[index].name,
-                    locationLink: (items[index] as Property).locationLink,
-                    price: items[index].price,
-                    bathrooms: (items[index] as Property).bathrooms,
-                    bedrooms: (items[index] as Property).bedrooms,
-                    sleeps: (items[index] as Property).sleeps,
-                    rating: items[index].rating,
+                    id: item.id,
+                    mainImage: item.mainImage,
+                    name: item.name,
+                    locationLink: item.locationLink,
+                    price: item.price,
+                    bathrooms: item.bathrooms,
+                    bedrooms: item.bedrooms,
+                    sleeps: item.sleeps,
+                    rating: item.rating,
                     onTap: () {
-                      context.push('/details/${items[index].id}');
+                      context.push('/details/${item.id}');
                     },
                   );
                 }

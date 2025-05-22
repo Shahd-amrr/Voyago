@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
-import '../database/dummyData.dart';
+import '../database/supabase_service.dart';
+import '../models/detailItem.dart';
+import '../models/hotel.dart';
+import '../models/package.dart';
+import '../models/RentalProperty.dart';
+import 'package:provider/provider.dart';
+import '../database/auth_provider.dart';
 
 class BookingScreen extends StatefulWidget {
   final String itemID;
@@ -14,46 +20,168 @@ class BookingScreen extends StatefulWidget {
 }
 
 class _BookingScreenState extends State<BookingScreen> {
+  final SupabaseService _supabaseService = SupabaseService();
+
   // Calendar state
   DateTime _focusedDay = DateTime.now();
   DateTime _checkInDate = DateTime.now();
   late DateTime? _checkOutDate;
   late int days;
 
-  // Other state variables remain the same
-  int _selectedHotelIndex = 1;
+  // Other state variables
+  int _selectedHotelIndex = 0;
   int _rooms = 1;
   int _adults = 2;
   int _children = 1;
-  late List<List<dynamic>> _hotelOptions;
+  List<Hotel> _hotelOptions = [];
+  DetailItem? _item;
+  bool _isLoading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _hotelOptions = [
-      ['1', 'Al-Barni hotel', 50.0],
-      ['2', 'Adrar and azwar hotel', 75.0],
-      ['3', 'Siwa chali hotel', 60.0],
-    ];
-    days =
-        widget.type == "Package"
-            ? DummyData.dummyPackages
-                .firstWhere((package) => package.id == widget.itemID)
-                .days
-            : 1;
-    _checkOutDate =
-        widget.type == "Package"
-            ? _checkInDate.add(Duration(days: days))
-            : null;
+    _loadItemDetails();
+  }
+
+  Future<void> _loadItemDetails() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      DetailItem? item;
+      switch (widget.type) {
+        case 'Package':
+          item = await _supabaseService.getPackage(widget.itemID);
+          if (item is Package) {
+            days = item.days;
+            _checkOutDate = _checkInDate.add(Duration(days: days));
+            // Load hotel options specific to this package
+            _hotelOptions = await _supabaseService.getPackageHotelOptions(
+              widget.itemID,
+            );
+          }
+          break;
+        case 'Hotel':
+          item = await _supabaseService.getHotel(widget.itemID);
+          days = 1;
+          _checkOutDate = null;
+          break;
+        case 'Property':
+          item = await _supabaseService.getProperty(widget.itemID);
+          days = 1;
+          _checkOutDate = null;
+          break;
+      }
+
+      if (mounted) {
+        setState(() {
+          _item = item;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'Failed to load item details: $e';
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   double get _totalPrice {
-    final basePrice = _hotelOptions[_selectedHotelIndex][2];
-    return basePrice * _rooms * days;
+    if (_item == null) return 0.0;
+
+    if (widget.type == 'Package') {
+      if (_hotelOptions.isEmpty) {
+        return _item!.price * _rooms * days;
+      }
+      final basePrice = _hotelOptions[_selectedHotelIndex].price;
+      return basePrice * _rooms * days;
+    } else {
+      return _item!.price * _rooms * days;
+    }
+  }
+
+  Future<void> _createReservation() async {
+    if (_item == null) return;
+
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (!authProvider.isAuthenticated) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please sign in to make a reservation')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final reservationData = {
+        'UserID': authProvider.user!.userID,
+        'EntityID': widget.itemID,
+        'StartDate': _checkInDate.toIso8601String(),
+        'EndDate': _checkOutDate?.toIso8601String(),
+        'Status': 'Pending',
+        'Rooms': _rooms,
+        'Adults': _adults,
+        'Children': _children,
+        'Date': DateTime.now().toIso8601String(),
+      };
+
+      if (widget.type == 'Package') {
+        reservationData['HotelID'] = _hotelOptions[_selectedHotelIndex].id;
+      }
+
+      await _supabaseService.createReservation(reservationData);
+
+      if (mounted) {
+        context.push('/confirmation/${widget.itemID}/${widget.type}');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to create reservation: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (_error != null) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(_error!, style: const TextStyle(color: Colors.red)),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _loadItemDetails,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_item == null) {
+      return const Scaffold(body: Center(child: Text('Item not found')));
+    }
+
     return Scaffold(
       backgroundColor: Colors.grey[100],
       body: SafeArea(
@@ -62,7 +190,6 @@ class _BookingScreenState extends State<BookingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header remains the same
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -79,12 +206,11 @@ class _BookingScreenState extends State<BookingScreen> {
               const SizedBox(height: 24),
 
               const Text(
-                'When do you want to travel ?',
+                'When do you want to travel?',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
 
-              // Replace custom calendar with TableCalendar
               TableCalendar(
                 firstDay: DateTime.now(),
                 lastDay: DateTime(DateTime.now().year + 2),
@@ -92,10 +218,8 @@ class _BookingScreenState extends State<BookingScreen> {
                 rangeStartDay: _checkInDate,
                 rangeEndDay: _checkOutDate,
                 rangeSelectionMode: RangeSelectionMode.toggledOn,
-                //selectedDayPredicate: (day) => isSameDay(day, _selectedDate),
                 onDaySelected: (selectedDay, focusedDay) {
                   if (_checkOutDate != null) {
-                    // First selection
                     setState(() {
                       _checkInDate = selectedDay;
                       if (widget.type == "Package") {
@@ -105,7 +229,6 @@ class _BookingScreenState extends State<BookingScreen> {
                       }
                     });
                   } else if (selectedDay.isAfter(_checkInDate)) {
-                    // Second selection (end date)
                     setState(() {
                       if (widget.type == "Package") {
                         _checkInDate = selectedDay;
@@ -115,13 +238,11 @@ class _BookingScreenState extends State<BookingScreen> {
                       }
                     });
                   } else {
-                    // New start date selected
                     setState(() {
                       _checkInDate = selectedDay;
                       _checkOutDate = null;
                     });
                   }
-
                   _focusedDay = focusedDay;
                 },
                 calendarStyle: CalendarStyle(
@@ -157,17 +278,14 @@ class _BookingScreenState extends State<BookingScreen> {
               ),
               const SizedBox(height: 24),
 
-              if (widget.type == "Package")
-                // Rest of the code remains the same
+              if (widget.type == "Package" && _hotelOptions.isNotEmpty) ...[
                 const Text(
-                  'Which hotel or camp you want to stay in?',
+                  'Which hotel do you want to stay in?',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
-              if (widget.type == "Package") const SizedBox(height: 16),
-
-              if (widget.type == "Package")
-                // Hotel options
+                const SizedBox(height: 16),
                 ...List.generate(_hotelOptions.length, (index) {
+                  final hotel = _hotelOptions[index];
                   return GestureDetector(
                     onTap: () {
                       setState(() {
@@ -219,14 +337,28 @@ class _BookingScreenState extends State<BookingScreen> {
                                     : null,
                           ),
                           const SizedBox(width: 12),
-                          Text(
-                            _hotelOptions[index][1], // Hotel name
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight:
-                                  _selectedHotelIndex == index
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  hotel.name,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight:
+                                        _selectedHotelIndex == index
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                  ),
+                                ),
+                                Text(
+                                  '\$${hotel.price.toStringAsFixed(2)}/night',
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -234,27 +366,21 @@ class _BookingScreenState extends State<BookingScreen> {
                     ),
                   );
                 }),
-              const SizedBox(height: 24),
+                const SizedBox(height: 24),
+              ],
 
-              if (widget.type != "Property")
-                // Quantity selectors
+              if (widget.type != "Property") ...[
                 const Text(
                   'How Many?',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
-              if (widget.type != "Property") const SizedBox(height: 16),
-
-              if (widget.type != "Property")
-                // Rooms
+                const SizedBox(height: 16),
                 _buildQuantitySelector('Rooms', _rooms, 1, 5, (value) {
                   setState(() {
                     _rooms = value;
                   });
                 }),
-              if (widget.type != "Property") const SizedBox(height: 12),
-
-              if (widget.type != "Property")
-                // Adults
+                const SizedBox(height: 12),
                 _buildQuantitySelector('Adults', _adults, 1, _rooms * 3, (
                   value,
                 ) {
@@ -262,21 +388,17 @@ class _BookingScreenState extends State<BookingScreen> {
                     _adults = value;
                   });
                 }),
-              if (widget.type != "Property")
-                if (widget.type != "Property") const SizedBox(height: 12),
-
-              if (widget.type != "Property")
-                // Children
-                _buildQuantitySelector('Child', _children, 0, _adults * 2, (
+                const SizedBox(height: 12),
+                _buildQuantitySelector('Children', _children, 0, _adults * 2, (
                   value,
                 ) {
                   setState(() {
                     _children = value;
                   });
                 }),
-              if (widget.type != "Property") const SizedBox(height: 24),
+                const SizedBox(height: 24),
+              ],
 
-              // Total
               Row(
                 children: [
                   const Text(
@@ -295,16 +417,10 @@ class _BookingScreenState extends State<BookingScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Next button
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {
-                    // Handle booking confirmation
-                    context.push(
-                      '/confirmation/${widget.itemID}/${widget.type}',
-                    );
-                  },
+                  onPressed: _isLoading ? null : _createReservation,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.purple[500],
                     foregroundColor: Colors.white,
@@ -313,7 +429,10 @@ class _BookingScreenState extends State<BookingScreen> {
                       borderRadius: BorderRadius.circular(30),
                     ),
                   ),
-                  child: const Text('Next', style: TextStyle(fontSize: 18)),
+                  child:
+                      _isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Text('Next', style: TextStyle(fontSize: 18)),
                 ),
               ),
             ],
@@ -323,7 +442,6 @@ class _BookingScreenState extends State<BookingScreen> {
     );
   }
 
-  // Helper method to build quantity selectors
   Widget _buildQuantitySelector(
     String label,
     int value,

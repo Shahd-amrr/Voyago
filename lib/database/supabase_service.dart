@@ -903,4 +903,42 @@ class SupabaseService {
 
     return uploadedUrls;
   }
+
+  Future<void> createReservation(Map<String, dynamic> reservationData) async {
+    try {
+      await _client.from('Reservation').insert(reservationData);
+    } catch (e) {
+      print('Error creating reservation: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<Hotel>> getPackageHotelOptions(String packageId) async {
+    try {
+      final response = await _client
+          .from('Package')
+          .select('''
+            PackageHotelOptions(
+              Price,
+              Hotel(
+              EntityID,
+              Facility!inner(*, Reservable!inner(*))
+              )
+            )
+            ''')
+          .eq('EntityID', packageId);
+
+      print('Response: $response');
+      if (response.isEmpty) {
+        return [];
+      }
+
+      return (response as List)
+          .map((json) => Hotel.fromMap(json['Hotel'] as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print('Error fetching package hotel options: $e');
+      return [];
+    }
+  }
 }

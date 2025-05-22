@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user.dart';
 
@@ -15,16 +14,7 @@ class AuthService {
       email: user.email ?? '',
       password: user.userMetadata?['password'] ?? '',
       mobileNumber: user.userMetadata?['mobileNumber'] ?? '',
-      address: user.userMetadata?['address'] ?? '',
-      gender: user.userMetadata?['gender'] ?? '',
-      dateOfBirth:
-          user.userMetadata?['dateOfBirth'] != null
-              ? DateTime.parse(user.userMetadata!['dateOfBirth'])
-              : DateTime.now(),
       username: user.userMetadata?['username'] ?? '',
-      profilePic: user.userMetadata?['profilePic'] ?? '',
-      isBlocked: user.userMetadata?['isBlocked'] ?? false,
-      isVerified: user.userMetadata?['isVerified'] ?? false,
       signedUpAt: DateTime.parse(user.createdAt),
     );
   }
@@ -41,11 +31,19 @@ class AuthService {
     String? username,
     String? profilePic,
   }) async {
+    if (email.isEmpty) {
+      throw Exception('Email is required for sign up');
+    }
+
     final response = await _client.auth.signUp(
       email: email,
       password: password,
-      phone: mobileNumber,
-      data: {'name': name, 'username': username, 'isVerified': false},
+      data: {
+        'name': name,
+        'username': username,
+        'isVerified': false,
+        'mobileNumber': mobileNumber,
+      },
     );
 
     if (response.user == null) {
@@ -58,14 +56,8 @@ class AuthService {
       email: email,
       password: password,
       mobileNumber: mobileNumber ?? '',
-      address: address ?? '',
-      gender: gender ?? '',
-      dateOfBirth: dateOfBirth ?? DateTime.now(),
       username: username ?? '',
-      profilePic: profilePic ?? '',
-      isBlocked: false,
-      isVerified: false,
-      signedUpAt: DateFormat('dd/MM/yyyy').parse(response.user!.createdAt),
+      signedUpAt: DateTime.parse(response.user!.createdAt),
     );
   }
 
@@ -88,15 +80,7 @@ class AuthService {
       name: response.user!.userMetadata?['name'] ?? '',
       email: response.user!.email ?? '',
       password: response.user!.userMetadata?['password'] ?? '',
-      mobileNumber: response.user!.userMetadata?['mobileNumber'] ?? '',
-      address: response.user!.userMetadata?['address'] ?? '',
-      gender: response.user!.userMetadata?['gender'] ?? '',
-      dateOfBirth: DateTime.parse(response.user!.userMetadata!['dateOfBirth']),
-      username: response.user!.userMetadata?['username'] ?? '',
-      profilePic: response.user!.userMetadata?['profilePic'] ?? '',
-      isBlocked: response.user!.userMetadata?['isBlocked'] ?? false,
-      isVerified: response.user!.userMetadata?['isVerified'] ?? false,
-      signedUpAt: DateFormat('dd/MM/yyyy').parse(response.user!.createdAt),
+      signedUpAt: DateTime.parse(response.user!.createdAt),
     );
   }
 
@@ -117,7 +101,6 @@ class AuthService {
     String? address,
     String? gender,
     DateTime? dateOfBirth,
-    String? username,
     String? profilePic,
   }) async {
     final user = _client.auth.currentUser;
@@ -126,10 +109,6 @@ class AuthService {
     final updates = {
       if (name != null) 'name': name,
       if (mobileNumber != null) 'mobileNumber': mobileNumber,
-      if (address != null) 'address': address,
-      if (gender != null) 'gender': gender,
-      if (dateOfBirth != null) 'dateOfBirth': dateOfBirth.toIso8601String(),
-      if (username != null) 'username': username,
       if (profilePic != null) 'profilePic': profilePic,
     };
 
@@ -146,15 +125,7 @@ class AuthService {
       name: response.user!.userMetadata?['name'] ?? '',
       email: response.user!.email ?? '',
       password: user.userMetadata?['password'] ?? '',
-      mobileNumber: response.user!.userMetadata?['mobileNumber'] ?? '',
-      address: response.user!.userMetadata?['address'] ?? '',
-      gender: response.user!.userMetadata?['gender'] ?? '',
-      dateOfBirth: DateTime.parse(response.user!.userMetadata!['dateOfBirth']),
-      username: response.user!.userMetadata?['username'] ?? '',
-      profilePic: response.user!.userMetadata?['profilePic'] ?? '',
-      isBlocked: response.user!.userMetadata?['isBlocked'] ?? false,
-      isVerified: response.user!.userMetadata?['isVerified'] ?? false,
-      signedUpAt: DateFormat('dd/MM/yyyy').parse(response.user!.createdAt),
+      signedUpAt: DateTime.parse(response.user!.createdAt),
     );
   }
 

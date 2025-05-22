@@ -7,28 +7,28 @@ class TravelUser {
   final String address;
   final String email;
   final String gender;
-  final DateTime dateOfBirth;
+  final DateTime? dateOfBirth;
   final String username;
   final String password;
   final String profilePic;
-  final DateTime signedUpAt;
+  final DateTime? signedUpAt;
   final bool isBlocked;
   final bool isVerified;
 
   TravelUser({
     required this.userID,
     required this.name,
-    required this.mobileNumber,
-    required this.address,
     required this.email,
-    required this.gender,
-    required this.dateOfBirth,
-    required this.username,
     required this.password,
-    required this.profilePic,
-    required this.signedUpAt,
-    required this.isBlocked,
-    required this.isVerified,
+    this.mobileNumber = '',
+    this.address = '',
+    this.gender = '',
+    this.dateOfBirth,
+    this.username = '',
+    this.profilePic = '',
+    this.signedUpAt,
+    this.isBlocked = false,
+    this.isVerified = false,
   });
 
   factory TravelUser.fromMap(Map<String, dynamic> map) {
@@ -39,15 +39,17 @@ class TravelUser {
       address: map['Address'] ?? '',
       email: map['Email'] ?? '',
       gender: map['Gender'] ?? '',
-      dateOfBirth: map['DateOfBirth'] != null 
-          ? DateTime.parse(map['DateOfBirth']) 
-          : DateTime.now(),
+      dateOfBirth:
+          map['DateOfBirth'] != null
+              ? DateTime.parse(map['DateOfBirth'])
+              : DateTime.now(),
       username: map['Username'] ?? '',
       password: map['Password'] ?? '',
       profilePic: map['ProfilePic'] ?? '',
-      signedUpAt: map['SignedUpAt'] != null 
-          ? DateTime.parse(map['SignedUpAt']) 
-          : DateTime.now(),
+      signedUpAt:
+          map['SignedUpAt'] != null
+              ? DateTime.parse(map['SignedUpAt'])
+              : DateTime.now(),
       isBlocked: map['IsBlocked'] ?? false,
       isVerified: map['IsVerfied'] ?? false,
     );
@@ -61,11 +63,11 @@ class TravelUser {
       'Address': address,
       'Email': email,
       'Gender': gender,
-      'DateOfBirth': DateFormat('dd/MM/yyyy').format(dateOfBirth),
+      'DateOfBirth': dateOfBirth,
       'Username': username,
       'Password': password,
       'ProfilePic': profilePic,
-      'SignedUpAt': DateFormat('dd/MM/yyyy').format(signedUpAt),
+      'SignedUpAt': signedUpAt,
       'IsBlocked': isBlocked,
       'IsVerfied': isVerified,
     };
