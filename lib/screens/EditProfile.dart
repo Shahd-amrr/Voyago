@@ -4,6 +4,8 @@ import '../database/auth_provider.dart';
 import '../database/supabase_service.dart';
 import 'package:intl/intl.dart';
 import '../models/user.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -16,6 +18,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _emailController;
+  late TextEditingController _usernameController;
+  late TextEditingController _mobileNumberController;
   late TextEditingController _addressController;
   late TextEditingController _genderController;
   late TextEditingController _dateOfBirthController;
@@ -30,6 +34,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.initState();
     _nameController = TextEditingController();
     _emailController = TextEditingController();
+    _usernameController = TextEditingController();
+    _mobileNumberController = TextEditingController();
     _addressController = TextEditingController();
     _genderController = TextEditingController();
     _dateOfBirthController = TextEditingController();
@@ -54,6 +60,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _nameController.text = userData.name;
         _emailController.text = userData.email;
         _addressController.text = userData.address;
+        _usernameController.text = userData.username;
+        _mobileNumberController.text = userData.mobileNumber;
         _genderController.text = userData.gender;
         _dateOfBirthController.text = DateFormat(
           'dd/MM/yyyy',
@@ -73,6 +81,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _usernameController.dispose();
+    _mobileNumberController.dispose();
     _addressController.dispose();
     _genderController.dispose();
     _dateOfBirthController.dispose();
@@ -94,13 +104,65 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _pickProfilePicture() async {
-    // TODO: Implement image picking and uploading to Supabase
-    // For now, we'll just show a message
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Profile picture upload will be implemented soon'),
-      ),
-    );
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+
+      if (image != null) {
+        setState(() {
+          _isLoading = true;
+        });
+
+        try {
+          // Upload the image to Supabase
+          final supabaseService = SupabaseService();
+          final imageUrl = await supabaseService.uploadProfilePicture(image.path);
+
+          // Update the UI with the new profile picture
+          setState(() {
+            _profilePicUrl = imageUrl;
+          });
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Profile picture updated successfully'),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        } catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Failed to upload profile picture: ${e.toString()}'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        } finally {
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+            });
+          }
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to pick image: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _updateProfile() async {
@@ -112,16 +174,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     });
 
     try {
-      final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      await authProvider.updateProfile(
+      final updatedUser = TravelUser(
+        userID: '',
         name: _nameController.text,
+        email: _emailController.text,
+        password: "",
+        mobileNumber: '+1234567890',
         address: _addressController.text,
         gender: _genderController.text,
         dateOfBirth: DateFormat(
           'dd/MM/yyyy',
         ).parse(_dateOfBirthController.text),
-        profilePic: _profilePicUrl,
+        profilePic: _profilePicUrl ?? '',
+        isBlocked: false,
+        isVerified: true,
       );
+
+      await _supabaseService.updateUserData(updatedUser);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -262,24 +331,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
+                      controller: _usernameController,
+                      label: 'Username',
+                      keyboardType: TextInputType.name,
+                      enabled: false, // Username cannot be changed
+                    ),
+                    const SizedBox(height: 16),
+                    _buildTextField(
+                      controller: _mobileNumberController,
+                      label: 'Mobile Number',
+                      keyboardType: TextInputType.phone,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildTextField(
                       controller: _addressController,
                       label: 'Address',
-                      validator:
-                          (val) => val?.isEmpty ?? true ? 'Required' : null,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
                       controller: _genderController,
                       label: 'Gender',
-                      validator:
-                          (val) => val?.isEmpty ?? true ? 'Required' : null,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
                       controller: _dateOfBirthController,
                       label: 'Date of Birth',
-                      validator:
-                          (val) => val?.isEmpty ?? true ? 'Required' : null,
                       readOnly: true,
                       onTap: _selectDate,
                     ),

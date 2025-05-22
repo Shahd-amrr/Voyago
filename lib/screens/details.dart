@@ -11,13 +11,13 @@ import '../models/package.dart';
 import '../models/review.dart';
 import '../models/hotel.dart';
 import '../models/RentalProperty.dart';
+import '../models/user.dart';
 import '../cards/packageCard.dart';
 import '../cards/reviewCard.dart';
 import '../theme.dart';
 import '../database/supabase_service.dart';
 import 'package:uuid/uuid.dart';
 import 'dart:io';
-import 'package:path/path.dart' as path;
 import 'package:url_launcher/url_launcher.dart';
 
 class DetailScreen extends StatefulWidget {
@@ -251,9 +251,12 @@ class _DetailScreenState extends State<DetailScreen> {
     });
   }
 
-  Widget _buildCommentInput() {
+  Future<Widget> _buildCommentInput() async {
     final authProvider = Provider.of<AuthProvider>(context);
-
+    TravelUser? user;
+    if (authProvider.isAuthenticated) {
+      user = await SupabaseService().getUserData(authProvider.user!.userID);
+    }
     if (!authProvider.isAuthenticated) {
       return Container(
         alignment: Alignment.center,
@@ -289,7 +292,7 @@ class _DetailScreenState extends State<DetailScreen> {
           children: List.generate(5, (index) {
             return IconButton(
               icon: Icon(
-                index < (_rating ?? 0) ? Icons.star : Icons.star_border,
+                index < _rating ? Icons.star : Icons.star_border,
                 color: Colors.amber,
                 size: 32,
               ),
@@ -310,8 +313,9 @@ class _DetailScreenState extends State<DetailScreen> {
               child: CircleAvatar(
                 radius: 20,
                 backgroundImage: NetworkImage(
-                  authProvider.user?.profilePic ??
-                      'https://example.com/default_avatar.jpg',
+                  user != null
+                      ? user.profilePic
+                      : 'https://static.vecteezy.com/system/resources/previews/005/544/718/non_2x/profile-icon-design-free-vector.jpg',
                 ),
               ),
             ),
@@ -419,42 +423,77 @@ class _DetailScreenState extends State<DetailScreen> {
 
     try {
       final supabaseService = SupabaseService();
+      final reviewId = const Uuid().v4();
       List<String> uploadedImageUrls = [];
 
-      // Upload images if any
-      if (_selectedImages.isNotEmpty) {
-        uploadedImageUrls = await supabaseService.uploadReviewImages(
-          _selectedImages,
-        );
-      }
-
+      // First create the review
       final review = Review(
-        reviewID: const Uuid().v4(),
+        reviewID: reviewId,
         entityID: widget.itemID,
         userID: authProvider.user!.userID,
-        rating: _rating, // You might want to add a rating selector
+        rating: _rating,
         reviewText: _commentController.text,
-        imagesUrl: uploadedImageUrls,
+        imagesUrl: [], // Start with empty images
         date: DateTime.now(),
       );
 
+      // Add the review first
       await supabaseService.addReview(review);
+
+      // Then upload images if any
+      if (_selectedImages.isNotEmpty) {
+        try {
+          // Show upload progress
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Uploading images...'),
+              duration: Duration(seconds: 1),
+            ),
+          );
+
+          // Upload images
+          uploadedImageUrls = await supabaseService.uploadReviewImages(
+            _selectedImages,
+            reviewId,
+            widget.itemID,
+          );
+
+          // Update the review with the image URLs
+          review.imagesUrl = uploadedImageUrls;
+        } catch (e) {
+          print('Error uploading images: $e');
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Failed to upload images: ${e.toString()}'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          // Continue even if image upload fails
+        }
+      }
 
       if (mounted) {
         setState(() {
           _commentController.clear();
           _selectedImages.clear();
+          _rating = 0;
         });
         _loadItemDetails(); // Reload to get updated reviews
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Review added successfully')),
+          const SnackBar(
+            content: Text('Review added successfully'),
+            backgroundColor: Colors.green,
+          ),
         );
       }
     } catch (e) {
       print('Error submitting review: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to submit review')),
+          SnackBar(
+            content: Text('Failed to submit review: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -496,12 +535,41 @@ class _DetailScreenState extends State<DetailScreen> {
       return;
     }
 
-    final Uri url = Uri.parse(link);
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+    try {
+      // Check if the link is a file URI and handle it properly
+      if (link.startsWith('file:')) {
+        // For file URIs, we need to handle them differently
+        final file = File(link.replaceFirst('file://', ''));
+        if (await file.exists()) {
+          // Handle file opening logic here if needed
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Local files cannot be opened directly'),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('File not found')));
+        }
+        return;
+      }
+
+      // For web URLs, use the standard approach
+      final Uri url = Uri.parse(link);
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Could not open link')));
+        }
+      }
+    } catch (e) {
+      print('Error opening link: $e');
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Could not open link')));
+        ).showSnackBar(SnackBar(content: Text('Invalid link format: $link')));
       }
     }
   }
@@ -680,7 +748,7 @@ class _DetailScreenState extends State<DetailScreen> {
       child: ElevatedButton(
         onPressed: () {
           /* Booking logic */
-          context.push('/booking/${item.id}/${item.runtimeType}');
+          context.go('/booking/${item.id}/${item.runtimeType}');
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.Plum,
@@ -900,7 +968,7 @@ class _DetailScreenState extends State<DetailScreen> {
     if (items.isEmpty) {
       return const SizedBox.shrink(); // Return empty widget if no items
     }
-    
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -937,7 +1005,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     top: item.top,
                     buttom: item.buttom,
                     onTap: () {
-                      context.push('/details/${item.id}');
+                      context.push('/details/${item.id}/${item.runtimeType}');
                     },
                   );
                 } else if (item is Hotel) {
@@ -997,7 +1065,15 @@ class _DetailScreenState extends State<DetailScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            _buildCommentInput(),
+            FutureBuilder<Widget>(
+              future: _buildCommentInput(),
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  return snapshot.data!;
+                }
+                return const CircularProgressIndicator();
+              },
+            ),
             const SizedBox(height: 16),
             _buildReviewsList(item),
           ],

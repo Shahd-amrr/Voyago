@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../models/package.dart';
 import '../cards/suggestionCard.dart';
-import '../database/dummyData.dart';
 import '../theme.dart';
 
 // Example tab content
@@ -32,8 +32,19 @@ class HotDeals extends StatelessWidget {
     final textColor = Theme.of(context).textTheme.bodyMedium!.color;
     final bgColor = Theme.of(context).scaffoldBackgroundColor;
     final primaryColor = Theme.of(context).colorScheme.primary;
-    final suggestionDeal = DummyData.dummyPackages.firstWhere(
-      (package) => package.id == "p3",
+    final suggestionDeal = Package(
+      id: "",
+      mainImage: "",
+      price: 500,
+      city: "",
+      country: "",
+      days: 5,
+      nights: 5,
+      hotelOptions: [],
+      startDate: DateTime.now(),
+      endDate: DateTime.now(),
+      destinationCity: '',
+      destinationCountry: "",
     );
 
     // Add some spacing before content

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../theme.dart';
+import '../models/detailItem.dart';
 import '../models/package.dart';
 import '../models/hotel.dart';
 import '../models/RentalProperty.dart';
@@ -9,7 +10,6 @@ import '../models/user.dart';
 import '../cards/packageCard.dart';
 import '../cards/hotelCard.dart';
 import '../cards/propertyCard.dart';
-import '../database/dummyData.dart';
 import '../database/auth_provider.dart';
 import '../database/supabase_service.dart';
 
@@ -23,6 +23,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final SupabaseService _supabaseService = SupabaseService();
   TravelUser? _userData;
+  List<DetailItem> _recentTrips = [];
   bool _isLoading = true;
   String? _error;
 
@@ -45,8 +46,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
 
       final userData = await _supabaseService.getUserData(userId);
+      final recentTrips = await _supabaseService.getRecentTrips(userId);
+
       setState(() {
         _userData = userData;
+        _recentTrips = recentTrips;
         _isLoading = false;
       });
     } catch (e) {
@@ -59,9 +63,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Dummy data for demonstration
-    final recentTrips = DummyData.dummyPackages.take(2).toList();
-
     if (_isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -227,54 +228,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    ...recentTrips.map(
-                      (trip) => Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: Builder(
-                          builder: (context) {
-                            if (trip is Package) {
-                              return PackageCard(
-                                id: trip.id,
-                                image: trip.mainImage,
-                                title: trip.middle,
-                                top: trip.top,
-                                buttom: trip.buttom,
-                                onTap: () {
-                                  context.push('/details/${trip.id}/Package');
-                                },
-                              );
-                            } else if (trip is Hotel) {
-                              return HotelCard(
-                                id: trip.id,
-                                image: trip.mainImage,
-                                title: trip.name,
-                                subTitle: trip.address,
-                                rating: trip.rating,
-                                onTap: () {
-                                  context.push('/details/${trip.id}/Hotel');
-                                },
-                              );
-                            } else if (trip is Property) {
-                              return PropertyCard(
-                                id: trip.id,
-                                mainImage: trip.mainImage,
-                                name: trip.name,
-                                locationLink: (trip as Property).locationLink,
-                                price: trip.price,
-                                bathrooms: (trip as Property).bathrooms,
-                                bedrooms: (trip as Property).bedrooms,
-                                sleeps: (trip as Property).sleeps,
-                                rating: trip.rating,
-                                onTap: () {
-                                  context.push('/details/${trip.id}/Property');
-                                },
-                              );
-                            }
-                            return const SizedBox.shrink();
-                          },
+                    if (_recentTrips.isEmpty)
+                      const Center(
+                        child: Text(
+                          'No recent trips found',
+                          style: TextStyle(color: Colors.grey, fontSize: 16),
+                        ),
+                      )
+                    else
+                      ..._recentTrips.map(
+                        (trip) => Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Builder(
+                            builder: (context) {
+                              if (trip is Package) {
+                                return PackageCard(
+                                  id: trip.id,
+                                  image: trip.mainImage,
+                                  title: trip.middle,
+                                  top: trip.top,
+                                  buttom: trip.buttom,
+                                  onTap: () {
+                                    context.push('/details/${trip.id}/Package');
+                                  },
+                                );
+                              } else if (trip is Hotel) {
+                                return HotelCard(
+                                  id: trip.id,
+                                  image: trip.mainImage,
+                                  title: trip.name,
+                                  subTitle: trip.address,
+                                  rating: trip.rating,
+                                  onTap: () {
+                                    context.push('/details/${trip.id}/Hotel');
+                                  },
+                                );
+                              } else if (trip is Property) {
+                                return PropertyCard(
+                                  id: trip.id,
+                                  mainImage: trip.mainImage,
+                                  name: trip.name,
+                                  locationLink: trip.locationLink,
+                                  price: trip.price,
+                                  bathrooms: trip.bathrooms,
+                                  bedrooms: trip.bedrooms,
+                                  sleeps: trip.sleeps,
+                                  rating: trip.rating,
+                                  onTap: () {
+                                    context.push(
+                                      '/details/${trip.id}/Property',
+                                    );
+                                  },
+                                );
+                              }
+                              return const SizedBox.shrink();
+                            },
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -307,14 +318,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
+                      children: [
                         Text(
-                          'Trips completed: 2',
-                          style: TextStyle(fontSize: 16),
+                          'Trips completed: ${_recentTrips.length}',
+                          style: const TextStyle(fontSize: 16),
                         ),
                         Text(
-                          'Trips completed: 2',
-                          style: TextStyle(fontSize: 16),
+                          'Points earned: ${_recentTrips.length * 100}',
+                          style: const TextStyle(fontSize: 16),
                         ),
                       ],
                     ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:go_router/go_router.dart';
 import '../database/auth_provider.dart';
+import 'package:go_router/go_router.dart';
 
 class PasswordSecurityScreen extends StatefulWidget {
   const PasswordSecurityScreen({super.key});
@@ -15,6 +15,7 @@ class _PasswordSecurityScreenState extends State<PasswordSecurityScreen> {
   String _currentPassword = '';
   String _password = '';
   String _rePassword = '';
+  bool _obscureCurrentPassword = true;
   bool _obscurePassword = true;
   bool _obscureRePassword = true;
 
@@ -53,10 +54,47 @@ class _PasswordSecurityScreenState extends State<PasswordSecurityScreen> {
                 key: _formKey,
                 child: Column(
                   children: [
+                    // Current Password
+                    TextFormField(
+                      obscureText: _obscureCurrentPassword,
+                      decoration: InputDecoration(
+                        labelText: 'Current Password',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Colors.purple),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Colors.purple),
+                        ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscureCurrentPassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            color: Colors.purple,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureCurrentPassword =
+                                  !_obscureCurrentPassword;
+                            });
+                          },
+                        ),
+                      ),
+                      onChanged: (val) => _currentPassword = val,
+                      validator:
+                          (val) =>
+                              val != null && val.isNotEmpty
+                                  ? null
+                                  : 'Enter your current password',
+                    ),
+                    const SizedBox(height: 24),
+                    // New Password
                     TextFormField(
                       obscureText: _obscurePassword,
                       decoration: InputDecoration(
-                        labelText: 'Password',
+                        labelText: 'New Password',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(color: Colors.purple),
@@ -82,15 +120,16 @@ class _PasswordSecurityScreenState extends State<PasswordSecurityScreen> {
                       onChanged: (val) => _password = val,
                       validator:
                           (val) =>
-                              val != null && val.length >= 12
+                              val != null && val.length >= 8
                                   ? null
                                   : 'Password too short',
                     ),
                     const SizedBox(height: 24),
+                    // Re-enter New Password
                     TextFormField(
                       obscureText: _obscureRePassword,
                       decoration: InputDecoration(
-                        labelText: 'Re-Enter Password',
+                        labelText: 'Re-Enter New Password',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(color: Colors.purple),

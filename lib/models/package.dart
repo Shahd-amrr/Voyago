@@ -10,6 +10,8 @@ class Package extends DetailItem {
   final DateTime startDate;
   final DateTime endDate;
   final String status;
+  final String destinationCity;
+  final String destinationCountry;
 
   Package({
     required super.id,
@@ -22,6 +24,8 @@ class Package extends DetailItem {
     required this.hotelOptions,
     required this.startDate,
     required this.endDate,
+    required this.destinationCity,
+    required this.destinationCountry,
     super.name,
     super.description,
     super.mobileNumber,
@@ -31,6 +35,7 @@ class Package extends DetailItem {
     super.imagesUrl,
     super.reviews,
     super.amenities,
+
     this.placesToVisit = const [],
     this.status = "Active",
   });
@@ -68,6 +73,8 @@ class Package extends DetailItem {
                 ? m['endDate']
                 : DateTime.tryParse(m['endDate'] ?? '') ?? DateTime.now(),
         status: m['status'] ?? 'Active',
+        destinationCity: m['destinationCity'] ?? '',
+        destinationCountry: m['destinationCountry'] ?? '',
       ),
     );
   }
@@ -95,4 +102,6 @@ class Package extends DetailItem {
   String get middle => "$country";
 
   String get buttom => duration;
+
+  String get destination => "$destinationCity, $destinationCountry";
 }

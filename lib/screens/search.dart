@@ -139,9 +139,13 @@ class _SearchScreenState extends State<SearchScreen> {
             final nameMatch = package.name.toLowerCase().contains(
               _searchQuery.toLowerCase(),
             );
-            final addressMatch = package.address.toLowerCase().contains(
-              _searchQuery.toLowerCase(),
-            );
+            final addressMatch =
+                package.address.toLowerCase().contains(
+                  _searchQuery.toLowerCase(),
+                ) ||
+                package.destination.toLowerCase().contains(
+                  _searchQuery.toLowerCase(),
+                );
             if (!nameMatch && !addressMatch) {
               return false;
             }

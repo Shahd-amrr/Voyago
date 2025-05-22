@@ -90,7 +90,7 @@ abstract class DetailItem {
           '',
       'isAvailable': map['IsAvailable'] ?? true,
       'imagesUrl':
-          (map['Images'] as List<dynamic>? ?? [])
+          (map['Reservable']?['Images'] as List<dynamic>? ?? [])
               .map((e) => e['ImageURL'] as String)
               .toList(),
       'reviews':
@@ -101,13 +101,16 @@ abstract class DetailItem {
               .toList(),
       'amenities':
           (map['Amenities'] as List<dynamic>? ?? [])
-              .map((e) => e as String)
+              .map((e) => e['AmenityName'] as String)
               .toList(),
       'starsNumber': map['Hotel']?['StarsNumber'] ?? 0,
       'bedrooms': map['Rentals']?['Bedrooms'] ?? 0,
       'sleeps': map['Rentals']?['Sleeps'] ?? 0,
       'bathrooms': map['Rentals']?['Bathrooms'] ?? 0,
       'securityDeposit': (map['Rentals']?['SecurityDeposit'] ?? 0.0).toDouble(),
+      'destinationCity': map['DestinationCity']?['CityName'] ?? '',
+      'destinationCountry':
+          map['DestinationCity']?['Country']?['CountryName'] ?? '',
     });
     return item;
   }

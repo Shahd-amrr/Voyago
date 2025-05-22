@@ -92,7 +92,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                   content: Text('Password reset email sent!'),
                                 ),
                               );
-                              context.push('/newPassword');
+                              context.pop();
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text(authProvider.error!)),

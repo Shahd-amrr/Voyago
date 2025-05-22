@@ -97,7 +97,7 @@ class _BookingScreenState extends State<BookingScreen> {
 
     if (widget.type == 'Package') {
       if (_hotelOptions.isEmpty) {
-        return _item!.price * _rooms * days;
+        return _item!.price * _rooms;
       }
       final basePrice = _hotelOptions[_selectedHotelIndex].price;
       return basePrice * _rooms * days;

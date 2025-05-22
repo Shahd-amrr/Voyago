@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user.dart';
+import '../models/detailItem.dart';
 import '../models/hotel.dart';
 import '../models/package.dart';
 import '../models/RentalProperty.dart';
@@ -25,7 +26,7 @@ class SupabaseService {
           *, 
           Provider(ProviderName),
           Hotel!inner(*), 
-          Reservable!inner(*, Images(*), City(*, Country(*)), Reviews:Review(*) ),
+          Reservable!inner(*, Images(*), City(*, Country(*)), Reviews:Review(*, Images(*)) ),
           Amenities:Amenity(*)
         ''')
         .eq('IsAvailable', true);
@@ -36,10 +37,11 @@ class SupabaseService {
         .from('Package')
         .select('''
           *, 
-          Reservable(*, Images(*), City(*, Country(*)), Reviews:Review(*) ), 
+          Reservable(*, Images(*), City(*, Country(*)), Reviews:Review(*, Images(*)) ), 
           PackageHotelOptions(*), 
           PlaceToVisitPackage(*),
-          TourismCompany(*)
+          TourismCompany(*),
+          destinationCity:City(*, Country(*))
         ''')
         .eq('Status', 'Active');
   }
@@ -51,7 +53,7 @@ class SupabaseService {
           *, 
           Provider(ProviderName),
           Rentals!inner(*), 
-          Reservable(*, Images(*), City(*, Country(*)), Reviews:Review(*) ),
+          Reservable(*, Images(*), City(*, Country(*)), Reviews:Review(*, Images(*)) ),
           Amenities:Amenity(*)
           ''')
         .eq('IsAvailable', true);
@@ -302,20 +304,41 @@ class SupabaseService {
   }
 
   Future<void> addReview(Review review) async {
-    final reviewId = const Uuid().v4();
     final now = DateTime.now().toUtc().toIso8601String();
 
-    final reviewData = {
-      'ReviewID': reviewId,
-      'UserID': review.userID,
-      'EntityID': review.entityID,
-      'ReviewText': review.reviewText,
-      'Rating': review.rating,
-      'Date': now,
-      'Images': review.imagesUrl.map((url) => {'ImageURL': url}).toList(),
-    };
+    try {
+      // Step 1: Insert into Review
+      final reviewData = {
+        'ReviewID': review.reviewID,
+        'UserID': review.userID,
+        'EntityID': review.entityID,
+        'ReviewText': review.reviewText,
+        'Rating': review.rating,
+        'Date': now,
+      };
 
-    await _client.from('Review').insert(reviewData);
+      await _client.from('Review').insert(reviewData);
+
+      // Step 2: Insert related Images (if any)
+      if (review.imagesUrl.isNotEmpty) {
+        final imageDataList =
+            review.imagesUrl
+                .map(
+                  (url) => {
+                    'ImageID': const Uuid().v4(),
+                    'EntityID': review.entityID,
+                    'ImageURL': url,
+                    'ReviewID': review.reviewID,
+                  },
+                )
+                .toList();
+
+        await _client.from('Images').insert(imageDataList);
+      }
+    } catch (e) {
+      print('Error in addReview: $e');
+      rethrow;
+    }
   }
 
   Future<List<Country>> getCountries() async {
@@ -534,6 +557,28 @@ class SupabaseService {
       );
     } catch (e) {
       print('Error fetching user data: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> updateUserData(TravelUser user) async {
+    try {
+      await _client
+          .from('User')
+          .update({
+            'Name': user.name,
+            'MobileNumber': user.mobileNumber,
+            'Address': user.address,
+            'Gender': user.gender,
+            'DateOfBirth': user.dateOfBirth!.toIso8601String(),
+            'Username': user.username,
+            'ProfilePic': user.profilePic,
+            'IsBlocked': user.isBlocked,
+            'IsVerified': user.isVerified,
+          })
+          .eq('UserID', user.userID);
+    } catch (e) {
+      print('Error updating user data: $e');
       rethrow;
     }
   }
@@ -882,26 +927,62 @@ class SupabaseService {
     }
   }
 
-  Future<List<String>> uploadReviewImages(List<String> imagePaths) async {
-    List<String> uploadedUrls = [];
+  Future<List<String>> uploadReviewImages(
+    List<String> imagePaths,
+    String reviewId,
+    String entityId,
+  ) async {
+    try {
+      // Check if user is authenticated
+      final user = _client.auth.currentUser;
+      if (user == null) {
+        throw Exception('User must be authenticated to upload images');
+      }
 
-    for (String imagePath in imagePaths) {
-      final file = File(imagePath);
-      final fileName =
-          '${DateTime.now().millisecondsSinceEpoch}_${path.basename(imagePath)}';
-      final fileExt = path.extension(imagePath);
-      final filePath = 'reviews/$fileName$fileExt';
+      print('Current user ID: ${user.id}'); // Debug log
+      final List<String> uploadedUrls = [];
 
-      // Upload to Supabase Storage
-      await _client.storage.from('reviews').upload(filePath, file);
+      for (final imagePath in imagePaths) {
+        try {
+          final file = File(imagePath);
+          // Use a simpler path structure
+          final fileName =
+              'review_${const Uuid().v4()}${path.extension(imagePath)}';
 
-      // Get public URL
-      final imageUrl = _client.storage.from('reviews').getPublicUrl(filePath);
+          // Upload file to Supabase storage
+          await _client.storage.from('reviews').upload(fileName, file);
 
-      uploadedUrls.add(imageUrl);
+          // Get public URL for the uploaded file
+          final publicUrl = _client.storage
+              .from('reviews')
+              .getPublicUrl(fileName);
+
+          // Store the image URL in the Images table
+          final imageData = {
+            'ImageID': const Uuid().v4(),
+            'ReviewID': reviewId,
+            'ImageURL': publicUrl,
+          };
+
+          await _client.from('Images').insert(imageData);
+
+          uploadedUrls.add(publicUrl);
+        } catch (e) {
+          print('Error processing individual image: $e');
+          rethrow;
+        }
+      }
+
+      return uploadedUrls;
+    } on StorageException catch (e) {
+      print('Storage error uploading review images: ${e.message}');
+      print('Storage error details: ${e.toString()}');
+      throw Exception('Failed to upload images: ${e.message}');
+    } catch (e) {
+      print('Error uploading review images: $e');
+      print('Error details: ${e.toString()}');
+      throw Exception('Failed to upload images: $e');
     }
-
-    return uploadedUrls;
   }
 
   Future<void> createReservation(Map<String, dynamic> reservationData) async {
@@ -939,6 +1020,79 @@ class SupabaseService {
     } catch (e) {
       print('Error fetching package hotel options: $e');
       return [];
+    }
+  }
+
+  Future<List<DetailItem>> getRecentTrips(String userId) async {
+    try {
+      final response = await _client
+          .from('Reservation')
+          .select('''
+            *,
+            Reservable!inner(
+              *,
+              Facility(*, Hotel(*), Rentals(*)),
+              Package(*),
+              Images(*),
+              City(*, Country(*)),
+              Reviews:Review(*)
+            )
+          ''')
+          .eq('UserID', userId)
+          .eq('Status', 'Completed')
+          .order('Date', ascending: false)
+          .limit(2);
+
+      return (response as List).map((reservation) {
+        final reservable = reservation['Reservable'];
+        final entityType = reservable['EntityTypeID'];
+
+        if (entityType == 'Package') {
+          return Package.fromMap(reservable);
+        } else if (entityType == 'Hotel') {
+          return Hotel.fromMap(reservable);
+        } else if (entityType == 'Property') {
+          return Property.fromMap(reservable);
+        }
+        throw Exception('Unknown entity type: $entityType');
+      }).toList();
+    } catch (e) {
+      print('Error fetching recent trips: $e');
+      return [];
+    }
+  }
+
+  Future<String> uploadProfilePicture(String imagePath) async {
+    try {
+      // Check if user is authenticated
+      final user = _client.auth.currentUser;
+      if (user == null) {
+        throw Exception('User must be authenticated to upload profile picture');
+      }
+
+      final file = File(imagePath);
+      final fileName = 'profile_${user.id}${path.extension(imagePath)}';
+
+      // Upload file to Supabase storage
+      await _client.storage.from('profilepic').upload(fileName, file);
+
+      // Get public URL for the uploaded file
+      final publicUrl = _client.storage
+          .from('profilepic')
+          .getPublicUrl(fileName);
+
+      // Update user's profile picture in the database
+      await _client.from('User').update({
+        'ProfilePic': publicUrl,
+      }).eq('UserID', user.id);
+
+      return publicUrl;
+    } on StorageException catch (e) {
+      print('Storage error uploading profile picture: ${e.message}');
+      throw Exception('Failed to upload profile picture: ${e.message}');
+    } catch (e) {
+      print('Error uploading profile picture: $e');
+      throw Exception('Failed to upload profile picture: $e');
     }
   }
 }

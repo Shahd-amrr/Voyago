@@ -6,6 +6,7 @@ import 'theme.dart';
 import 'database/supabase_config.dart';
 import 'database/auth_provider.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'services/deep_link_service.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -48,10 +49,30 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
-  final ThemeMode appThemeMode = ThemeMode.system;
-
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  DeepLinkService? _deepLinkService;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize deep link service after the first frame is rendered
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _deepLinkService = DeepLinkService(context);
+    });
+  }
+
+  @override
+  void dispose() {
+    _deepLinkService?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +82,7 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: lightTheme,
         darkTheme: darkTheme,
-        themeMode: appThemeMode,
+        themeMode: ThemeMode.system,
         routerConfig: router, // Using go_router configuration
       ),
     );

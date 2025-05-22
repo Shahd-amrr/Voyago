@@ -16,7 +16,6 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
   String _currentPassword = '';
   String _password = '';
   String _rePassword = '';
-  bool _obscureCurrentPassword = true;
   bool _obscurePassword = true;
   bool _obscureRePassword = true;
 
@@ -55,42 +54,6 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                 key: _formKey,
                 child: Column(
                   children: [
-                    // Current Password
-                    TextFormField(
-                      obscureText: _obscureCurrentPassword,
-                      decoration: InputDecoration(
-                        labelText: 'Current Password',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(color: Colors.purple),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(color: Colors.purple),
-                        ),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscureCurrentPassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                            color: Colors.purple,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              _obscureCurrentPassword =
-                                  !_obscureCurrentPassword;
-                            });
-                          },
-                        ),
-                      ),
-                      onChanged: (val) => _currentPassword = val,
-                      validator:
-                          (val) =>
-                              val != null && val.isNotEmpty
-                                  ? null
-                                  : 'Enter your current password',
-                    ),
-                    const SizedBox(height: 24),
                     // New Password
                     TextFormField(
                       obscureText: _obscurePassword,

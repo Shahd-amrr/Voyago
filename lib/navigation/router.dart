@@ -173,7 +173,7 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: '/passwordSecurity',
-      builder: (context, state) => NewPasswordScreen(),
+      builder: (context, state) => PasswordSecurityScreen(),
     ),
     GoRoute(
       path: '/preferences',
@@ -185,5 +185,12 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(path: '/settings', builder: (context, state) => SettingsScreen()),
     GoRoute(path: '/verify', builder: (context, state) => VerificationScreen()),
+    GoRoute(
+      path: '/verify-email',
+      builder: (context, state) {
+        final token = state.uri.queryParameters['token'];
+        return VerifyEmailScreen(token: token ?? '');
+      },
+    ),
   ],
 );

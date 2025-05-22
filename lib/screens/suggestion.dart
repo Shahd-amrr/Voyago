@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../cards/suggestionCard.dart';
-import '../database/dummyData.dart';
+import '../models/package.dart';
 
 class SuggestionScreen extends StatelessWidget {
   const SuggestionScreen({super.key});
@@ -10,7 +10,20 @@ class SuggestionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // In a real app, this would be fetched based on user preferences
     // For now, we'll create a mock similar package
-    final similarPackage = DummyData.dummyPackages[0]; // Example package
+    final similarPackage = Package(
+      id: "",
+      mainImage: "",
+      price: 500,
+      city: "",
+      country: "",
+      days: 5,
+      nights: 5,
+      hotelOptions: [],
+      startDate: DateTime.now(),
+      endDate: DateTime.now(),
+      destinationCity: '',
+      destinationCountry: "",
+    ); // Example package
 
     return Scaffold(
       backgroundColor: Colors.grey[100],
