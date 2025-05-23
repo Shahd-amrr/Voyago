@@ -19,17 +19,16 @@ class Review {
 
   factory Review.fromMap(Map<String, dynamic> map) {
     return Review(
-      reviewID: map['ReviewID'],
-      userID: map['UserID'],
-      entityID: map['EntityID'],
-      reviewText: map['ReviewText'],
-      rating: int.parse(map['Rating'].toString()),
+      reviewID: map['ReviewID'] ?? '',
+      userID: map['UserID'] ?? '',
+      entityID: map['EntityID'] ?? '',
+      reviewText: map['ReviewText'] ?? '',
+      rating: map['Rating'] ?? 0,
       date: DateTime.parse(map['Date']),
       imagesUrl:
           (map['Images'] as List<dynamic>? ?? [])
               .map((e) => e['ImageURL'] as String)
-              .toList() ??
-          [],
+              .toList(),
     );
   }
 
@@ -41,7 +40,7 @@ class Review {
       'ReviewText': reviewText,
       'Rating': rating,
       'Date': date.toIso8601String(),
-      'ImagesUrl': imagesUrl,
+      'ImagesURL': imagesUrl,
     };
   }
 

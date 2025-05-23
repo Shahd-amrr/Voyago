@@ -12,9 +12,9 @@ class Country {
 
   factory Country.fromMap(Map<String, dynamic> map) {
     return Country(
-      countryID: map['CountryID'],
-      countryName: map['CountryName'],
-      countryCode: map['CountryCode'],
+      countryID: map['CountryID'] ?? '',
+      countryName: map['CountryName'] ?? '',
+      countryCode: map['CountryCode'] ?? '',
     );
   }
 

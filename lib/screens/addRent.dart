@@ -161,8 +161,8 @@ class _AddRentScreenState extends State<AddRentScreen> {
                           imagesUrl: _imageUrl.isNotEmpty ? [_imageUrl] : [],
                           // Add other required fields and defaults as needed
                           mainImage: _imageUrl,
-                          city: '',
-                          country: '',
+                          //city: '',
+                          //country: '',
                           locationLink: '',
                           securityDeposit: 0,
                         );
@@ -177,7 +177,7 @@ class _AddRentScreenState extends State<AddRentScreen> {
                         ).pop(true); // Return to previous screen
                       }
                     },
-      child: Text(
+                    child: Text(
                       isEdit ? 'Save Changes' : 'Add Rent',
                       style: const TextStyle(fontSize: 18, color: Colors.white),
                     ),

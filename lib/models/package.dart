@@ -1,6 +1,8 @@
 import 'detailItem.dart';
 import 'review.dart';
 import 'package:intl/intl.dart';
+import 'city.dart';
+import 'country.dart';
 
 class Package extends DetailItem {
   final int days;
@@ -10,22 +12,22 @@ class Package extends DetailItem {
   final DateTime startDate;
   final DateTime endDate;
   final String status;
-  final String destinationCity;
-  final String destinationCountry;
+  final List<City>? destinationCity;
+  final List<Country>? destinationCountry;
 
   Package({
     required super.id,
     required super.mainImage,
     required super.price,
-    required super.city,
-    required super.country,
     required this.days,
     required this.nights,
     required this.hotelOptions,
     required this.startDate,
     required this.endDate,
-    required this.destinationCity,
-    required this.destinationCountry,
+    this.destinationCity,
+    this.destinationCountry,
+    super.city,
+    super.country,
     super.name,
     super.description,
     super.mobileNumber,
@@ -73,8 +75,8 @@ class Package extends DetailItem {
                 ? m['endDate']
                 : DateTime.tryParse(m['endDate'] ?? '') ?? DateTime.now(),
         status: m['status'] ?? 'Active',
-        destinationCity: m['destinationCity'] ?? '',
-        destinationCountry: m['destinationCountry'] ?? '',
+        destinationCity: m['destinationCities'] ?? '',
+        destinationCountry: m['destinationCountries'] ?? '',
       ),
     );
   }
@@ -99,7 +101,7 @@ class Package extends DetailItem {
 
   String get top => provider;
 
-  String get middle => "$country";
+  String get middle => "$name";
 
   String get buttom => duration;
 

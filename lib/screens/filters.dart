@@ -18,8 +18,8 @@ class _FiltersScreenState extends State<FiltersScreen> {
   final TextEditingController _maxPriceController = TextEditingController();
 
   // Travelers
-  late int _adults;
-  late int _children;
+  // late int _adults;
+  // late int _children;
 
   // Selected types
   List<String> _availableTypes = [];

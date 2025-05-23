@@ -13,13 +13,13 @@ class Property extends DetailItem {
     required super.mainImage,
     required super.name,
     required super.price,
-    required super.city,
-    required super.country,
     required this.locationLink,
     required this.bedrooms,
     required this.sleeps,
     required this.bathrooms,
     required this.securityDeposit,
+    super.city,
+    super.country,
     super.description,
     super.provider,
     super.weather,
@@ -46,7 +46,9 @@ class Property extends DetailItem {
         isAvailable: map['isAvailable'] ?? true,
         imagesUrl: List<String>.from(map['imagesUrl'] ?? []),
         reviews: List<Review>.from(
-          (map['reviews'] ?? []).map((review) => Review.fromMap(review)),
+          (map['reviews'] as List<dynamic>? ?? []).map((review) => 
+            review is Review ? review : Review.fromMap(review as Map<String, dynamic>)
+          )
         ),
         amenities: List<String>.from(map['amenities'] ?? []),
         bedrooms: map['bedrooms'] ?? 0,

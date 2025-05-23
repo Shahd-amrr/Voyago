@@ -15,7 +15,6 @@ class ReviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final supabaseService = SupabaseService();
-    print("ReviewCard: ${review.imagesUrl}");
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(

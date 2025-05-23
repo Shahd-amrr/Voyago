@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
-import '../database/supabase_service.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:intl/intl.dart';
 import '../models/detailItem.dart';
 import '../models/hotel.dart';
 import '../models/package.dart';
 import '../models/RentalProperty.dart';
-import 'package:provider/provider.dart';
+import '../models/currency.dart';
 import '../database/auth_provider.dart';
+import '../database/supabase_service.dart';
 
 class BookingScreen extends StatefulWidget {
   final String itemID;
@@ -20,6 +23,8 @@ class BookingScreen extends StatefulWidget {
 }
 
 class _BookingScreenState extends State<BookingScreen> {
+  Currency? _userCurrency;
+
   final SupabaseService _supabaseService = SupabaseService();
 
   // Calendar state
@@ -49,6 +54,25 @@ class _BookingScreenState extends State<BookingScreen> {
       _isLoading = true;
       _error = null;
     });
+
+    Future<Currency?> _getCurrency(BuildContext context) async {
+      final supabaseService = SupabaseService();
+      final prefs = await SharedPreferences.getInstance();
+      final userId =
+          Provider.of<AuthProvider>(context, listen: false).user?.userID;
+
+      if (userId != null) {
+        return await supabaseService.getUserCurrency(userId);
+      } else {
+        final currencies = await supabaseService.getCurrencies();
+        return currencies.firstWhere(
+          (c) => c.currencyID == prefs.getString('CurrencyID'),
+          orElse: () => currencies.first,
+        );
+      }
+    }
+
+    _userCurrency = await _getCurrency(context);
 
     try {
       DetailItem? item;
@@ -114,15 +138,26 @@ class _BookingScreenState extends State<BookingScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please sign in to make a reservation')),
       );
+      context.push('/profile');
       return;
     }
 
     setState(() => _isLoading = true);
 
+    print(
+      "Creating reservation with data: ${(_item! as Package).destinationCity!.map((city) => city.cityName).join(', ')}",
+    );
+
     try {
       final reservationData = {
         'UserID': authProvider.user!.userID,
         'EntityID': widget.itemID,
+        'From': _item!.city,
+        'To':
+            widget.type == "Package"
+                ? (_item! as Package).destinationCity
+                : _item!.city,
+        'EntityTypeID': widget.type,
         'StartDate': _checkInDate.toIso8601String(),
         'EndDate': _checkOutDate?.toIso8601String(),
         'Status': 'Pending',
@@ -130,16 +165,23 @@ class _BookingScreenState extends State<BookingScreen> {
         'Adults': _adults,
         'Children': _children,
         'Date': DateTime.now().toIso8601String(),
+        'TotalPrice': _totalPrice,
+        'CurrencyID': _userCurrency?.currencyID,
       };
 
-      if (widget.type == 'Package') {
-        reservationData['HotelID'] = _hotelOptions[_selectedHotelIndex].id;
-      }
-
-      await _supabaseService.createReservation(reservationData);
-
       if (mounted) {
-        context.push('/confirmation/${widget.itemID}/${widget.type}');
+        context.push(
+          '/confirmation/${widget.itemID}',
+          extra: {
+            'reservation': reservationData,
+            'extra': {
+              if (_item is Package)
+                'hotel': _hotelOptions[_selectedHotelIndex].name,
+              'name': _item!.name,
+              'provider': _item!.provider,
+            },
+          },
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -181,6 +223,7 @@ class _BookingScreenState extends State<BookingScreen> {
     if (_item == null) {
       return const Scaffold(body: Center(child: Text('Item not found')));
     }
+    final supabaseService = SupabaseService();
 
     return Scaffold(
       backgroundColor: Colors.grey[100],
@@ -199,7 +242,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 28),
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => context.pop(),
                   ),
                 ],
               ),
@@ -352,7 +395,7 @@ class _BookingScreenState extends State<BookingScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '\$${hotel.price.toStringAsFixed(2)}/night',
+                                  '${NumberFormat.decimalPattern().format(supabaseService.convertPrice(hotel.price, _userCurrency?.currencyCode ?? ''))} ${_userCurrency?.currencySymbol ?? "E"}/night',
                                   style: TextStyle(
                                     color: Colors.grey[600],
                                     fontSize: 14,
@@ -407,7 +450,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   ),
                   const Spacer(),
                   Text(
-                    '\$${_totalPrice.toStringAsFixed(2)}',
+                    '${NumberFormat.decimalPattern().format(supabaseService.convertPrice(_totalPrice, _userCurrency?.currencyCode ?? ''))} ${_userCurrency?.currencySymbol ?? "E"}',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,

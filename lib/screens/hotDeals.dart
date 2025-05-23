@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../models/city.dart';
+import '../models/country.dart';
 import '../models/package.dart';
 import '../cards/suggestionCard.dart';
 import '../theme.dart';
+import '../database/auth_provider.dart';
 
 // Example tab content
 class HotDeals extends StatelessWidget {
@@ -32,19 +36,35 @@ class HotDeals extends StatelessWidget {
     final textColor = Theme.of(context).textTheme.bodyMedium!.color;
     final bgColor = Theme.of(context).scaffoldBackgroundColor;
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final isAuthenticated = Provider.of<AuthProvider>(context).isAuthenticated;
+
     final suggestionDeal = Package(
-      id: "",
-      mainImage: "",
+      id: "sample-id",
+      mainImage: "https://example.com/image.jpg",
+      name: "Sample Package",
       price: 500,
-      city: "",
-      country: "",
       days: 5,
       nights: 5,
-      hotelOptions: [],
+      description: "Sample description",
+      hotelOptions: const [],
       startDate: DateTime.now(),
       endDate: DateTime.now(),
-      destinationCity: '',
-      destinationCountry: "",
+      city: City(
+        cityCode: "sc",
+        cityID: "city-1",
+        cityName: "Sample City",
+        countryID: "country-1",
+      ),
+      country: Country(
+        countryID: "country-1",
+        countryName: "Sample Country",
+        countryCode: "SC",
+      ),
+      placesToVisit: const [],
+      provider: "Sample Provider",
+      reviews: const [],
+      amenities: const [],
+      imagesUrl: const [],
     );
 
     // Add some spacing before content
@@ -61,7 +81,8 @@ class HotDeals extends StatelessWidget {
             type: "Package",
             image: suggestionDeal.mainImage,
             title: suggestionDeal.name,
-            subTitle: suggestionDeal.address,
+            subTitle:
+                "${suggestionDeal.city?.cityName ?? 'Unknown City'}, ${suggestionDeal.country?.countryName ?? 'Unknown Country'}",
           ),
           const SizedBox(height: 32),
 
@@ -96,7 +117,11 @@ class HotDeals extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8.0),
             child: ElevatedButton(
               onPressed: () {
-                context.push('/customize');
+                if (isAuthenticated) {
+                  context.push('/customize');
+                } else {
+                  context.push('/profile');
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.Plum,

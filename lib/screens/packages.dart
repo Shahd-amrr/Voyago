@@ -45,8 +45,8 @@ class _PackagesScreenState extends State<PackagesScreen> {
               (context, index) => PackageCard(
                 id: packages[index].id,
                 image: packages[index].mainImage,
-                title: packages[index].name,
-                top: packages[index].provider,
+                title: packages[index].middle,
+                top: packages[index].top,
                 buttom: packages[index].duration,
                 onTap: () {
                   context.push('/details/${packages[index].id}/Package');

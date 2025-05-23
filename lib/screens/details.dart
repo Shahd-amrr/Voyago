@@ -20,6 +20,20 @@ import 'package:uuid/uuid.dart';
 import 'dart:io';
 import 'package:url_launcher/url_launcher.dart';
 
+class DetailScreenNotifier extends ChangeNotifier {
+  String? _currentId;
+  String? _currentType;
+
+  String? get currentId => _currentId;
+  String? get currentType => _currentType;
+
+  void updateDetails(String id, String type) {
+    _currentId = id;
+    _currentType = type;
+    notifyListeners();
+  }
+}
+
 class DetailScreen extends StatefulWidget {
   final String itemID;
   final String type;
@@ -39,12 +53,42 @@ class _DetailScreenState extends State<DetailScreen> {
   List<DetailItem> _similarItems = [];
   bool _isFavorite = false;
   int _rating = 0;
+  bool _isInitialized = false;
 
   @override
   void initState() {
     super.initState();
     _loadItemDetails();
     _checkFavoriteStatus();
+    _isInitialized = true;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final notifier = Provider.of<DetailScreenNotifier>(context);
+    final String? currentId = notifier.currentId;
+    final String? currentType = notifier.currentType;
+
+    // Only run after initial setup
+    // If ID or type changed, reload data
+    if (_isInitialized &&
+        (currentId != widget.itemID || currentType != widget.type)) {
+      _loadItemDetails();
+      _checkFavoriteStatus();
+      notifier.updateDetails(widget.itemID, widget.type); // optional
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant DetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.itemID != widget.itemID || oldWidget.type != widget.type) {
+      _loadItemDetails();
+      _checkFavoriteStatus();
+    }
   }
 
   Future<void> _loadItemDetails() async {
@@ -59,16 +103,21 @@ class _DetailScreenState extends State<DetailScreen> {
           item = await supabaseService.getPackage(widget.itemID);
           similarItems = await supabaseService.getSimilarPackages(
             widget.itemID,
+            item.name,
           );
           break;
         case 'Hotel':
           item = await supabaseService.getHotel(widget.itemID);
-          similarItems = await supabaseService.getSimilarHotels(widget.itemID);
+          similarItems = await supabaseService.getSimilarHotels(
+            widget.itemID,
+            item.name,
+          );
           break;
         case 'Property':
           item = await supabaseService.getProperty(widget.itemID);
           similarItems = await supabaseService.getSimilarProperties(
             widget.itemID,
+            item.name,
           );
           break;
       }
@@ -748,7 +797,7 @@ class _DetailScreenState extends State<DetailScreen> {
       child: ElevatedButton(
         onPressed: () {
           /* Booking logic */
-          context.go('/booking/${item.id}/${item.runtimeType}');
+          context.push('/booking/${item.id}/${item.runtimeType}');
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.Plum,
@@ -1005,7 +1054,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     top: item.top,
                     buttom: item.buttom,
                     onTap: () {
-                      context.push('/details/${item.id}/${item.runtimeType}');
+                      context.push('/details/${item.id}/Package');
                     },
                   );
                 } else if (item is Hotel) {
@@ -1016,7 +1065,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     subTitle: item.address,
                     rating: item.rating,
                     onTap: () {
-                      context.push('/details/${item.id}');
+                      context.push('/details/${item.id}/Hotel');
                     },
                   );
                 } else if (item is Property) {
@@ -1031,7 +1080,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     sleeps: item.sleeps,
                     rating: item.rating,
                     onTap: () {
-                      context.push('/details/${item.id}');
+                      context.push('/details/${item.id}/Property');
                     },
                   );
                 }

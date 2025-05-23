@@ -2,29 +2,78 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../cards/suggestionCard.dart';
 import '../models/package.dart';
+import '../models/country.dart';
+import '../models/city.dart';
+import '../models/hotel.dart';
+import '../database/supabase_service.dart';
 
-class SuggestionScreen extends StatelessWidget {
-  const SuggestionScreen({super.key});
+class SuggestionScreen extends StatefulWidget {
+  final Map<String, dynamic> selections;
+  const SuggestionScreen({super.key, required this.selections});
+
+  @override
+  State<SuggestionScreen> createState() => _SuggestionScreenState();
+}
+
+class _SuggestionScreenState extends State<SuggestionScreen> {
+  final SupabaseService _supabaseService = SupabaseService();
+  Package? _similarPackage;
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _findSimilarPackage();
+  }
+
+  Future<void> _findSimilarPackage() async {
+    try {
+      if (widget.selections.isEmpty) {
+        throw Exception('No selections provided');
+      }
+
+      final country = widget.selections['country'] as Country?;
+      final city = widget.selections['city'] as City?;
+      final hotel = widget.selections['hotel'] as Hotel?;
+      final places = widget.selections['places'] as List<String>?;
+      final fromDate = widget.selections['fromDate'] as DateTime?;
+      final toDate = widget.selections['toDate'] as DateTime?;
+      final tourismCompany = widget.selections['tourismCompany'] as String?;
+
+      if (country == null ||
+          city == null ||
+          hotel == null ||
+          places == null ||
+          fromDate == null ||
+          toDate == null) {
+        throw Exception('Missing required selections');
+      }
+
+      final similarPackage = await _supabaseService.findSimilarPackage(
+        cityId: city.cityID,
+        hotelId: hotel.id,
+        placeNames: places,
+        fromDate: fromDate,
+        toDate: toDate,
+        provider: tourismCompany == 'Any' ? null : tourismCompany,
+      );
+
+      setState(() {
+        _similarPackage = similarPackage;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = 'Error finding similar package: $e';
+        _isLoading = false;
+      });
+      print('Error in _findSimilarPackage: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // In a real app, this would be fetched based on user preferences
-    // For now, we'll create a mock similar package
-    final similarPackage = Package(
-      id: "",
-      mainImage: "",
-      price: 500,
-      city: "",
-      country: "",
-      days: 5,
-      nights: 5,
-      hotelOptions: [],
-      startDate: DateTime.now(),
-      endDate: DateTime.now(),
-      destinationCity: '',
-      destinationCountry: "",
-    ); // Example package
-
     return Scaffold(
       backgroundColor: Colors.grey[100],
       body: SafeArea(
@@ -42,7 +91,7 @@ class SuggestionScreen extends StatelessWidget {
                   ),
                   const Expanded(
                     child: Text(
-                      'Customization',
+                      'Similar Packages',
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -55,47 +104,100 @@ class SuggestionScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
-              // Most Similar Package heading
-              const Text(
-                'Most Similar Package',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-
-              SuggestionCard(
-                image: similarPackage.mainImage,
-                id: similarPackage.id,
-                title: similarPackage.name,
-                subTitle: similarPackage.address,
-              ),
-
-              const SizedBox(height: 16),
-
-              // Custom trip button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Navigate to full customization screen
-                    String title = "New Trip Request Recieved!";
-                    String subTitle =
-                        "All Set!, Someone will contact you shortly.";
-                    context.push('/done/$title/$subTitle');
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple[500],
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
+              if (_isLoading)
+                const Center(child: CircularProgressIndicator())
+              else if (_error != null)
+                Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _error!,
+                        style: const TextStyle(color: Colors.red),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Go Back'),
+                      ),
+                    ],
                   ),
-                  child: const Text(
-                    'No I want my own Trip',
+                )
+              else if (_similarPackage == null) ...[
+                const Center(
+                  child: Text(
+                    'No similar packages found',
                     style: TextStyle(fontSize: 18),
                   ),
                 ),
-              ),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // Navigate to full customization screen
+                      String title = "New Trip Request Received!";
+                      String subTitle =
+                          "All Set! Someone will contact you shortly.";
+                      context.push('/done/$title/$subTitle');
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.purple[500],
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    child: const Text(
+                      'No I want my own Trip',
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ),
+                ),
+              ] else ...[
+                // Most Similar Package heading
+                const Text(
+                  'Most Similar Package',
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+
+                SuggestionCard(
+                  image: _similarPackage!.mainImage,
+                  id: _similarPackage!.id,
+                  title: _similarPackage!.name,
+                  subTitle: _similarPackage!.description,
+                ),
+
+                const SizedBox(height: 16),
+
+                // Custom trip button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // Navigate to full customization screen
+                      String title = "New Trip Request Received!";
+                      String subTitle =
+                          "All Set! Someone will contact you shortly.";
+                      context.push('/done/$title/$subTitle');
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.purple[500],
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    child: const Text(
+                      'No I want my own Trip',
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

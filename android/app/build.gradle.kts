@@ -5,6 +5,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Apply uni_links patch
+configurations.all {
+    resolutionStrategy {
+        force("name.avioli:unilinks:0.5.1")
+    }
+}
+
 android {
     namespace = "com.example.voyago"
     compileSdk = flutter.compileSdkVersion

@@ -41,7 +41,7 @@ class SupabaseService {
           PackageHotelOptions(*), 
           PlaceToVisitPackage(*),
           TourismCompany(*),
-          destinationCity:City(*, Country(*))
+          DestinationCities:City(*, Country(*))
         ''')
         .eq('Status', 'Active');
   }
@@ -53,7 +53,20 @@ class SupabaseService {
           *, 
           Provider(ProviderName),
           Rentals!inner(*), 
-          Reservable(*, Images(*), City(*, Country(*)), Reviews:Review(*, Images(*)) ),
+          Reservable!inner(
+            *,
+            Images(*),
+            City(*, Country(*)),
+            Reviews:Review(
+              ReviewID,
+              UserID,
+              EntityID,
+              ReviewText,
+              Rating,
+              Date,
+              Images(*)
+            )
+          ),
           Amenities:Amenity(*)
           ''')
         .eq('IsAvailable', true);
@@ -224,56 +237,83 @@ class SupabaseService {
   }
 
   Future<List<Hotel>> getSavedHotels(String userId) async {
-    final response = await _client
-        .from('Saved')
-        .select('''
-        Reservable(
-        *, 
-        Facility(*,Hotel(*) ), 
-        City(*, Country(*))),
-        Reviews:Review(*)
-        ''')
-        .eq('UserID', userId);
+    try {
+      final response = await _client
+          .from('Saved')
+          .select('''
+            Reservable!inner(
+              *,
+              EntityType!inner(*),
+              Facility!inner(
+                *,
+                Hotel!inner(*)
+              ),
+              City(*, Country(*)),
+              Reviews:Review(*)
+            )
+          ''')
+          .eq('UserID', userId)
+          .eq('Reservable.EntityType.Name', 'Hotel');
 
-    // The response will be a list of maps, each with a 'Hotel' key
-    return (response as List)
-        .map((json) => Hotel.fromMap(json['Hotel'] as Map<String, dynamic>))
-        .toList();
+      return (response as List)
+          .map((json) => Hotel.fromMap(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print('Error in getSavedHotels: $e');
+      return [];
+    }
   }
 
-  Future<List<Hotel>> getSavedPackages(String userId) async {
-    final response = await _client
-        .from('Saved')
-        .select('''
-        Reservable(
-        *, 
-        Package(*), 
-        City(*, Country(*))),
-        ''')
-        .eq('UserID', userId);
+  Future<List<Package>> getSavedPackages(String userId) async {
+    try {
+      final response = await _client
+          .from('Saved')
+          .select('''
+            Reservable!inner(
+              *,
+              EntityType!inner(*),
+              Package!inner(*, TourismCompany(*)),
+              City(*, Country(*))
+            )
+          ''')
+          .eq('UserID', userId)
+          .eq('Reservable.EntityType.Name', 'Package');
 
-    // The response will be a list of maps, each with a 'Package' key
-    return (response as List)
-        .map((json) => Hotel.fromMap(json['Package'] as Map<String, dynamic>))
-        .toList();
+      return (response as List)
+          .map((json) => Package.fromMap(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print('Error in getSavedPackages: $e');
+      return [];
+    }
   }
 
-  Future<List<Hotel>> getSavedRentalProperties(String userId) async {
-    final response = await _client
-        .from('Saved')
-        .select('''
-        Reservable(
-        *, 
-        Facility(*,Rentals(*) ), 
-        City(*, Country(*))),
-        Reviews:Review(*)
-        ''')
-        .eq('UserID', userId);
+  Future<List<Property>> getSavedRentalProperties(String userId) async {
+    try {
+      final response = await _client
+          .from('Saved')
+          .select('''
+            Reservable!inner(
+              *,
+              EntityType!inner(*),
+              Facility!inner(
+                *,
+                Rentals!inner(*)
+              ),
+              City(*, Country(*)),
+              Reviews:Review(*)
+            )
+          ''')
+          .eq('UserID', userId)
+          .eq('Reservable.EntityType.Name', 'Property');
 
-    // The response will be a list of maps, each with a 'Rental' key
-    return (response as List)
-        .map((json) => Hotel.fromMap(json['Rental'] as Map<String, dynamic>))
-        .toList();
+      return (response as List)
+          .map((json) => Property.fromMap(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print('Error in getSavedRentalProperties: $e');
+      return [];
+    }
   }
 
   Future<List<Property>> getUserRents(String userId) async {
@@ -342,10 +382,15 @@ class SupabaseService {
   }
 
   Future<List<Country>> getCountries() async {
-    final response = await _client.from('Country').select();
-    return (response as List)
-        .map((json) => Country.fromMap(json as Map<String, dynamic>))
-        .toList();
+    try {
+      final response = await _client.from('Country').select();
+      return (response as List)
+          .map((json) => Country.fromMap(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print('Error getting countries: $e');
+      rethrow;
+    }
   }
 
   Future<List<City>> getCities() async {
@@ -356,13 +401,18 @@ class SupabaseService {
   }
 
   Future<List<City>> getCitiesByCountry(String countryId) async {
-    final response = await _client
-        .from('City')
-        .select()
-        .eq('CountryID', countryId);
-    return (response as List)
-        .map((json) => City.fromMap(json as Map<String, dynamic>))
-        .toList();
+    try {
+      final response = await _client
+          .from('City')
+          .select()
+          .eq('CountryID', countryId)
+          .order('CityName');
+
+      return (response as List).map((city) => City.fromMap(city)).toList();
+    } catch (e) {
+      print('Error getting cities: $e');
+      rethrow;
+    }
   }
 
   Future<Country?> getCountryByCity(String cityId) async {
@@ -777,25 +827,15 @@ class SupabaseService {
     }
   }
 
-  Future<List<Package>> getSimilarPackages(String currentPackageId) async {
+  Future<List<Package>> getSimilarPackages(
+    String currentPackageId,
+    String entityName,
+  ) async {
     try {
-      // First get the current package's EntityName and TourismCompany
-      final currentPackage =
-          await _client
-              .from('Package')
-              .select(
-                'Reservable!inner(EntityName), TourismCompany!inner(Name)',
-              )
-              .eq('EntityID', currentPackageId)
-              .single();
-
-      final entityName = currentPackage['Reservable']['EntityName'];
-      final tourismCompany = currentPackage['TourismCompany']['Name'];
-
-      // Get similar packages with same EntityName but different TourismCompany
+      // Get similar packages with same EntityName but different id
       final response = await getPackagesQuery()
           .eq('Reservable.EntityName', entityName)
-          .neq('TourismCompany.Name', tourismCompany)
+          .neq('EntityID', currentPackageId)
           .limit(5);
 
       return (response as List)
@@ -807,18 +847,11 @@ class SupabaseService {
     }
   }
 
-  Future<List<Hotel>> getSimilarHotels(String currentHotelId) async {
+  Future<List<Hotel>> getSimilarHotels(
+    String currentHotelId,
+    String entityName,
+  ) async {
     try {
-      // First get the current hotel's EntityName and Provider
-      final currentHotel =
-          await _client
-              .from('Facility')
-              .select('Reservable!inner(EntityName)')
-              .eq('EntityID', currentHotelId)
-              .single();
-
-      final entityName = currentHotel['Reservable']['EntityName'];
-
       // Get similar hotels with same EntityName but different Provider
       final response = await getHotelsQuery()
           .eq('Reservable.EntityName', entityName)
@@ -834,23 +867,15 @@ class SupabaseService {
     }
   }
 
-  Future<List<Property>> getSimilarProperties(String currentPropertyId) async {
+  Future<List<Property>> getSimilarProperties(
+    String currentPropertyId,
+    String entityName,
+  ) async {
     try {
-      // First get the current property's EntityName and Provider
-      final currentProperty =
-          await _client
-              .from('Facility')
-              .select('Reservable!inner(EntityName), Provider')
-              .eq('EntityID', currentPropertyId)
-              .single();
-
-      final entityName = currentProperty['Reservable']['EntityName'];
-      final provider = currentProperty['Provider'];
-
       // Get similar properties with same EntityName but different Provider
       final response = await getPropertiesQuery()
           .eq('Reservable.EntityName', entityName)
-          .neq('Provider', provider)
+          .neq('EntityID', currentPropertyId)
           .limit(5);
 
       return (response as List)
@@ -864,6 +889,18 @@ class SupabaseService {
 
   Future<void> saveItem(String userId, String entityId) async {
     try {
+      // First get the entity type from the Reservable table
+      final reservableResponse =
+          await _client
+              .from('Reservable')
+              .select('EntityTypeID')
+              .eq('EntityID', entityId)
+              .single();
+
+      if (reservableResponse == null) {
+        throw Exception('Entity not found');
+      }
+
       await _client.from('Saved').insert({
         'SavedID': const Uuid().v4(),
         'UserID': userId,
@@ -987,6 +1024,11 @@ class SupabaseService {
 
   Future<void> createReservation(Map<String, dynamic> reservationData) async {
     try {
+      final response = await _client
+          .from('EntityType')
+          .select("EntityTypeID")
+          .eq('Name', reservationData['EntityTypeID']);
+      reservationData['EntityTypeID'] = response[0]['EntityTypeID'];
       await _client.from('Reservation').insert(reservationData);
     } catch (e) {
       print('Error creating reservation: $e');
@@ -1000,22 +1042,24 @@ class SupabaseService {
           .from('Package')
           .select('''
             PackageHotelOptions(
-              Price,
-              Hotel(
-              EntityID,
-              Facility!inner(*, Reservable!inner(*))
+                Price,
+                Hotel(
+                  EntityID,
+                  Facility!inner(
+                    *,
+                    Reservable!inner(*)
+                  )
+                )
               )
-            )
             ''')
           .eq('EntityID', packageId);
 
-      print('Response: $response');
       if (response.isEmpty) {
         return [];
       }
 
-      return (response as List)
-          .map((json) => Hotel.fromMap(json['Hotel'] as Map<String, dynamic>))
+      return response[0]['PackageHotelOptions']
+          .map<Hotel>((option) => Hotel.fromMap(option as Map<String, dynamic>))
           .toList();
     } catch (e) {
       print('Error fetching package hotel options: $e');
@@ -1031,21 +1075,20 @@ class SupabaseService {
             *,
             Reservable!inner(
               *,
+              EntityType!inner(*),
               Facility(*, Hotel(*), Rentals(*)),
-              Package(*),
-              Images(*),
+              Package(*, TourismCompany(*)),
               City(*, Country(*)),
               Reviews:Review(*)
             )
           ''')
           .eq('UserID', userId)
-          .eq('Status', 'Completed')
           .order('Date', ascending: false)
           .limit(2);
 
       return (response as List).map((reservation) {
-        final reservable = reservation['Reservable'];
-        final entityType = reservable['EntityTypeID'];
+        final reservable = reservation;
+        final entityType = reservable['Reservable']?['EntityType']?['Name'];
 
         if (entityType == 'Package') {
           return Package.fromMap(reservable);
@@ -1059,6 +1102,30 @@ class SupabaseService {
     } catch (e) {
       print('Error fetching recent trips: $e');
       return [];
+    }
+  }
+
+  Future<Map<String, dynamic>> getUserRewards(String userId) async {
+    try {
+      final response = await _client
+          .from('Reservation')
+          .select()
+          .eq('UserID', userId);
+
+      int totalTrips = response.length;
+      double totalSpent = 0;
+
+      for (var reservation in response) {
+        totalSpent += (reservation['TotalPrice'] as num).toDouble();
+      }
+
+      // Calculate points: 1 point for every 4 Egyptian pounds
+      int totalPoints = (totalSpent / 4).floor();
+
+      return {'totalTrips': totalTrips, 'totalPoints': totalPoints};
+    } catch (e) {
+      print('Error calculating user rewards: $e');
+      return {'totalTrips': 0, 'totalPoints': 0};
     }
   }
 
@@ -1082,9 +1149,10 @@ class SupabaseService {
           .getPublicUrl(fileName);
 
       // Update user's profile picture in the database
-      await _client.from('User').update({
-        'ProfilePic': publicUrl,
-      }).eq('UserID', user.id);
+      await _client
+          .from('User')
+          .update({'ProfilePic': publicUrl})
+          .eq('UserID', user.id);
 
       return publicUrl;
     } on StorageException catch (e) {
@@ -1093,6 +1161,195 @@ class SupabaseService {
     } catch (e) {
       print('Error uploading profile picture: $e');
       throw Exception('Failed to upload profile picture: $e');
+    }
+  }
+
+  // Get hotels by city
+  Future<List<Hotel>> getHotelsByCity(String cityId) async {
+    try {
+      final response = await getHotelsQuery().eq('Reservable.CityID', cityId);
+      return (response as List).map((hotel) => Hotel.fromMap(hotel)).toList();
+    } catch (e) {
+      print('Error getting hotels: $e');
+      rethrow;
+    }
+  }
+
+  // Get places by city
+  Future<Map<String, String>> getPlacesByCity(String cityId) async {
+    try {
+      final response = await _client
+          .from('PlaceToVisit')
+          .select('Name, Description')
+          .eq('CityID', cityId)
+          .order('Name');
+
+      return Map.fromEntries(
+        (response as List).map(
+          (place) => MapEntry(
+            place['Name'] as String,
+            place['Description'] as String? ?? '',
+          ),
+        ),
+      );
+    } catch (e) {
+      print('Error getting places: $e');
+      rethrow;
+    }
+  }
+
+  // Save customized package
+  Future<void> saveCustomizedPackage({
+    required String userId,
+    required String countryId,
+    required String cityId,
+    required String hotelId,
+    required List<String> placeIds,
+    required DateTime fromDate,
+    required DateTime toDate,
+    String? tourismCompanyId,
+  }) async {
+    try {
+      // First, create a new package
+      final packageResponse =
+          await _client
+              .from('Package')
+              .insert({
+                'Name': 'Customized Package',
+                'Description': 'A customized package created by the user',
+                'Price': 0, // This will be calculated later
+                'Duration': toDate.difference(fromDate).inDays,
+                'TourismCompanyID': tourismCompanyId,
+              })
+              .select()
+              .single();
+
+      final packageId = packageResponse['PackageID'];
+
+      // Create a reservable for the package
+      final reservableResponse =
+          await _client
+              .from('Reservable')
+              .insert({
+                'EntityTypeID':
+                    'PACKAGE', // Assuming this is the ID for Package type
+                'EntityID': packageId,
+                'Price': 0, // This will be calculated later
+              })
+              .select()
+              .single();
+
+      final reservableId = reservableResponse['ReservableID'];
+
+      // Create the customized package
+      await _client.from('CustomizedPackage').insert({
+        'UserID': userId,
+        'ReservableID': reservableId,
+        'PackageID': packageId,
+        'CountryID': countryId,
+        'CityID': cityId,
+        'HotelID': hotelId,
+        'FromDate': fromDate.toIso8601String(),
+        'ToDate': toDate.toIso8601String(),
+        'TourismCompanyID': tourismCompanyId,
+      });
+
+      // Add places to the package
+      for (final placeId in placeIds) {
+        await _client.from('PackagePlace').insert({
+          'PackageID': packageId,
+          'PlaceID': placeId,
+        });
+      }
+    } catch (e) {
+      print('Error saving customized package: $e');
+      rethrow;
+    }
+  }
+
+  // Find similar packages based on user selections
+  Future<Package?> findSimilarPackage({
+    required String cityId,
+    required String hotelId,
+    required List<String> placeNames,
+    required DateTime fromDate,
+    required DateTime toDate,
+    String? provider,
+  }) async {
+    try {
+      // Get packages that match the city and date range
+      final response = await getPackagesQuery()
+          .eq('Reservable.CityID', cityId)
+          .gte('StartDate', fromDate.toIso8601String())
+          .lte('EndDate', toDate.toIso8601String())
+          .order('StartDate');
+
+      if (response == null || response.isEmpty) {
+        print('No packages found matching the criteria');
+        return null;
+      }
+
+      // Convert response to Package objects
+      final packages = (response as List)
+          .map((json) {
+            try {
+              return Package.fromMap(json as Map<String, dynamic>);
+            } catch (e) {
+              print('Error converting package: $e');
+              return null;
+            }
+          })
+          .where((package) => package != null)
+          .cast<Package>()
+          .toList();
+
+      if (packages.isEmpty) {
+        print('No valid packages found after conversion');
+        return null;
+      }
+
+      // Score each package based on similarity
+      var bestMatch = packages.first;
+      var bestScore = 0;
+
+      for (var package in packages) {
+        var score = 0;
+
+        // Check hotel match
+        if (package.hotelOptions.contains(hotelId)) {
+          score += 3;
+        }
+
+        // Check places match
+        for (var placeName in placeNames) {
+          if (package.placesToVisit.any((place) => place == placeName)) {
+            score += 1;
+          }
+        }
+
+        // Check tourism company match
+        if (provider != null && package.provider == provider) {
+          score += 2;
+        }
+
+        // Check date range match
+        final packageDuration = package.endDate.difference(package.startDate).inDays;
+        final userDuration = toDate.difference(fromDate).inDays;
+        if (packageDuration == userDuration) {
+          score += 2;
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = package;
+        }
+      }
+
+      print('Found best match with score: $bestScore');
+      return bestMatch;
+    } catch (e) {
+      print('Error finding similar package: $e');
+      return null;
     }
   }
 }

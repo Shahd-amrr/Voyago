@@ -1,270 +1,362 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../models/user.dart';
-import '../models/reservation.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import '../database/auth_provider.dart';
+import '../models/city.dart';
+import '../database/supabase_service.dart';
 
-class ConfirmationScreen extends StatelessWidget {
-  //final User user;
-  //final Reservation reservation;
+final class ConfirmationScreen extends StatefulWidget {
+  final Map<String, Object?> reservation;
   final String itemID;
-  final String type;
+  final Map<String, dynamic> extra;
 
   const ConfirmationScreen({
     super.key,
-    //required this.user,
-    //required this.reservation,
+    required this.reservation,
     required this.itemID,
-    required this.type,
+    required this.extra,
   });
 
   @override
+  State<ConfirmationScreen> createState() => _ConfirmationScreenState();
+}
+
+class _ConfirmationScreenState extends State<ConfirmationScreen> {
+  bool _isLoading = false;
+  final SupabaseService _supabaseService = SupabaseService();
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[100],
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header with title and close button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final String type = widget.reservation['EntityTypeID'].toString();
+    final userId =
+        Provider.of<AuthProvider>(context, listen: false).user?.userID;
+
+    return FutureBuilder(
+      future: _supabaseService.getUserData(userId!),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasError) {
+          return Scaffold(
+            body: Center(child: Text('Error: ${snapshot.error}')),
+          );
+        }
+        final user = snapshot.data;
+
+        return Scaffold(
+          backgroundColor: Colors.grey[100],
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Confirmation',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close, size: 32),
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Confirmation message
-              const Text(
-                'Please confirm the following data',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(height: 24),
-
-              // Booking details
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
+                  // Header with title and close button
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Full name
-                      _buildFullWidthField(
-                        'Name',
-                        /*user.fullName*/ "Login Ahmed Mohamad Mahmoud Ali Ibrahim El Naggar",
+                      const Expanded(
+                        child: Text(
+                          'Confirmation',
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                      const SizedBox(height: 16),
-
-                      // Email and phone in a row
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildField(
-                              'Email',
-                              /*user.email*/ "logy@travel.com",
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _buildField(
-                              'Mobile Number',
-                              /*user.mobileNumber*/ "01127725346",
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-
-                      if (type != 'Package')
-                        _buildFullWidthField(
-                          type,
-                          /*reservation.provider*/ "The London West Hollywood at Beverly Hills",
-                        ),
-                      if (type != 'Package') const SizedBox(height: 16),
-
-                      // Dates in a row
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildField(
-                              'Check-in Date',
-                              /*reservation.departureDate*/ DateTime.now()
-                                  .toString(),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _buildField(
-                              'Check-out Date',
-                              /*reservation.arrivalDate*/ DateTime.now()
-                                  .add(const Duration(days: 10))
-                                  .toString(),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-
-                      if (type == 'Package')
-                        // Company and hotel in a row
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildField(
-                                'Tourism Company',
-                                /*reservation.tourismCompany*/ "Flamingo-Tripss",
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: _buildField(
-                                'Hotel',
-                                /*reservation.hotel*/ "Adrar and azwar",
-                              ),
-                            ),
-                          ],
-                        ),
-                      if (type == 'Package') const SizedBox(height: 16),
-
-                      if (type == 'Package')
-                        // From and to in a row
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildField(
-                                'From',
-                                /*reservation.from*/ "Alexandria",
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: _buildField(
-                                'To',
-                                /*reservation.to*/ "Siwa oasis",
-                              ),
-                            ),
-                          ],
-                        ),
-                      if (type == 'Package') const SizedBox(height: 16),
-
-                      if (type != 'Property')
-                        // Rooms, adults, and children in a row
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildField(
-                                'Rooms',
-                                /*reservation.rooms*/ "1",
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: _buildField(
-                                'Adults',
-                                /*reservation.adults*/ "2",
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: _buildField(
-                                'Child',
-                                /*user.children*/ "1",
-                              ),
-                            ),
-                          ],
-                        ),
-                      if (type != 'Property') const SizedBox(height: 16),
-
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildRowField(
-                              'Price',
-                              /*reservation.price*/ "600\$",
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _buildRowField(
-                              'Days',
-                              /*reservation.days*/ "5",
-                            ),
-                          ),
-                        ],
+                      IconButton(
+                        icon: const Icon(Icons.close, size: 32),
+                        onPressed: () {
+                          context.pop();
+                        },
                       ),
                     ],
                   ),
-                ),
-              ),
+                  const SizedBox(height: 16),
 
-              const SizedBox(height: 24),
+                  // Confirmation message
+                  const Text(
+                    'Please confirm the following data',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
+                  ),
+                  const SizedBox(height: 24),
 
-              // Confirm button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Handle confirmation
-                    //context.push('/payment' /*/${widget.reservation}*/);
-                    String title = "Booked!";
-                    String message =
-                        "All Set!, You will receive email shortly.";
-                    context.push('/done/$title/$message');
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple[500],
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+                  // Booking details
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          // Full name
+                          _buildFullWidthField('Name', user!.name),
+                          const SizedBox(height: 16),
+
+                          // Email and phone in a row
+                          Row(
+                            children: [
+                              Expanded(child: _buildField('Email', user.email)),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildField(
+                                  'Mobile Number',
+                                  user.mobileNumber.isEmpty
+                                      ? user.mobileNumber
+                                      : "Not Provided",
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+
+                          if (type != 'Package')
+                            _buildFullWidthField(
+                              type,
+                              widget.extra['name'] ?? "Hotel Name",
+                            ),
+                          if (type != 'Package') const SizedBox(height: 16),
+
+                          if (type == 'Package')
+                            _buildFullWidthField(
+                              'Hotel Selected',
+                              widget.extra['hotel'],
+                            ),
+                          const SizedBox(height: 16),
+
+                          // Dates in a row
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildField(
+                                  'Check-in Date',
+                                  DateFormat("dd/MM/yyyy").format(
+                                    DateTime.parse(
+                                      widget.reservation['StartDate']
+                                          .toString(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildField(
+                                  'Check-out Date',
+                                  DateFormat("dd/MM/yyyy").format(
+                                    DateTime.parse(
+                                      widget.reservation['EndDate'].toString(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+
+                          if (type == 'Package')
+                            _buildFullWidthField(
+                              'Tourism Company',
+                              "Flamingo-Tripss",
+                            ),
+                          if (type == 'Package') const SizedBox(height: 16),
+
+                          if (type == 'Package')
+                            // From and to in a row
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildField(
+                                    'From',
+                                    (widget.reservation['From'] as City)
+                                        .cityName,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: _buildField(
+                                    'To',
+                                    widget.reservation["EntityTypeID"] ==
+                                            "Package"
+                                        ? (widget.reservation['To']
+                                                as List<City>)
+                                            .map((city) => city.cityName)
+                                            .join(', ')
+                                        : (widget.reservation['To'] as City)
+                                            .cityName,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          if (type == 'Package') const SizedBox(height: 16),
+
+                          if (type != 'Property')
+                            // Rooms, adults, and children in a row
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildField(
+                                    'Rooms',
+                                    (widget.reservation['Rooms'] ?? "0")
+                                        .toString(),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: _buildField(
+                                    'Adults',
+                                    (widget.reservation['Adults'] ?? "0")
+                                        .toString(),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: _buildField(
+                                    'Child',
+                                    (widget.reservation['Children'] ?? "0")
+                                        .toString(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          if (type != 'Property') const SizedBox(height: 16),
+
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildRowField(
+                                  'Price',
+                                  (widget.reservation['Rooms'] ?? "0")
+                                      .toString(),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildRowField(
+                                  'Days',
+                                  /*reservation.days*/ "not now",
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: const Text('Confirm', style: TextStyle(fontSize: 18)),
-                ),
+
+                  const SizedBox(height: 24),
+
+                  // Confirm button
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed:
+                          _isLoading
+                              ? null
+                              : () async {
+                                setState(() {
+                                  _isLoading = true;
+                                });
+                                try {
+                                  final reserveDatabase =
+                                      Map<String, dynamic>.from(
+                                        widget.reservation,
+                                      );
+
+                                  // Convert City objects to their IDs
+                                  if (reserveDatabase['From'] is City) {
+                                    reserveDatabase['From'] =
+                                        (reserveDatabase['From'] as City)
+                                            .cityID;
+                                  }
+
+                                  if (reserveDatabase['To'] is List<City>) {
+                                    reserveDatabase['To'] =
+                                        (reserveDatabase['To'] as List<City>)[0]
+                                            .cityID;
+                                  } else if (reserveDatabase['To'] is City) {
+                                    reserveDatabase['To'] =
+                                        (reserveDatabase['To'] as City).cityID;
+                                  }
+
+                                  await _supabaseService.createReservation(
+                                    reserveDatabase,
+                                  );
+                                  if (!mounted) return;
+                                  context.push(
+                                    '/payment',
+                                    extra: widget.reservation,
+                                  );
+                                  // String title = "Booked!";
+                                  // String message =
+                                  //     "All Set!, You will receive email shortly.";
+                                  // context.push('/done/$title/$message');
+                                } finally {
+                                  if (mounted) {
+                                    setState(() {
+                                      _isLoading = false;
+                                    });
+                                  }
+                                }
+                              },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.purple[500],
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      child:
+                          _isLoading
+                              ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                              : const Text(
+                                'Confirm',
+                                style: TextStyle(fontSize: 18),
+                              ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
   // Helper method to build a full-width field
   Widget _buildFullWidthField(String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.purple[300]!),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(fontSize: 16, color: Colors.purple[700]),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-          ),
-        ],
+    return SizedBox(
+      width: double.infinity,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.purple[300]!),
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: TextStyle(fontSize: 16, color: Colors.purple[700]),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
       ),
     );
   }

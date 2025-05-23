@@ -12,6 +12,7 @@ class Reservation {
   final int adults;
   final int children;
   final String status;
+  final String type;
   String notes;
 
   Reservation({
@@ -23,6 +24,7 @@ class Reservation {
     required this.rooms,
     required this.adults,
     required this.children,
+    required this.type,
     this.status = "Active",
     this.notes = "",
   });
@@ -39,6 +41,7 @@ class Reservation {
       children: map['Children'],
       status: map['Status'] ?? "Active",
       notes: map['Notes'] ?? "",
+      type: map['EntityType']?['Name'] ?? "",
     );
   }
 

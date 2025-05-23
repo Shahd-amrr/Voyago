@@ -1,4 +1,6 @@
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:voyago/models/reservation.dart';
 import 'home.dart';
 import '../screens/allScreens.dart';
 import '../screens/packages.dart';
@@ -93,14 +95,19 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: '/suggestion',
-      builder: (context, state) => const SuggestionScreen(),
+      builder: (context, state) {
+        final selections = state.extra as Map<String, dynamic>;
+        return SuggestionScreen(selections: selections);
+      },
     ),
     GoRoute(
       path: '/details/:id/:type',
       builder: (context, state) {
-        return DetailScreen(
-          itemID: state.pathParameters['id']!,
-          type: state.pathParameters['type']!,
+        final id = state.pathParameters['id']!;
+        final type = state.pathParameters['type']!;
+        return ChangeNotifierProvider(
+          create: (_) => DetailScreenNotifier()..updateDetails(id, type),
+          child: DetailScreen(itemID: id, type: type),
         );
       },
     ),
@@ -114,18 +121,21 @@ final GoRouter router = GoRouter(
       },
     ),
     GoRoute(
-      path: '/confirmation/:id/:type',
+      path: '/confirmation/:id',
       builder: (context, state) {
+        final extraData = state.extra as Map<String, dynamic>;
         return ConfirmationScreen(
           itemID: state.pathParameters['id']!,
-          type: state.pathParameters['type']!,
-          // user: state.extra as User,
+          reservation: extraData['reservation'] as Map<String, Object?>,
+          extra: extraData['extra'] as Map<String, dynamic>,
         );
       },
     ),
     GoRoute(
       path: '/payment',
-      builder: (context, state) => const PaymentScreen(),
+      builder:
+          (context, state) =>
+              PaymentScreen(reservation: state.extra as Map<String, Object?>),
     ),
     GoRoute(
       path: '/done/:title/:subtitle',

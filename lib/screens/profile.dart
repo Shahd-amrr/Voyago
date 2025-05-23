@@ -24,6 +24,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final SupabaseService _supabaseService = SupabaseService();
   TravelUser? _userData;
   List<DetailItem> _recentTrips = [];
+  Map<String, dynamic> _rewards = {'totalTrips': 0, 'totalPoints': 0};
   bool _isLoading = true;
   String? _error;
 
@@ -47,10 +48,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       final userData = await _supabaseService.getUserData(userId);
       final recentTrips = await _supabaseService.getRecentTrips(userId);
+      final rewards = await _supabaseService.getUserRewards(userId);
 
       setState(() {
         _userData = userData;
         _recentTrips = recentTrips;
+        _rewards = rewards;
         _isLoading = false;
       });
     } catch (e) {
@@ -97,7 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.only(bottom: 50, left: 24, right: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -320,11 +323,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Trips completed: ${_recentTrips.length}',
+                          'Trips completed: ${_rewards['totalTrips']}',
                           style: const TextStyle(fontSize: 16),
                         ),
                         Text(
-                          'Points earned: ${_recentTrips.length * 100}',
+                          'Points earned: ${_rewards['totalPoints']}',
                           style: const TextStyle(fontSize: 16),
                         ),
                       ],

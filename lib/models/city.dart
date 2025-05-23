@@ -13,10 +13,10 @@ class City {
 
   factory City.fromMap(Map<String, dynamic> map) {
     return City(
-      cityID: map['CityID'],
-      countryID: map['CountryID'],
-      cityName: map['CityName'],
-      cityCode: map['CityCode'],
+      cityID: map['CityID'] ?? '',
+      countryID: map['CountryID'] ?? '',
+      cityName: map['CityName'] ?? '',
+      cityCode: map['CityCode'] ?? '',
     );
   }
 
@@ -28,4 +28,4 @@ class City {
       'CityCode': cityCode,
     };
   }
-} 
+}

@@ -164,8 +164,7 @@ class PropertyCard extends StatelessWidget {
                         const SizedBox(height: 8),
                         GestureDetector(
                           onTap: () async {
-                            final url =
-                                'https://maps.google.com/?q=${locationLink}';
+                            final url = '${locationLink}';
                             if (await canLaunchUrl(Uri.parse(url))) {
                               await launchUrl(Uri.parse(url));
                             }

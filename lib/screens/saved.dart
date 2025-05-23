@@ -51,17 +51,29 @@ class _SavedScreenState extends State<SavedScreen> {
         // Add any local IDs that aren't in the database
         for (final id in localPackageIds) {
           if (!savedPackages.any((p) => p.id == id)) {
-            await SupabaseService().saveItem(authProvider.user!.userID, id);
+            try {
+              await SupabaseService().saveItem(authProvider.user!.userID, id);
+            } catch (e) {
+              print('Error syncing package $id: $e');
+            }
           }
         }
         for (final id in localHotelIds) {
           if (!savedHotels.any((h) => h.id == id)) {
-            await SupabaseService().saveItem(authProvider.user!.userID, id);
+            try {
+              await SupabaseService().saveItem(authProvider.user!.userID, id);
+            } catch (e) {
+              print('Error syncing hotel $id: $e');
+            }
           }
         }
         for (final id in localRentalIds) {
           if (!savedRentals.any((r) => r.id == id)) {
-            await SupabaseService().saveItem(authProvider.user!.userID, id);
+            try {
+              await SupabaseService().saveItem(authProvider.user!.userID, id);
+            } catch (e) {
+              print('Error syncing rental $id: $e');
+            }
           }
         }
 
