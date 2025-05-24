@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:voyago/models/reservation.dart';
 import 'home.dart';
 import '../screens/allScreens.dart';
 import '../screens/packages.dart';
@@ -68,13 +67,18 @@ final GoRouter router = GoRouter(
         ),
         GoRoute(
           path: '/profile',
-          builder: (context, state) => const ProfileOrSignIn(),
+          builder: (context, state) {
+            final extraData = state.extra as Map<String, dynamic>?;
+            if (extraData == null) {
+              return ProfileOrSignIn();
+            }
+            return ProfileOrSignIn(
+              reservation: extraData['reservation'] as Map<String, Object?>?,
+              extra: extraData['extra'] as Map<String, dynamic>?,
+            );
+          },
         ),
       ],
-    ),
-    GoRoute(
-      path: '/addRent',
-      builder: (context, state) => const AddRentScreen(),
     ),
     GoRoute(
       path: '/search',
@@ -121,11 +125,10 @@ final GoRouter router = GoRouter(
       },
     ),
     GoRoute(
-      path: '/confirmation/:id',
+      path: '/confirmation',
       builder: (context, state) {
         final extraData = state.extra as Map<String, dynamic>;
         return ConfirmationScreen(
-          itemID: state.pathParameters['id']!,
           reservation: extraData['reservation'] as Map<String, Object?>,
           extra: extraData['extra'] as Map<String, dynamic>,
         );

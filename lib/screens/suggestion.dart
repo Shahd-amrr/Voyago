@@ -6,7 +6,6 @@ import '../models/country.dart';
 import '../models/city.dart';
 import '../models/hotel.dart';
 import '../database/supabase_service.dart';
-import 'package:uuid/uuid.dart';
 
 class SuggestionScreen extends StatefulWidget {
   final Map<String, dynamic> selections;

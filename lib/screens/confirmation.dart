@@ -8,13 +8,11 @@ import '../database/supabase_service.dart';
 
 final class ConfirmationScreen extends StatefulWidget {
   final Map<String, Object?> reservation;
-  final String itemID;
   final Map<String, dynamic> extra;
 
   const ConfirmationScreen({
     super.key,
     required this.reservation,
-    required this.itemID,
     required this.extra,
   });
 
@@ -103,7 +101,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                               Expanded(
                                 child: _buildField(
                                   'Mobile Number',
-                                  user.mobileNumber.isEmpty
+                                  user.mobileNumber.isNotEmpty
                                       ? user.mobileNumber
                                       : "Not Provided",
                                 ),
@@ -158,7 +156,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                           if (type == 'Package')
                             _buildFullWidthField(
                               'Tourism Company',
-                              "Flamingo-Tripss",
+                              widget.extra['provider'].toString(),
                             ),
                           if (type == 'Package') const SizedBox(height: 16),
 

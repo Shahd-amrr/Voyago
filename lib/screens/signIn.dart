@@ -7,7 +7,9 @@ import '../database/auth_provider.dart';
 import '../theme.dart';
 
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key});
+  final Map<String, Object?>? reservation;
+  final Map<String, dynamic>? extra;
+  const SignInScreen({super.key, this.reservation, this.extra});
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -136,7 +138,6 @@ class _SignInScreenState extends State<SignInScreen> {
                   const Spacer(),
                   TextButton(
                     onPressed: () {
-                      // TODO: Implement forgot password
                       context.push('/resetPassword');
                     },
                     child: const Text('Forgot Password?'),
@@ -176,9 +177,19 @@ class _SignInScreenState extends State<SignInScreen> {
                           // Successful login
                           if (mounted) {
                             // Navigate to home or profile screen
-                            context.go(
-                              '/',
-                            ); // or wherever you want to navigate after login
+                            if (widget.reservation != null) {
+                              widget.reservation!['UserID'] =
+                                  authProvider.user?.userID;
+                              context.push(
+                                '/confirmation',
+                                extra: {
+                                  'reservation': widget.reservation,
+                                  'extra': widget.extra,
+                                },
+                              );
+                            } else {
+                              //context.go('/profile');
+                            }
                           }
                         }
                       } catch (e) {

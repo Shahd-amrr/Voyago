@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -97,6 +95,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
         (method) => method['PaymentName'] == selectedPaymentMethod,
         orElse: () => paymentMethods.first,
       );
+      if (selectedMethod.isEmpty) {
+        throw Exception('No payment method selected');
+      }
 
       await _supabaseService.createPayment(
         userId: userId,
@@ -321,9 +322,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
   }
 
   String _getPaymentAmount() {
-    if (widget.reservation.containsKey('totalPrice')) {
-      return '${NumberFormat.decimalPattern().format(_supabaseService.convertPrice(widget.reservation['totalPrice'] as double, _userCurrency?.currencyCode ?? ''))} ${_userCurrency?.currencySymbol ?? "E"}';
-    }
-    return '0 E';
+    return '${NumberFormat.decimalPattern().format(_supabaseService.convertPrice(widget.reservation['TotalPrice'] as double, _userCurrency?.currencyCode ?? ''))} ${_userCurrency?.currencySymbol ?? "E"}';
   }
 }

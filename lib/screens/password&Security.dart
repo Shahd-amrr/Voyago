@@ -14,7 +14,6 @@ class _PasswordSecurityScreenState extends State<PasswordSecurityScreen> {
   final _formKey = GlobalKey<FormState>();
   String _currentPassword = '';
   String _password = '';
-  String _rePassword = '';
   bool _obscureCurrentPassword = true;
   bool _obscurePassword = true;
   bool _obscureRePassword = true;
@@ -152,7 +151,6 @@ class _PasswordSecurityScreenState extends State<PasswordSecurityScreen> {
                           },
                         ),
                       ),
-                      onChanged: (val) => _rePassword = val,
                       validator:
                           (val) =>
                               val == _password

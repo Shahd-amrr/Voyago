@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../database/auth_provider.dart';
 import '../functions/chooseIcon.dart';
-import '../models/amenity.dart';
 import '../models/detailItem.dart';
 import '../models/package.dart';
 import '../models/review.dart';

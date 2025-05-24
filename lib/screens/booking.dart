@@ -4,6 +4,7 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
+import 'package:uuid/uuid.dart';
 import '../models/detailItem.dart';
 import '../models/hotel.dart';
 import '../models/package.dart';
@@ -131,55 +132,53 @@ class _BookingScreenState extends State<BookingScreen> {
 
   Future<void> _createReservation() async {
     if (_item == null) return;
-
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+    final reservationData = {
+      'ReservationID': const Uuid().v4(),
+      'UserID': '',
+      'EntityID': widget.itemID,
+      'From': _item!.city,
+      'To':
+          widget.type == "Package"
+              ? (_item! as Package).destinationCity
+              : _item!.city,
+      'EntityTypeID': widget.type,
+      'StartDate': _checkInDate.toIso8601String(),
+      'EndDate': _checkOutDate?.toIso8601String(),
+      'Status': 'Pending',
+      'Rooms': _rooms,
+      'Adults': _adults,
+      'Children': _children,
+      'Date': DateTime.now().toIso8601String(),
+      'TotalPrice': _totalPrice,
+      'CurrencyID': _userCurrency?.currencyID,
+    };
+
+    final extra = {
+      if (_item is Package) 'hotel': _hotelOptions[_selectedHotelIndex].name,
+      'name': _item!.name,
+      'provider': _item!.provider,
+    };
+
     if (!authProvider.isAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please sign in to make a reservation')),
       );
-      context.push('/profile');
+      context.go(
+        '/profile',
+        extra: {'reservation': reservationData, 'extra': extra},
+      );
       return;
     }
 
     setState(() => _isLoading = true);
 
-    print(
-      "Creating reservation with data: ${(_item! as Package).destinationCity!.map((city) => city.cityName).join(', ')}",
-    );
-
     try {
-      final reservationData = {
-        'UserID': authProvider.user!.userID,
-        'EntityID': widget.itemID,
-        'From': _item!.city,
-        'To':
-            widget.type == "Package"
-                ? (_item! as Package).destinationCity
-                : _item!.city,
-        'EntityTypeID': widget.type,
-        'StartDate': _checkInDate.toIso8601String(),
-        'EndDate': _checkOutDate?.toIso8601String(),
-        'Status': 'Pending',
-        'Rooms': _rooms,
-        'Adults': _adults,
-        'Children': _children,
-        'Date': DateTime.now().toIso8601String(),
-        'TotalPrice': _totalPrice,
-        'CurrencyID': _userCurrency?.currencyID,
-      };
-
       if (mounted) {
         context.push(
-          '/confirmation/${widget.itemID}',
-          extra: {
-            'reservation': reservationData,
-            'extra': {
-              if (_item is Package)
-                'hotel': _hotelOptions[_selectedHotelIndex].name,
-              'name': _item!.name,
-              'provider': _item!.provider,
-            },
-          },
+          '/confirmation',
+          extra: {'reservation': reservationData, 'extra': extra},
         );
       }
     } catch (e) {

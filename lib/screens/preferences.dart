@@ -20,7 +20,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   City? _selectedCity;
   Currency? _selectedCurrency;
   List<Country> _countries = [];
-  List<City> _cities = [];
   List<Currency> _currencies = [];
   bool _loading = true;
   final SupabaseService _supabaseService = SupabaseService();
@@ -68,7 +67,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
 
         setState(() {
           _countries = countries;
-          _cities = cities;
           _currencies = currencies;
           _selectedCurrency = userCurrency;
           _selectedCountry = userCountry;
@@ -116,7 +114,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
 
         setState(() {
           _countries = countries;
-          _cities = cities;
           _currencies = currencies;
           _selectedCurrency = userCurrency;
           _selectedCountry = userCountry;
@@ -225,7 +222,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           setState(() {
             _selectedCountry = selected;
             _selectedCity = selectedCity;
-            _cities = cities;
           });
           _updateUserPreferences();
         }

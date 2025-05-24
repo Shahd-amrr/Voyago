@@ -5,7 +5,9 @@ import 'profile.dart'; // Your profile screen
 import 'signIn.dart'; // Your sign in screen
 
 class ProfileOrSignIn extends StatelessWidget {
-  const ProfileOrSignIn({super.key});
+  final Map<String, Object?>? reservation;
+  final Map<String, dynamic>? extra;
+  const ProfileOrSignIn({super.key, this.reservation, this.extra});
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +15,7 @@ class ProfileOrSignIn extends StatelessWidget {
     if (authProvider.isAuthenticated) {
       return const ProfileScreen();
     } else {
-      return const SignInScreen();
+      return SignInScreen(reservation: reservation, extra: extra);
     }
   }
 }

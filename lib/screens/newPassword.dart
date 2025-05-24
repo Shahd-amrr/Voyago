@@ -13,9 +13,7 @@ class NewPasswordScreen extends StatefulWidget {
 
 class _NewPasswordScreenState extends State<NewPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
-  String _currentPassword = '';
   String _password = '';
-  String _rePassword = '';
   bool _obscurePassword = true;
   bool _obscureRePassword = true;
 
@@ -116,7 +114,6 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                           },
                         ),
                       ),
-                      onChanged: (val) => _rePassword = val,
                       validator:
                           (val) =>
                               val == _password
@@ -136,10 +133,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                         ),
                         onPressed: () async {
                           if (_formKey.currentState!.validate()) {
-                            await authProvider.changePassword(
-                              currentPassword: _currentPassword,
-                              newPassword: _password,
-                            );
+                            await authProvider.updatePassword(_password);
                             if (authProvider.error == null) {
                               context.pop();
                             } else {

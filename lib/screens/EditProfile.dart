@@ -5,7 +5,6 @@ import '../database/supabase_service.dart';
 import 'package:intl/intl.dart';
 import '../models/user.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -121,7 +120,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         try {
           // Upload the image to Supabase
           final supabaseService = SupabaseService();
-          final imageUrl = await supabaseService.uploadProfilePicture(image.path);
+          final imageUrl = await supabaseService.uploadProfilePicture(
+            image.path,
+          );
 
           // Update the UI with the new profile picture
           setState(() {
@@ -140,7 +141,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Failed to upload profile picture: ${e.toString()}'),
+                content: Text(
+                  'Failed to upload profile picture: ${e.toString()}',
+                ),
                 backgroundColor: Colors.red,
               ),
             );

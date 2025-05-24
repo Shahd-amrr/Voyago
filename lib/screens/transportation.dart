@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../database/supabase_service.dart';
-import '../models/country.dart';
 import '../models/city.dart';
 // Your theme colors here
 
@@ -21,7 +20,6 @@ class _TransportationScreenState extends State<TransportationScreen> {
   final SupabaseService _supabaseService = SupabaseService();
   final _prefs = SharedPreferences.getInstance();
 
-  List<Country> _countries = [];
   List<City> _cities = [];
   List<String> _locationList = [];
   List<String> _destinationList = [];
@@ -71,7 +69,6 @@ class _TransportationScreenState extends State<TransportationScreen> {
       await prefs.setStringList('destination_list', destinationList);
 
       setState(() {
-        _countries = countries;
         _cities = cities;
         _locationList = locationList;
         _destinationList = destinationList;
