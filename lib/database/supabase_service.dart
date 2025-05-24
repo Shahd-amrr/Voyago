@@ -5,7 +5,7 @@ import '../models/user.dart';
 import '../models/detailItem.dart';
 import '../models/hotel.dart';
 import '../models/package.dart';
-import '../models/RentalProperty.dart';
+import '../models/rentalProperty.dart';
 import '../models/review.dart';
 import '../models/currency.dart';
 import '../models/country.dart';
@@ -316,27 +316,23 @@ class SupabaseService {
     }
   }
 
-  Future<List<Property>> getUserRents(String userId) async {
+  Future<List<Property>> getUserRents(String userID) async {
     try {
       // Get the current user's name from metadata
-      final currentUser = _client.auth.currentUser;
-      final userName = currentUser?.userMetadata?['name'] as String?;
 
-      if (userName == null) {
-        return [];
-      }
+      final user = await getUserData(userID);
 
       final response = await _client
           .from('Reservable')
-          .select('Facility(*), Rentals(*), Images:Images(*)')
-          .eq('Provider', userName);
+          .select('''
+            *,
+            Facility!inner(*, Provider!inner(*)), Rentals(*), Images:Images(*)
+          ''')
+          .eq('Facility.Provider.ProviderName', user.name);
 
-      final properties =
-          (response as List)
-              .map((json) => Property.fromMap(json as Map<String, dynamic>))
-              .toList();
-
-      return properties;
+      return (response as List)
+          .map((json) => Property.fromMap(json as Map<String, dynamic>))
+          .toList();
     } catch (e) {
       print('Error in getUserRents: $e'); // Debug log
       rethrow; // Rethrow to handle in the UI
@@ -1198,75 +1194,6 @@ class SupabaseService {
     }
   }
 
-  // Save customized package
-  Future<void> saveCustomizedPackage({
-    required String userId,
-    required String countryId,
-    required String cityId,
-    required String hotelId,
-    required List<String> placeIds,
-    required DateTime fromDate,
-    required DateTime toDate,
-    String? tourismCompanyId,
-  }) async {
-    try {
-      // First, create a new package
-      final packageResponse =
-          await _client
-              .from('Package')
-              .insert({
-                'Name': 'Customized Package',
-                'Description': 'A customized package created by the user',
-                'Price': 0, // This will be calculated later
-                'Duration': toDate.difference(fromDate).inDays,
-                'TourismCompanyID': tourismCompanyId,
-              })
-              .select()
-              .single();
-
-      final packageId = packageResponse['PackageID'];
-
-      // Create a reservable for the package
-      final reservableResponse =
-          await _client
-              .from('Reservable')
-              .insert({
-                'EntityTypeID':
-                    'PACKAGE', // Assuming this is the ID for Package type
-                'EntityID': packageId,
-                'Price': 0, // This will be calculated later
-              })
-              .select()
-              .single();
-
-      final reservableId = reservableResponse['ReservableID'];
-
-      // Create the customized package
-      await _client.from('CustomizedPackage').insert({
-        'UserID': userId,
-        'ReservableID': reservableId,
-        'PackageID': packageId,
-        'CountryID': countryId,
-        'CityID': cityId,
-        'HotelID': hotelId,
-        'FromDate': fromDate.toIso8601String(),
-        'ToDate': toDate.toIso8601String(),
-        'TourismCompanyID': tourismCompanyId,
-      });
-
-      // Add places to the package
-      for (final placeId in placeIds) {
-        await _client.from('PackagePlace').insert({
-          'PackageID': packageId,
-          'PlaceID': placeId,
-        });
-      }
-    } catch (e) {
-      print('Error saving customized package: $e');
-      rethrow;
-    }
-  }
-
   // Find similar packages based on user selections
   Future<Package?> findSimilarPackage({
     required String cityId,
@@ -1290,18 +1217,19 @@ class SupabaseService {
       }
 
       // Convert response to Package objects
-      final packages = (response as List)
-          .map((json) {
-            try {
-              return Package.fromMap(json as Map<String, dynamic>);
-            } catch (e) {
-              print('Error converting package: $e');
-              return null;
-            }
-          })
-          .where((package) => package != null)
-          .cast<Package>()
-          .toList();
+      final packages =
+          (response as List)
+              .map((json) {
+                try {
+                  return Package.fromMap(json as Map<String, dynamic>);
+                } catch (e) {
+                  print('Error converting package: $e');
+                  return null;
+                }
+              })
+              .where((package) => package != null)
+              .cast<Package>()
+              .toList();
 
       if (packages.isEmpty) {
         print('No valid packages found after conversion');
@@ -1333,7 +1261,8 @@ class SupabaseService {
         }
 
         // Check date range match
-        final packageDuration = package.endDate.difference(package.startDate).inDays;
+        final packageDuration =
+            package.endDate.difference(package.startDate).inDays;
         final userDuration = toDate.difference(fromDate).inDays;
         if (packageDuration == userDuration) {
           score += 2;
@@ -1350,6 +1279,132 @@ class SupabaseService {
     } catch (e) {
       print('Error finding similar package: $e');
       return null;
+    }
+  }
+
+  Future<void> saveCustomizedPackageRequest({
+    required String cityId,
+    required String hotelId,
+    required List<String> placeNames,
+    required DateTime fromDate,
+    required DateTime toDate,
+  }) async {
+    try {
+      // Generate UUIDs for the new entities
+      final reservableId = const Uuid().v4();
+
+      // First create the Reservable entry
+      await _client.from('Reservable').insert({
+        'EntityID': reservableId,
+        'CityID': cityId,
+        'EntityTypeID': '63bcd6e9-6a84-47aa-958b-a9fbfe137492',
+        'EntityName': 'Customized Package',
+        'Price': 0, // This will be calculated later
+      });
+
+      // Then create the Package entry
+      await _client.from('Package').insert({
+        'EntityID': reservableId,
+        'Description': 'A customized package created by the user',
+        'StartDate': fromDate.toIso8601String(),
+        'EndDate': toDate.toIso8601String(),
+        'Days': toDate.difference(fromDate).inDays,
+        'Nights': toDate.difference(fromDate).inDays - 1,
+        'Status': 'Archived',
+        'CreatedAt': DateTime.now().toIso8601String(),
+      });
+
+      // Create the CustomizedPackage entry
+      await _client.from('CustomizedPackage').insert({
+        'EntityID': reservableId,
+        'RequestedBy': _client.auth.currentUser?.id,
+      });
+
+      // Add places to the package
+      for (final placeName in placeNames) {
+        // First get the place ID from the name
+        final placeResponse =
+            await _client
+                .from('PlaceToVisit')
+                .select('PlaceID')
+                .eq('Name', placeName)
+                .eq('CityID', cityId)
+                .single();
+
+        if (placeResponse.isNotEmpty) {
+          await _client.from('PlaceToVisitPackage').insert({
+            'PlaceID': placeResponse['PlaceID'],
+            'EntityID': reservableId,
+          });
+        }
+      }
+
+      // Add hotel option
+      await _client.from('PackageHotelOptions').insert({
+        'PackageID': reservableId,
+        'EntityID': hotelId,
+        'Price': 0, // This will be calculated later
+      });
+    } catch (e) {
+      print('Error saving customized package request: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getPaymentMethods() async {
+    try {
+      final response = await _client
+          .from('PaymentMethod')
+          .select()
+          .eq('IsActive', true);
+      return List<Map<String, dynamic>>.from(response);
+    } catch (e) {
+      print('Error fetching payment methods: $e');
+      return [];
+    }
+  }
+
+  Future<void> createPayment({
+    required String userId,
+    required String currencyId,
+    required String reservationId,
+    required String paymentMethodId,
+    required double amount,
+    double discountApplied = 0,
+  }) async {
+    try {
+      final paymentId = const Uuid().v4();
+      // Create payment record
+      final paymentData = {
+        'PaymentID': paymentId,
+        'UserID': userId,
+        'CurrencyID': currencyId, // Default to LE currency
+        'ReservationID': reservationId,
+        'TotalCost': amount,
+        'PaymentStatus': 'Paid',
+        'PaymentDate': DateTime.now().toIso8601String(),
+        'DiscountApplied': discountApplied,
+      };
+
+      // Create payment method record
+      final paymentMethodData = {
+        'PaymentID': paymentId,
+        'PaymentMethodID': paymentMethodId,
+        'Amount': amount,
+      };
+
+      // Insert payment records
+      await _client.from('Payment').insert(paymentData);
+      await _client.from('PaymentPerMethod').insert(paymentMethodData);
+
+      // Update reservation status to Confirmed
+      await _client
+          .from('Reservation')
+          .update({'Status': 'Confirmed'})
+          .eq('ReservationID', reservationId);
+    } catch (e) {
+      print('Error creating payment: $e');
+      rethrow;
     }
   }
 }

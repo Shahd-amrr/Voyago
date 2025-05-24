@@ -211,7 +211,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 children: [
                   _SocialIconButton(
                     icon: SvgPicture.asset(
-                      '../assets/google.svg',
+                      'assets/google.svg',
                       height: 36,
                       placeholderBuilder:
                           (context) => Container(

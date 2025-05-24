@@ -5,7 +5,7 @@ import '../theme.dart';
 import '../models/detailItem.dart';
 import '../models/package.dart';
 import '../models/hotel.dart';
-import '../models/RentalProperty.dart';
+import '../models/rentalProperty.dart';
 import '../models/user.dart';
 import '../cards/packageCard.dart';
 import '../cards/hotelCard.dart';

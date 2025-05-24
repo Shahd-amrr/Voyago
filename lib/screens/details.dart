@@ -6,11 +6,13 @@ import 'package:voyago/cards/propertyCard.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../database/auth_provider.dart';
+import '../functions/chooseIcon.dart';
+import '../models/amenity.dart';
 import '../models/detailItem.dart';
 import '../models/package.dart';
 import '../models/review.dart';
 import '../models/hotel.dart';
-import '../models/RentalProperty.dart';
+import '../models/rentalProperty.dart';
 import '../models/user.dart';
 import '../cards/packageCard.dart';
 import '../cards/reviewCard.dart';
@@ -925,32 +927,286 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 
   Widget _buildAmenitiesSection(DetailItem item) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Amenities',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.Plum,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children:
-                  item.amenities.map((a) => Chip(label: Text(a))).toList(),
+    // Check if item is a Hotel or Property to determine if amenities should be shown
+    if (item is! Hotel && item is! Property) {
+      return const SizedBox.shrink(); // Hide section if not Hotel or Property
+    }
+
+    return GestureDetector(
+      onTap: () {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          ),
+          builder: (BuildContext context) {
+            return DraggableScrollableSheet(
+              initialChildSize: 0.5,
+              minChildSize: 0.3,
+              maxChildSize: 0.9,
+              expand: false,
+              builder: (context, scrollController) {
+                return SingleChildScrollView(
+                  controller: scrollController,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              item is Property
+                                  ? 'Property Amenities'
+                                  : 'Amenities',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.Plum,
+                              ),
+                            ),
+                            IconButton(
+                              icon: Icon(Icons.close),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        // Display amenities in a two-column layout
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var i = 0; i < (item.amenities).length; i += 2)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4.0,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Row(
+                                        children: [
+                                          if (widget.type == 'Hotel') ...[
+                                            // Only show icon for Package type
+                                            Icon(
+                                              getAmenityIconData(
+                                                (item.amenities[i]).amenityIcon,
+                                              ),
+                                              size: 18,
+                                              color: Colors.grey[700],
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                (item.amenities[i]).amenityName,
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ] else ...[
+                                            // For Property type, show icon and description
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    (item.amenities[i])
+                                                        .amenityName,
+                                                    style: const TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                  Text(
+                                                    (item.amenities[i])
+                                                        .amenityDescription,
+                                                    style: const TextStyle(
+                                                      fontSize: 14,
+                                                    ),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: 16,
+                                    ), // Spacing between columns
+                                    Expanded(
+                                      child:
+                                          i + 1 < (item.amenities).length
+                                              ? Row(
+                                                children: [
+                                                  Icon(
+                                                    getAmenityIconData(
+                                                      (item.amenities[i + 1])
+                                                          .amenityIcon,
+                                                    ),
+                                                    size: 18,
+                                                    color: Colors.grey[700],
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Expanded(
+                                                    child: Text(
+                                                      (item.amenities[i + 1])
+                                                          .amenityName,
+                                                      style: const TextStyle(
+                                                        fontSize: 16,
+                                                      ),
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
+                                              : const SizedBox.shrink(), // Empty space if no second item
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.10),
+              blurRadius: 15,
+              offset: const Offset(0, 5),
             ),
           ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Amenities',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.Plum,
+                    ),
+                  ),
+                  Text(
+                    'See all', // Changed from See more to See all for amenities
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.blue,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // Show a limited number of amenities in the main section
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < (item.amenities).take(6).length; i += 2)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Icon(
+                                  getAmenityIconData(
+                                    (item.amenities[i]).amenityIcon,
+                                  ),
+                                  size: 18,
+                                  color: Colors.grey[700],
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    (item.amenities[i]).amenityName,
+                                    style: const TextStyle(fontSize: 16),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 16), // Spacing between columns
+                          Expanded(
+                            child:
+                                i + 1 < (item.amenities).take(6).length
+                                    ? Row(
+                                      children: [
+                                        Icon(
+                                          getAmenityIconData(
+                                            (item.amenities[i + 1]).amenityIcon,
+                                          ),
+                                          size: 18,
+                                          color: Colors.grey[700],
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            (item.amenities[i + 1]).amenityName,
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                    : const SizedBox.shrink(), // Empty space if no second item
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              if ((item.amenities).length >
+                  6) // Indicate if there are more amenities
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text(
+                    '+${(item.amenities).length - 6} more',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.Fedora,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

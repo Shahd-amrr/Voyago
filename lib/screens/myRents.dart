@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../database/supabase_service.dart';
-import '../models/RentalProperty.dart';
+import '../models/currency.dart';
+import '../models/rentalProperty.dart';
 import '../database/auth_provider.dart';
-// Your theme colors here
 
 class MyRentsScreen extends StatefulWidget {
   const MyRentsScreen({super.key});
@@ -16,33 +18,56 @@ class MyRentsScreen extends StatefulWidget {
 class _MyRentsScreenState extends State<MyRentsScreen> {
   List<Property> _rents = [];
   bool _loading = true;
+  Currency? _userCurrency;
+  final supabaseService = SupabaseService();
 
   @override
   void initState() {
     super.initState();
     _fetchRents();
+    _loadCurrency();
+  }
+
+  Future<void> _loadCurrency() async {
+    _userCurrency = await _getCurrency(context);
+    setState(() {});
+  }
+
+  Future<Currency?> _getCurrency(BuildContext context) async {
+    final supabaseService = SupabaseService();
+    final prefs = await SharedPreferences.getInstance();
+    final userId =
+        Provider.of<AuthProvider>(context, listen: false).user?.userID;
+
+    if (userId != null) {
+      return await supabaseService.getUserCurrency(userId);
+    } else {
+      final currencies = await supabaseService.getCurrencies();
+      return currencies.firstWhere(
+        (c) => c.currencyID == prefs.getString('CurrencyID'),
+        orElse: () => currencies.first,
+      );
+    }
   }
 
   Future<void> _fetchRents() async {
     try {
-      final userId = Provider.of<AuthProvider>(context, listen: false).user?.userID;
+      final userId =
+          Provider.of<AuthProvider>(context, listen: false).user?.userID;
       if (userId == null) {
         setState(() {
           _loading = false;
         });
         return;
       }
-      
-      print('Fetching rents for user ID: $userId'); // Debug log
-      final rents = await SupabaseService().getUserRents(userId);
-      print('Fetched ${rents.length} rents'); // Debug log
-      
+      final rents = await supabaseService.getUserRents(userId);
+
       setState(() {
         _rents = rents;
         _loading = false;
       });
     } catch (e) {
-      print('Error fetching rents: $e'); // Debug log
+      print('Error fetching rents: $e');
       setState(() {
         _loading = false;
       });
@@ -58,16 +83,20 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color(0xFFF5F5F5),
         elevation: 0,
-        leading: BackButton(color: Colors.black),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black, size: 28),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: const Text(
           'My Rents',
           style: TextStyle(
             color: Colors.black,
             fontWeight: FontWeight.bold,
-            fontSize: 32,
+            fontSize: 28,
           ),
         ),
         centerTitle: true,
@@ -76,10 +105,7 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
           _loading
               ? const Center(child: CircularProgressIndicator())
               : Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
                     Expanded(
@@ -89,6 +115,8 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
                           final rent = _rents[index];
                           return _RentCard(
                             property: rent,
+                            userCurrency: _userCurrency,
+                            supabaseService: supabaseService,
                             onDelete: () async {
                               final confirm = await showDialog<bool>(
                                 context: context,
@@ -100,17 +128,11 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
                                       ),
                                       actions: [
                                         TextButton(
-                                          onPressed:
-                                              () => Navigator.of(
-                                                context,
-                                              ).pop(false),
+                                          onPressed: () => context.pop(false),
                                           child: const Text('Cancel'),
                                         ),
                                         TextButton(
-                                          onPressed:
-                                              () => Navigator.of(
-                                                context,
-                                              ).pop(true),
+                                          onPressed: () => {context.pop(true)},
                                           child: const Text(
                                             'Delete',
                                             style: TextStyle(color: Colors.red),
@@ -132,32 +154,38 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
                               }
                             },
                             onEdit: () {
-                              context.push('/editRent', extra: rent);
+                              context.push('/addRent', extra: rent);
                             },
                           );
                         },
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
+                      height: 56,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.purple,
+                          backgroundColor: const Color(0xFF9C4DCC),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(32),
+                            borderRadius: BorderRadius.circular(28),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          elevation: 0,
                         ),
                         onPressed: () {
                           context.push('/addRent');
                         },
                         child: const Text(
                           'Add Rent',
-                          style: TextStyle(fontSize: 18, color: Colors.white),
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
+                    const SizedBox(height: 20),
                   ],
                 ),
               ),
@@ -169,122 +197,209 @@ class _RentCard extends StatelessWidget {
   final Property property;
   final VoidCallback onDelete;
   final VoidCallback onEdit;
+  final Currency? userCurrency;
+  final SupabaseService supabaseService;
 
   const _RentCard({
     required this.property,
     required this.onDelete,
     required this.onEdit,
+    required this.userCurrency,
+    required this.supabaseService,
   });
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl =
-        property.imagesUrl.isNotEmpty
-            ? property.imagesUrl.first
-            : 'https://via.placeholder.com/120'; // fallback image
+    final imageUrl = property.mainImage.isNotEmpty ? property.mainImage : "";
 
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      elevation: 4,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.network(
-                imageUrl,
-                width: 100,
-                height: 80,
-                fit: BoxFit.cover,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  imageUrl,
+                  width: 120,
+                  height: 100,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.image, color: Colors.grey),
+                    );
+                  },
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    property.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+              const SizedBox(width: 16),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      property.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: Colors.black,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(Icons.bed, size: 18, color: Colors.purple),
-                      Text(
-                        ' ${property.bedrooms} Bedroom',
-                        style: TextStyle(color: Colors.purple[300]),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.people, size: 18, color: Colors.purple),
-                      Text(
-                        ' Sleeps ${property.sleeps}',
-                        style: TextStyle(color: Colors.purple[300]),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      const Icon(Icons.shower, size: 18, color: Colors.purple),
-                      Text(
-                        ' ${property.bathrooms} Bathroom',
-                        style: TextStyle(color: Colors.purple[300]),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${property.price.toStringAsFixed(2)}\$',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.bed_outlined,
+                          size: 16,
+                          color: Colors.grey,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            '${property.bedrooms} Bedroom',
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 14,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.people_outline,
+                          size: 16,
+                          color: Colors.grey,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'Sleeps ${property.sleeps}',
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 14,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.shower_outlined,
+                          size: 16,
+                          color: Colors.grey,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            '${property.bathrooms} Bathroom',
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 14,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${NumberFormat.decimalPattern().format(supabaseService.convertPrice(property.price, userCurrency?.currencyCode ?? ''))} ${userCurrency?.currencySymbol ?? "E"}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Column(
-              children: [
-                ElevatedButton.icon(
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple,
+                    backgroundColor: const Color(0xFF9C4DCC),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(20),
                     ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    elevation: 0,
                   ),
                   onPressed: onDelete,
-                  icon: const Icon(Icons.delete, color: Colors.white),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                   label: const Text(
                     'Delete',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF9C4DCC),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    elevation: 0,
+                  ),
                   onPressed: onEdit,
-                  icon: const Icon(Icons.edit, color: Colors.white),
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                   label: const Text(
                     'Edit',
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

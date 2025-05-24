@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../models/package.dart';
 import '../models/hotel.dart';
-import '../models/RentalProperty.dart';
+import '../models/rentalProperty.dart';
 import '../cards/hotelCard.dart';
 import '../cards/packageCard.dart';
 import '../cards/propertyCard.dart';

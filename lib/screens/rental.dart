@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../theme.dart';
 import '../cards/propertyCard.dart';
 import '../database/supabase_service.dart';
-import '../models/RentalProperty.dart';
+import '../models/rentalProperty.dart';
 
 class RentalScreen extends StatefulWidget {
   const RentalScreen({super.key});

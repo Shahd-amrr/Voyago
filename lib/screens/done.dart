@@ -42,33 +42,46 @@ class DoneScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 30),
-            // Circular icon
+            const Spacer(),
+            // Centered content
             Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.green.withOpacity(0.1),
-              ),
-              child: const Icon(Icons.check, size: 100, color: Colors.green),
-            ),
-            const SizedBox(height: 30),
-            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Text(
-                subtitle,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: AppColors.Fedora,
-                  fontWeight: FontWeight.w600,
-                ),
-                textAlign: TextAlign.center,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 30),
+                  Container(
+                    width: 200,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.green.withOpacity(0.1),
+                    ),
+                    child: const Icon(
+                      Icons.check,
+                      size: 100,
+                      color: Colors.green,
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: AppColors.Fedora,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
             ),
             const Spacer(),
@@ -81,10 +94,11 @@ class DoneScreen extends StatelessWidget {
               child: ElevatedButton(
                 onPressed:
                     () => {
-                      context.pop(),
-                      context.pop(),
-                      context.pop(),
-                      context.pop(),
+                      // context.pop(),
+                      // context.pop(),
+                      // context.pop(),
+                      // context.pop(),
+                      context.go('/'),
                     },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.Plum,

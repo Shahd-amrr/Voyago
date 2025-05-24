@@ -200,11 +200,9 @@ class _TransportationResultScreenState
                               price: _formatPrice(
                                 schedule['Reservable']['Price'] ?? 0.0,
                               ),
-                              logo:
-                                  'icons/${schedule['Reservable']['MainImage']?.toLowerCase() ?? "default"}.svg',
+                              logo: schedule['Reservable']['MainImage'],
                             );
-                          })
-                          .toList(),
+                          }),
                       const SizedBox(height: 20),
                     ],
                   ],
@@ -262,14 +260,17 @@ class TransportCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            logo != null
-                ? SvgPicture.asset(
-                  logo!,
-                  height: 60,
-                  width: 60,
-                  fit: BoxFit.contain,
-                )
-                : Icon(icon, size: 40, color: Colors.black87),
+            if (logo != null)
+              SvgPicture.asset(
+                'assets/${logo!.toLowerCase()}.svg',
+                height: 60,
+                width: 60,
+                fit: BoxFit.contain,
+              )
+            else if (icon != null)
+              Icon(icon, size: 40, color: Colors.black87)
+            else
+              const Icon(Icons.directions_bus, size: 40, color: Colors.black87),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

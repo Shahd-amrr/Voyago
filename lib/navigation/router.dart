@@ -4,7 +4,7 @@ import 'package:voyago/models/reservation.dart';
 import 'home.dart';
 import '../screens/allScreens.dart';
 import '../screens/packages.dart';
-import '../models/RentalProperty.dart';
+import '../models/rentalProperty.dart';
 import 'homeNavigation.dart';
 
 final GoRouter router = GoRouter(

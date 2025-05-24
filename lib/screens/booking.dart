@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import '../models/detailItem.dart';
 import '../models/hotel.dart';
 import '../models/package.dart';
-import '../models/RentalProperty.dart';
 import '../models/currency.dart';
 import '../database/auth_provider.dart';
 import '../database/supabase_service.dart';

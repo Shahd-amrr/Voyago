@@ -13,10 +13,10 @@ class Amenity {
 
   factory Amenity.fromMap(Map<String, dynamic> map) {
     return Amenity(
-      amenityID: map['Amenity ID'],
-      amenityName: map['AmenityName'],
-      amenityDescription: map['Amenity Description'],
-      amenityIcon: map['Amenity Icon'],
+      amenityID: map['AmenityID'] ?? '',
+      amenityName: map['AmenityName'] ?? '',
+      amenityDescription: map['AmenityDescription'] ?? '',
+      amenityIcon: map['AmenityIcon'] ?? '',
     );
   }
 
@@ -28,4 +28,4 @@ class Amenity {
       'Amenity Icon': amenityIcon,
     };
   }
-} 
+}

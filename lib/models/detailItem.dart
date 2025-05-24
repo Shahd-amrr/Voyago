@@ -1,3 +1,5 @@
+import '../models/amenity.dart';
+
 import 'review.dart';
 import '../database/supabase_service.dart';
 import 'city.dart';
@@ -16,7 +18,7 @@ abstract class DetailItem {
   Country? country;
   List<String> imagesUrl;
   List<Review> reviews;
-  List<String> amenities;
+  List<Amenity> amenities;
   bool isAvailable = true;
   final DateTime createdAt = DateTime.now();
 
@@ -69,8 +71,9 @@ abstract class DetailItem {
           map['Hotel']?['EntityID'] ??
           map['Reservable']?['EntityID'] ??
           '',
-      'mainImage': map['Reservable']?['MainImage'] ?? '',
+      'mainImage': map['MainImage'] ?? map['Reservable']?['MainImage'] ?? '',
       'name':
+          map['EntityName'] ??
           map['Reservable']?['EntityName'] ??
           map['Hotel']?['Facility']?['Reservable']?['EntityName'] ??
           '',
@@ -124,8 +127,7 @@ abstract class DetailItem {
               .toList(),
       'amenities':
           (map['Amenities'] as List<dynamic>? ?? [])
-              .map((e) => e['AmenityName'] as String? ?? '')
-              .where((name) => name.isNotEmpty)
+              .map((e) => Amenity.fromMap(e))
               .toList(),
       'starsNumber': map['Hotel']?['StarsNumber'] ?? 0,
       'bedrooms':

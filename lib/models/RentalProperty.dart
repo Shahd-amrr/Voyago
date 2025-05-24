@@ -1,3 +1,5 @@
+import '../models/amenity.dart';
+
 import 'detailItem.dart';
 import 'review.dart';
 
@@ -46,11 +48,14 @@ class Property extends DetailItem {
         isAvailable: map['isAvailable'] ?? true,
         imagesUrl: List<String>.from(map['imagesUrl'] ?? []),
         reviews: List<Review>.from(
-          (map['reviews'] as List<dynamic>? ?? []).map((review) => 
-            review is Review ? review : Review.fromMap(review as Map<String, dynamic>)
-          )
+          (map['reviews'] as List<dynamic>? ?? []).map(
+            (review) =>
+                review is Review
+                    ? review
+                    : Review.fromMap(review as Map<String, dynamic>),
+          ),
         ),
-        amenities: List<String>.from(map['amenities'] ?? []),
+        amenities: List<Amenity>.from(map['amenities'] ?? []),
         bedrooms: map['bedrooms'] ?? 0,
         sleeps: map['sleeps'] ?? 0,
         bathrooms: map['bathrooms'] ?? 0,

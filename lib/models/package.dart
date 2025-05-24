@@ -1,3 +1,5 @@
+import '../models/amenity.dart';
+
 import 'detailItem.dart';
 import 'review.dart';
 import 'package:intl/intl.dart';
@@ -63,7 +65,7 @@ class Package extends DetailItem {
         reviews: List<Review>.from(
           (m['reviews'] ?? []).map((review) => review as Review),
         ),
-        amenities: List<String>.from(m['amenities'] ?? []),
+        amenities: List<Amenity>.from(m['amenities'] ?? []),
         placesToVisit: List<String>.from(m['placesToVisit'] ?? []),
         hotelOptions: List<String>.from(m['hotelOptions'] ?? []),
         startDate:

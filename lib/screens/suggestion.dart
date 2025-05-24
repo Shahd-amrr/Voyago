@@ -6,6 +6,7 @@ import '../models/country.dart';
 import '../models/city.dart';
 import '../models/hotel.dart';
 import '../database/supabase_service.dart';
+import 'package:uuid/uuid.dart';
 
 class SuggestionScreen extends StatefulWidget {
   final Map<String, dynamic> selections;
@@ -20,6 +21,7 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
   Package? _similarPackage;
   bool _isLoading = true;
   String? _error;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -69,6 +71,44 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
         _isLoading = false;
       });
       print('Error in _findSimilarPackage: $e');
+    }
+  }
+
+  Future<void> _saveCustomizedPackage() async {
+    if (_isSaving) return;
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final city = widget.selections['city'] as City;
+      final hotel = widget.selections['hotel'] as Hotel;
+      final places = widget.selections['places'] as List<String>;
+      final fromDate = widget.selections['fromDate'] as DateTime;
+      final toDate = widget.selections['toDate'] as DateTime;
+
+      await _supabaseService.saveCustomizedPackageRequest(
+        cityId: city.cityID,
+        hotelId: hotel.id,
+        placeNames: places,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      // Navigate to done screen
+      String title = "New Trip Request Received!";
+      String subTitle = "All Set! Someone will contact you shortly.";
+      context.push('/done/$title/$subTitle');
+    } catch (e) {
+      print('Error saving customized package: $e');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error saving package: $e')));
+    } finally {
+      setState(() {
+        _isSaving = false;
+      });
     }
   }
 
@@ -125,34 +165,41 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
                   ),
                 )
               else if (_similarPackage == null) ...[
-                const Center(
-                  child: Text(
-                    'No similar packages found',
-                    style: TextStyle(fontSize: 18),
-                  ),
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Navigate to full customization screen
-                      String title = "New Trip Request Received!";
-                      String subTitle =
-                          "All Set! Someone will contact you shortly.";
-                      context.push('/done/$title/$subTitle');
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purple[500],
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            'No similar packages found',
+                            style: TextStyle(fontSize: 18),
+                          ),
+                        ),
                       ),
-                    ),
-                    child: const Text(
-                      'No I want my own Trip',
-                      style: TextStyle(fontSize: 18),
-                    ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: _isSaving ? null : _saveCustomizedPackage,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purple[500],
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          child:
+                              _isSaving
+                                  ? const CircularProgressIndicator(
+                                    color: Colors.white,
+                                  )
+                                  : const Text(
+                                    'Continue to my own Trip',
+                                    style: TextStyle(fontSize: 18),
+                                  ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ] else ...[
@@ -176,13 +223,7 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {
-                      // Navigate to full customization screen
-                      String title = "New Trip Request Received!";
-                      String subTitle =
-                          "All Set! Someone will contact you shortly.";
-                      context.push('/done/$title/$subTitle');
-                    },
+                    onPressed: _isSaving ? null : _saveCustomizedPackage,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.purple[500],
                       foregroundColor: Colors.white,
@@ -191,10 +232,15 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
                         borderRadius: BorderRadius.circular(30),
                       ),
                     ),
-                    child: const Text(
-                      'No I want my own Trip',
-                      style: TextStyle(fontSize: 18),
-                    ),
+                    child:
+                        _isSaving
+                            ? const CircularProgressIndicator(
+                              color: Colors.white,
+                            )
+                            : const Text(
+                              'No I want my own Trip',
+                              style: TextStyle(fontSize: 18),
+                            ),
                   ),
                 ),
               ],

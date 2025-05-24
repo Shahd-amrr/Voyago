@@ -1,3 +1,5 @@
+import '../models/amenity.dart';
+
 import 'detailItem.dart';
 import 'review.dart';
 
@@ -45,7 +47,7 @@ class Hotel extends DetailItem {
         reviews: List<Review>.from(
           (m['reviews'] ?? []).map((review) => review as Review),
         ),
-        amenities: List<String>.from(m['amenities'] ?? []),
+        amenities: List<Amenity>.from(m['amenities'] ?? []),
         starsNum: m['starsNum'] ?? 0,
       ),
     );
