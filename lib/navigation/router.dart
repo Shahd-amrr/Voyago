@@ -80,6 +80,30 @@ final GoRouter router = GoRouter(
         ),
       ],
     ),
+    // Authentication routes outside ShellRoute
+    GoRoute(
+      path: '/signIn',
+      builder: (context, state) {
+        final extraData = state.extra as Map<String, dynamic>?;
+        return SignInScreen(
+          reservation: extraData!['reservation'] as Map<String, Object?>?,
+          extra: extraData!['extra'] as Map<String, dynamic>?,
+        );
+      },
+    ),
+    GoRoute(path: '/signUp', builder: (context, state) => SignUpScreen()),
+    GoRoute(
+      path: '/resetPassword',
+      builder: (context, state) => ResetPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/verify-email',
+      builder: (context, state) {
+        final token = state.uri.queryParameters['token'];
+        return VerifyEmailScreen(token: token ?? '');
+      },
+    ),
+    // Other routes
     GoRoute(
       path: '/search',
       builder:
@@ -165,21 +189,13 @@ final GoRouter router = GoRouter(
         );
       },
     ),
-    GoRoute(path: '/signUp', builder: (context, state) => SignUpScreen()),
-    GoRoute(
-      path: '/addRent',
-      builder:
-          (context, state) => AddRentScreen(property: state.extra as Property?),
-    ),
+    GoRoute(path: '/addRent', builder: (context, state) => AddRentScreen(property: state.extra as Property?)),
     GoRoute(
       path: '/editProfile',
       builder: (context, state) => EditProfileScreen(),
     ),
     GoRoute(path: '/myRents', builder: (context, state) => MyRentsScreen()),
-    GoRoute(
-      path: '/newPassword',
-      builder: (context, state) => NewPasswordScreen(),
-    ),
+    GoRoute(path: '/newPassword', builder: (context, state) => NewPasswordScreen()),
     GoRoute(
       path: '/notifications',
       builder: (context, state) => NotificationsScreen(),
@@ -192,18 +208,7 @@ final GoRouter router = GoRouter(
       path: '/preferences',
       builder: (context, state) => PreferencesScreen(),
     ),
-    GoRoute(
-      path: '/resetPassword',
-      builder: (context, state) => ResetPasswordScreen(),
-    ),
     GoRoute(path: '/settings', builder: (context, state) => SettingsScreen()),
     GoRoute(path: '/verify', builder: (context, state) => VerificationScreen()),
-    GoRoute(
-      path: '/verify-email',
-      builder: (context, state) {
-        final token = state.uri.queryParameters['token'];
-        return VerifyEmailScreen(token: token ?? '');
-      },
-    ),
   ],
 );

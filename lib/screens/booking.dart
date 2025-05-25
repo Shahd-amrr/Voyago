@@ -29,8 +29,8 @@ class _BookingScreenState extends State<BookingScreen> {
 
   // Calendar state
   DateTime _focusedDay = DateTime.now();
-  DateTime _checkInDate = DateTime.now();
-  late DateTime? _checkOutDate;
+  DateTime _checkInDate = DateTime.now().add(const Duration(days: 1));
+  DateTime? _checkOutDate;
   late int days;
 
   // Other state variables
@@ -131,8 +131,23 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   Future<void> _createReservation() async {
+    _checkOutDate = _checkOutDate ?? DateTime.now();
+
     if (_item == null) return;
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (!_checkInDate.isAfter(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Check-in date must be in the future')),
+      );
+      return;
+    }
+    if (_checkOutDate != null &&
+        _checkOutDate!.isBefore(_checkInDate.add(const Duration(days: 1)))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Check-out date must be after check-in')),
+      );
+      return;
+    }
 
     final reservationData = {
       'ReservationID': const Uuid().v4(),
@@ -144,9 +159,9 @@ class _BookingScreenState extends State<BookingScreen> {
               ? (_item! as Package).destinationCity
               : _item!.city,
       'EntityTypeID': widget.type,
-      'StartDate': _checkInDate.toIso8601String(),
-      'EndDate': _checkOutDate?.toIso8601String(),
-      'Status': 'Pending',
+      'StartDate': _checkInDate,
+      'EndDate': _checkOutDate,
+      'Status': _totalPrice == 0 ? 'Confirmed' : 'Pending',
       'Rooms': _rooms,
       'Adults': _adults,
       'Children': _children,
@@ -165,8 +180,8 @@ class _BookingScreenState extends State<BookingScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please sign in to make a reservation')),
       );
-      context.go(
-        '/profile',
+      context.push(
+        '/signIn',
         extra: {'reservation': reservationData, 'extra': extra},
       );
       return;

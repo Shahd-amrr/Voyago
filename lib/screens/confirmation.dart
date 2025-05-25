@@ -131,10 +131,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                                 child: _buildField(
                                   'Check-in Date',
                                   DateFormat("dd/MM/yyyy").format(
-                                    DateTime.parse(
-                                      widget.reservation['StartDate']
-                                          .toString(),
-                                    ),
+                                    widget.reservation['StartDate'] as DateTime,
                                   ),
                                 ),
                               ),
@@ -143,9 +140,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                                 child: _buildField(
                                   'Check-out Date',
                                   DateFormat("dd/MM/yyyy").format(
-                                    DateTime.parse(
-                                      widget.reservation['EndDate'].toString(),
-                                    ),
+                                    widget.reservation['EndDate'] as DateTime,
                                   ),
                                 ),
                               ),
@@ -233,7 +228,13 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                               Expanded(
                                 child: _buildRowField(
                                   'Days',
-                                  /*reservation.days*/ "not now",
+                                  (widget.reservation['EndDate'] as DateTime)
+                                      .difference(
+                                        widget.reservation['StartDate']
+                                            as DateTime,
+                                      )
+                                      .inDays
+                                      .toString(),
                                 ),
                               ),
                             ],
@@ -262,6 +263,8 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                                         widget.reservation,
                                       );
 
+                                  reserveDatabase['UserID'] = userId;
+
                                   // Convert City objects to their IDs
                                   if (reserveDatabase['From'] is City) {
                                     reserveDatabase['From'] =
@@ -278,18 +281,27 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                                         (reserveDatabase['To'] as City).cityID;
                                   }
 
+                                  reserveDatabase['StartDate'] =
+                                      (reserveDatabase['StartDate'] as DateTime)
+                                          .toIso8601String();
+                                  reserveDatabase['EndDate'] =
+                                      (reserveDatabase['EndDate'] as DateTime)
+                                          .toIso8601String();
+
                                   await _supabaseService.createReservation(
                                     reserveDatabase,
                                   );
                                   if (!mounted) return;
+                                  if (reserveDatabase['TotalPrice'] == 0) {
+                                    context.push(
+                                      '/done/Booked!/All Set!, You will receive email shortly.',
+                                    );
+                                    return;
+                                  }
                                   context.push(
                                     '/payment',
                                     extra: widget.reservation,
                                   );
-                                  // String title = "Booked!";
-                                  // String message =
-                                  //     "All Set!, You will receive email shortly.";
-                                  // context.push('/done/$title/$message');
                                 } finally {
                                   if (mounted) {
                                     setState(() {

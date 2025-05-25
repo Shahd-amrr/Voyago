@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../database/supabase_service.dart';
+
 class VerifyEmailScreen extends StatefulWidget {
   final String token;
 
@@ -30,6 +32,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       );
 
       if (response.user != null) {
+        SupabaseService().setUserVerified(response.user!.id);
+        // Email verification successful
         setState(() {
           _isVerified = true;
           _isLoading = false;
@@ -55,81 +59,76 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Center(
-            child: _isLoading
-                ? const CircularProgressIndicator()
-                : _error != null
+            child:
+                _isLoading
+                    ? const CircularProgressIndicator()
+                    : _error != null
                     ? Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          color: Colors.red,
+                          size: 64,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 16,
                             color: Colors.red,
-                            size: 64,
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            _error!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.red,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          ElevatedButton(
-                            onPressed: () => context.go('/'),
-                            child: const Text('Go to Home'),
-                          ),
-                        ],
-                      )
+                        ),
+                        const SizedBox(height: 24),
+                        ElevatedButton(
+                          onPressed: () => context.go('/'),
+                          child: const Text('Go to Home'),
+                        ),
+                      ],
+                    )
                     : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.check_circle_outline,
-                            color: Colors.green,
-                            size: 64,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.check_circle_outline,
+                          color: Colors.green,
+                          size: 64,
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Email Verified Successfully!',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
                           ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Email Verified Successfully!',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Your email has been verified. You can now use all features of the app.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 16, color: Colors.grey),
+                        ),
+                        const SizedBox(height: 24),
+                        ElevatedButton(
+                          onPressed: () => context.go('/'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(context).primaryColor,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 32,
+                              vertical: 16,
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Your email has been verified. You can now use all features of the app.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey,
-                            ),
+                          child: const Text(
+                            'Continue to App',
+                            style: TextStyle(color: Colors.white, fontSize: 16),
                           ),
-                          const SizedBox(height: 24),
-                          ElevatedButton(
-                            onPressed: () => context.go('/'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Theme.of(context).primaryColor,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 32,
-                                vertical: 16,
-                              ),
-                            ),
-                            child: const Text(
-                              'Continue to App',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
           ),
         ),
       ),
     );
   }
-} 
+}

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 import '../database/supabase_service.dart';
 import '../database/auth_provider.dart';
 import '../models/currency.dart';
@@ -42,6 +44,13 @@ class _TransportationResultScreenState
   Currency? _userCurrency;
   String? _error;
   late SharedPreferences prefs;
+  
+  // Expose methods that TransportCard needs to access
+  String? get userCurrencyId => _userCurrency?.currencyID;
+  
+  Future<void> createReservation(Map<String, dynamic> reservationData) {
+    return _supabaseService.createReservation(reservationData);
+  }
 
   @override
   void initState() {
@@ -158,7 +167,7 @@ class _TransportationResultScreenState
       ),
       body:
           _schedules.isEmpty
-              ? const Center(child: Text('No transportation options found '))
+              ? const Center(child: Text('No transportation options found'))
               : SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -201,6 +210,9 @@ class _TransportationResultScreenState
                                 schedule['Reservable']['Price'] ?? 0.0,
                               ),
                               logo: schedule['Reservable']['MainImage'],
+                              schedule: schedule,
+                              userCurrencyId: _userCurrency?.currencyID,
+                              onCreateReservation: _supabaseService.createReservation,
                             );
                           }),
                       const SizedBox(height: 20),
@@ -238,6 +250,9 @@ class TransportCard extends StatelessWidget {
   final String price;
   final String? logo;
   final IconData? icon;
+  final Map<String, dynamic> schedule;
+  final String? userCurrencyId;
+  final Future<void> Function(Map<String, dynamic>)? onCreateReservation;
 
   const TransportCard({
     super.key,
@@ -247,8 +262,11 @@ class TransportCard extends StatelessWidget {
     required this.duration,
     required this.stops,
     required this.price,
+    required this.schedule,
     this.logo,
     this.icon,
+    this.userCurrencyId,
+    this.onCreateReservation,
   });
 
   @override
@@ -316,7 +334,43 @@ class TransportCard extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {
+                    final authProvider = Provider.of<AuthProvider>(
+                      context,
+                      listen: false,
+                    );
                     // Handle booking
+                    final reservationData = {
+                      'ReservationID': const Uuid().v4(),
+                      'UserID': authProvider.user!.userID,
+                      'EntityID': schedule['Reservable']['EntityID'],
+                      'From': schedule['OriginCity']['CityID'],
+                      'To': schedule['DestinationCity']['CityID'],
+                      'EntityTypeID': 'Transportation',
+                      'StartDate': schedule['DepartureTime'],
+                      'EndDate': schedule['DestinationTime'],
+                      'Status':
+                          schedule['Reservable']['Price'] == 0
+                              ? 'Confirmed'
+                              : 'Pending',
+                      'Rooms': 0,
+                      'Adults': 1,
+                      'Children': 0,
+                      'Date': DateTime.now().toIso8601String(),
+                      'TotalPrice': schedule['Reservable']['Price'] ?? 0.0,
+                      'CurrencyID': userCurrencyId,
+                    };
+                    
+                    if (onCreateReservation != null) {
+                      onCreateReservation!(reservationData);
+                    }
+
+                    if (schedule['Reservable']['Price'] == 0) {
+                      context.push(
+                        '/done/Booked!/All Set!, You will receive email shortly.',
+                      );
+                    } else {
+                      context.push('/payment', extra: reservationData);
+                    }
                   },
                   child: const Text(
                     "Book",

@@ -19,6 +19,7 @@ export 'weather.dart';
 export 'welcome.dart';
 export 'profileOrSignIn.dart';
 export 'signup.dart';
+export 'signin.dart';
 export 'editProfile.dart';
 export 'myRents.dart';
 export 'newPassword.dart';

@@ -629,6 +629,18 @@ class SupabaseService {
     }
   }
 
+  Future<void> setUserVerified(String userID) async {
+    try {
+      await _client
+          .from('User')
+          .update({'IsVerified': true})
+          .eq('UserID', userID);
+    } catch (e) {
+      print('Error updating user data: $e');
+      rethrow;
+    }
+  }
+
   Future<Map<String, dynamic>> getUserPreferences(String userId) async {
     try {
       final response =
@@ -1079,6 +1091,7 @@ class SupabaseService {
             )
           ''')
           .eq('UserID', userId)
+          .eq('Status', 'Confirmed')
           .order('Date', ascending: false)
           .limit(2);
 

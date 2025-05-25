@@ -180,7 +180,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             if (widget.reservation != null) {
                               widget.reservation!['UserID'] =
                                   authProvider.user?.userID;
-                              context.push(
+                              context.replace(
                                 '/confirmation',
                                 extra: {
                                   'reservation': widget.reservation,
