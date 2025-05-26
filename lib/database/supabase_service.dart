@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:voyago/models/amenity.dart';
 import '../models/user.dart';
 import '../models/detailItem.dart';
 import '../models/hotel.dart';
@@ -18,6 +19,9 @@ import 'package:path/path.dart' as path;
 
 class SupabaseService {
   final SupabaseClient _client = Supabase.instance.client;
+
+  // Add public getter for the client
+  SupabaseClient get client => _client;
 
   getHotelsQuery() {
     return _client
@@ -51,7 +55,7 @@ class SupabaseService {
         .from('Facility')
         .select(''' 
           *, 
-          Provider(ProviderName),
+          Provider!inner(ProviderName),
           Rentals!inner(*), 
           Reservable!inner(
             *,
@@ -201,39 +205,112 @@ class SupabaseService {
   }
 
   Future<void> createProperty(Property property) async {
-    final facilityData = property.toMap();
-    final rentalData = {
-      'securityDeposit': property.securityDeposit,
-      'bedrooms': property.bedrooms,
-      'sleeps': property.sleeps,
-      'bathrooms': property.bathrooms,
-    };
+    try {
+      final entityID = const Uuid().v4();
+      final reservableData = {
+        'EntityID': entityID,
+        'CityID': property.city?.cityID,
+        'EntityTypeID': '9253681e-de97-45eb-b2a4-0c44b51d7794',
+        'Price': property.price,
+        'EntityName': property.name,
+        'MainImage': property.mainImage,
+      };
 
-    await _client.from('facility').insert(facilityData);
-    await _client.from('rentals').insert({
-      'facilityId': property.id,
-      ...rentalData,
-    });
+      final facilityData = {
+        'EntityID': entityID,
+        'ProviderID': property.provider,
+        'MobileNumber': property.mobileNumber,
+        'IsAvailable': property.isAvailable,
+        'Description': property.description,
+        'Weather': property.weather,
+        'LocationLink': property.locationLink,
+      };
+      final rentalData = {
+        'EntityID': entityID,
+        'SecurityDeposit': property.securityDeposit,
+        'Bathrooms': property.bathrooms,
+        'Bedrooms': property.bedrooms,
+        'Sleeps': property.sleeps,
+      };
+
+      // Check if provider exists
+      final providerResponse =
+          await _client
+              .from('Provider')
+              .select('ProviderID')
+              .eq('ProviderName', facilityData['ProviderID']!)
+              .maybeSingle();
+
+      String providerId;
+      if (providerResponse == null) {
+        // Provider doesn't exist, create new one
+        final newProvider =
+            await _client
+                .from('Provider')
+                .insert({'ProviderName': facilityData['ProviderID']})
+                .select('ProviderID')
+                .single();
+        providerId = newProvider['ProviderID'];
+      } else {
+        providerId = providerResponse['ProviderID'];
+      }
+
+      // Add provider ID to facility data
+      facilityData['ProviderID'] = providerId;
+      await _client.from('Reservable').insert(reservableData);
+      await _client.from('Facility').insert(facilityData);
+      await _client.from('Rentals').insert(rentalData);
+    } catch (e) {
+      print('Error creating property: $e');
+      rethrow;
+    }
   }
 
   Future<void> updateProperty(Property property) async {
-    final facilityData = property.toMap();
-    final rentalData = {
-      'securityDeposit': property.securityDeposit,
-      'bedrooms': property.bedrooms,
-      'sleeps': property.sleeps,
-      'bathrooms': property.bathrooms,
-    };
+    try {
+      final reservableData = {
+        'Price': property.price,
+        'EntityName': property.name,
+        'MainImage': property.mainImage,
+      };
+      if (property.city?.cityID != null && property.city!.cityID.isNotEmpty) {
+        reservableData['CityID'] = property.city!.cityID;
+      }
 
-    await _client.from('facility').update(facilityData).eq('id', property.id);
-    await _client
-        .from('rentals')
-        .update(rentalData)
-        .eq('facilityId', property.id);
+      final facilityData = {
+        'MobileNumber': property.mobileNumber,
+        'IsAvailable': property.isAvailable,
+        'Description': property.description,
+        'Weather': property.weather,
+        'LocationLink': property.locationLink,
+      };
+      final rentalData = {
+        'SecurityDeposit': property.securityDeposit,
+        'Bathrooms': property.bathrooms,
+        'Bedrooms': property.bedrooms,
+        'Sleeps': property.sleeps,
+      };
+
+      await _client
+          .from('Reservable')
+          .update(reservableData)
+          .eq('EntityID', property.id);
+      await _client
+          .from('Facility')
+          .update(facilityData)
+          .eq('EntityID', property.id);
+      await _client
+          .from('Rentals')
+          .update(rentalData)
+          .eq('EntityID', property.id);
+    } catch (e) {
+      print('Error updating property: $e');
+      rethrow;
+    }
   }
 
   Future<void> deleteProperty(String id) async {
-    await _client.from('facility').delete().eq('id', id);
+    await _client.from('Reservable').delete().eq('EntityID', id);
   }
 
   Future<List<Hotel>> getSavedHotels(String userId) async {
@@ -322,13 +399,10 @@ class SupabaseService {
 
       final user = await getUserData(userID);
 
-      final response = await _client
-          .from('Reservable')
-          .select('''
-            *,
-            Facility!inner(*, Provider!inner(*)), Rentals(*), Images:Images(*)
-          ''')
-          .eq('Facility.Provider.ProviderName', user.name);
+      final response = await getPropertiesQuery().eq(
+        'Provider.ProviderName',
+        user.name,
+      );
 
       return (response as List)
           .map((json) => Property.fromMap(json as Map<String, dynamic>))
@@ -580,27 +654,7 @@ class SupabaseService {
       final response =
           await _client.from('User').select('*').eq('UserID', userId).single();
 
-      return TravelUser(
-        userID: userId,
-        name: response['Name'] as String? ?? '',
-        email: response['Email'] as String? ?? '',
-        password: response['Password'] as String? ?? '',
-        mobileNumber: response['MobileNumber'] as String? ?? '',
-        address: response['Address'] as String? ?? '',
-        gender: response['Gender'] as String? ?? '',
-        dateOfBirth:
-            response['DateOfBirth'] != null
-                ? DateTime.parse(response['DateOfBirth'] as String)
-                : DateTime.now(),
-        username: response['Username'] as String? ?? '',
-        profilePic: response['ProfilePic'] as String? ?? '',
-        isBlocked: response['IsBlocked'] as bool? ?? false,
-        isVerified: response['IsVerified'] as bool? ?? false,
-        signedUpAt:
-            response['SignedUpAt'] != null
-                ? DateTime.parse(response['SignedUpAt'] as String)
-                : DateTime.now(),
-      );
+      return TravelUser.fromMap(response);
     } catch (e) {
       print('Error fetching user data: $e');
       rethrow;
@@ -1420,6 +1474,134 @@ class SupabaseService {
           .eq('ReservationID', reservationId);
     } catch (e) {
       print('Error creating payment: $e');
+      rethrow;
+    }
+  }
+
+  // Add amenity-related functions
+  Future<List<Amenity>> getAmenities() async {
+    try {
+      final response = await _client
+          .from('Amenity')
+          .select()
+          .order('AmenityName');
+      return (response as List)
+          .map((amenity) => Amenity.fromMap(amenity))
+          .toList();
+    } catch (e) {
+      print('Error getting amenities: $e');
+      rethrow;
+    }
+  }
+
+  Future<Amenity> addAmenity(Amenity amenity) async {
+    try {
+      final response =
+          await _client
+              .from('Amenity')
+              .insert({
+                'AmenityName': amenity.amenityName,
+                'AmenityDescription': amenity.amenityDescription,
+                'AmenityIcon': amenity.amenityIcon,
+              })
+              .select()
+              .single();
+      return Amenity.fromMap(response);
+    } catch (e) {
+      print('Error adding amenity: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> addFacilityAmenity({
+    required String facilityId,
+    required String amenityId,
+  }) async {
+    try {
+      await _client.from('FacilityAmenity').insert({
+        'EntityID': facilityId,
+        'AmenityID': amenityId,
+      });
+    } catch (e) {
+      print('Error adding facility amenity: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> removeFacilityAmenity({
+    required String facilityId,
+    required String amenityId,
+  }) async {
+    try {
+      await _client
+          .from('FacilityAmenity')
+          .delete()
+          .eq('EntityID', facilityId)
+          .eq('AmenityID', amenityId);
+    } catch (e) {
+      print('Error removing facility amenity: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<String>> uploadPreviewImages(
+    List<File> images,
+    String entityId,
+  ) async {
+    try {
+      // Check if user is authenticated
+      final user = _client.auth.currentUser;
+      if (user == null) {
+        throw Exception('User must be authenticated to upload images');
+      }
+
+      final List<String> uploadedUrls = [];
+
+      for (final image in images) {
+        try {
+          // Generate a unique filename
+          final fileName =
+              'preview_${const Uuid().v4()}${path.extension(image.path)}';
+
+          // Upload file to Supabase storage
+          await _client.storage.from('preview').upload(fileName, image);
+
+          // Get public URL for the uploaded file
+          final publicUrl = _client.storage
+              .from('preview')
+              .getPublicUrl(fileName);
+
+          // Store the image URL in the Images table
+          final imageData = {
+            'ImageID': const Uuid().v4(),
+            'EntityID': entityId,
+            'ImageURL': publicUrl,
+          };
+
+          await _client.from('Images').insert(imageData);
+
+          uploadedUrls.add(publicUrl);
+        } catch (e) {
+          print('Error processing individual image: $e');
+          rethrow;
+        }
+      }
+
+      return uploadedUrls;
+    } on StorageException catch (e) {
+      print('Storage error uploading preview images: ${e.message}');
+      throw Exception('Failed to upload images: ${e.message}');
+    } catch (e) {
+      print('Error uploading preview images: $e');
+      throw Exception('Failed to upload images: $e');
+    }
+  }
+
+  Future<void> deleteImage(String imageId) async {
+    try {
+      await _client.from('Images').delete().eq('ImageID', imageId);
+    } catch (e) {
+      print('Error deleting image: $e');
       rethrow;
     }
   }

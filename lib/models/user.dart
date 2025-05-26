@@ -1,5 +1,6 @@
 class TravelUser {
   final String userID;
+  final String cityID;
   final String name;
   final String mobileNumber;
   final String address;
@@ -18,6 +19,7 @@ class TravelUser {
     required this.name,
     required this.email,
     required this.password,
+    this.cityID = '',
     this.mobileNumber = '',
     this.address = '',
     this.gender = '',
@@ -31,25 +33,26 @@ class TravelUser {
 
   factory TravelUser.fromMap(Map<String, dynamic> map) {
     return TravelUser(
-      userID: map['UserID'] ?? '',
-      name: map['Name'] ?? '',
-      mobileNumber: map['MobileNum'] ?? '',
-      address: map['Address'] ?? '',
-      email: map['Email'] ?? '',
-      gender: map['Gender'] ?? '',
+      userID: map['UserID'] as String? ?? '',
+      cityID: map['CityID'] ?? '',
+      name: map['Name'] as String? ?? '',
+      email: map['Email'] as String? ?? '',
+      password: map['Password'] as String? ?? '',
+      mobileNumber: map['MobileNumber'] as String? ?? '',
+      address: map['Address'] as String? ?? '',
+      gender: map['Gender'] as String? ?? '',
       dateOfBirth:
           map['DateOfBirth'] != null
-              ? DateTime.parse(map['DateOfBirth'])
+              ? DateTime.parse(map['DateOfBirth'] as String)
               : DateTime.now(),
-      username: map['Username'] ?? '',
-      password: map['Password'] ?? '',
-      profilePic: map['ProfilePic'] ?? '',
+      username: map['Username'] as String? ?? '',
+      profilePic: map['ProfilePic'] as String? ?? '',
+      isBlocked: map['IsBlocked'] as bool? ?? false,
+      isVerified: map['IsVerified'] as bool? ?? false,
       signedUpAt:
           map['SignedUpAt'] != null
-              ? DateTime.parse(map['SignedUpAt'])
+              ? DateTime.parse(map['SignedUpAt'] as String)
               : DateTime.now(),
-      isBlocked: map['IsBlocked'] ?? false,
-      isVerified: map['IsVerfied'] ?? false,
     );
   }
 

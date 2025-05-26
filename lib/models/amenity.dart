@@ -22,10 +22,10 @@ class Amenity {
 
   Map<String, dynamic> toMap() {
     return {
-      'Amenity ID': amenityID,
+      'AmenityID': amenityID,
       'AmenityName': amenityName,
-      'Amenity Description': amenityDescription,
-      'Amenity Icon': amenityIcon,
+      'AmenityDescription': amenityDescription,
+      'AmenityIcon': amenityIcon,
     };
   }
 }

@@ -48,10 +48,9 @@ abstract class DetailItem {
       'Weather': weather,
       'Price': price,
       'Description': description,
-      'ImagesURL': imagesUrl,
       // Convert Review objects to maps
       'Reviews': reviews.map((review) => review.toMap()).toList(),
-      'Amenities': amenities,
+      // Convert Amenity objects to maps
       // Convert City and Country objects to maps
       'City': city?.toMap(),
       'Country': country?.toMap(),

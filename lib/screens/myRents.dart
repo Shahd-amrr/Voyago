@@ -155,8 +155,11 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
                                 );
                               }
                             },
-                            onEdit: () {
-                              context.push('/addRent', extra: rent);
+                            onEdit: () async {
+                              final shouldRefresh = await context.push<bool>('/addRent', extra: rent);
+                              if (shouldRefresh == true) {
+                                _fetchRents();
+                              }
                             },
                           );
                         },
@@ -174,8 +177,11 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
                           ),
                           elevation: 0,
                         ),
-                        onPressed: () {
-                          context.push('/addRent');
+                        onPressed: () async {
+                          final shouldRefresh = await context.push<bool>('/addRent');
+                          if (shouldRefresh == true) {
+                            _fetchRents();
+                          }
                         },
                         child: const Text(
                           'Add Rent',
