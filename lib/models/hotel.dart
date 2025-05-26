@@ -4,7 +4,7 @@ import 'detailItem.dart';
 import 'review.dart';
 
 class Hotel extends DetailItem {
-  final int starsNum;
+  final int starsNumber;
   final String locationLink;
 
   Hotel({
@@ -22,7 +22,7 @@ class Hotel extends DetailItem {
     super.amenities,
     super.city,
     super.country,
-    required this.starsNum,
+    required this.starsNumber,
     super.isAvailable,
   });
 
@@ -48,7 +48,7 @@ class Hotel extends DetailItem {
           (m['reviews'] ?? []).map((review) => review as Review),
         ),
         amenities: List<Amenity>.from(m['amenities'] ?? []),
-        starsNum: m['starsNum'] ?? 0,
+        starsNumber: m['starsNumber'] ?? 0,
       ),
     );
   }
@@ -56,7 +56,7 @@ class Hotel extends DetailItem {
   @override
   Map<String, dynamic> toMap() {
     final baseMap = super.toMap();
-    return {...baseMap, 'EntityName': name, 'StarsNum': starsNum};
+    return {...baseMap, 'EntityName': name, 'StarsNum': starsNumber};
   }
 
   String get top => super.address;

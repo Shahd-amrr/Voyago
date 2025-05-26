@@ -1239,24 +1239,95 @@ class _DetailScreenState extends State<DetailScreen> {
                 scrollDirection: Axis.horizontal,
                 itemCount: item.imagesUrl.length,
                 itemBuilder: (context, index) {
-                  return ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      item.imagesUrl[index],
-                      height: 100,
-                      width: 100, // Set a fixed width for consistent sizing
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 100,
-                          width: 100,
-                          color: AppColors.platinum,
-                          child: const Icon(
-                            Icons.image,
-                            color: AppColors.fedora,
-                          ),
-                        );
-                      },
+                  return GestureDetector(
+                    onTap: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (BuildContext context) {
+                          return DraggableScrollableSheet(
+                            initialChildSize: 0.9,
+                            minChildSize: 0.5,
+                            maxChildSize: 0.9,
+                            builder: (context, scrollController) {
+                              return Container(
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(16),
+                                  ),
+                                ),
+                                child: Column(
+                                  children: [
+                                    // Header with close button
+                                    Padding(
+                                      padding: const EdgeInsets.all(16.0),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          const Text(
+                                            'Image Preview',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          IconButton(
+                                            icon: const Icon(Icons.close),
+                                            onPressed: () => Navigator.pop(context),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // Image
+                                    Expanded(
+                                      child: InteractiveViewer(
+                                        minScale: 0.5,
+                                        maxScale: 4.0,
+                                        child: Image.network(
+                                          item.imagesUrl[index],
+                                          fit: BoxFit.contain,
+                                          errorBuilder: (context, error, stackTrace) {
+                                            return Container(
+                                              color: AppColors.platinum,
+                                              child: const Icon(
+                                                Icons.image,
+                                                color: AppColors.fedora,
+                                                size: 50,
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      );
+                    },
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        item.imagesUrl[index],
+                        height: 100,
+                        width: 100, // Set a fixed width for consistent sizing
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            height: 100,
+                            width: 100,
+                            color: AppColors.platinum,
+                            child: const Icon(
+                              Icons.image,
+                              color: AppColors.fedora,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   );
                 },

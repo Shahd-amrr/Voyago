@@ -245,7 +245,7 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
                     final hotel = _hotels[index];
                     return ListTile(
                       title: Text(hotel.name),
-                      subtitle: Text('${hotel.starsNum} stars'),
+                      subtitle: Text('${hotel.starsNumber} stars'),
                       onTap: () {
                         setState(() {
                           _selectedHotel = hotel;

@@ -48,9 +48,11 @@ abstract class DetailItem {
       'Weather': weather,
       'Price': price,
       'Description': description,
+      'ImagesURL': imagesUrl,
       // Convert Review objects to maps
       'Reviews': reviews.map((review) => review.toMap()).toList(),
       // Convert Amenity objects to maps
+      'Amenities': amenities.map((amenity) => amenity.toMap()).toList(),
       // Convert City and Country objects to maps
       'City': city?.toMap(),
       'Country': country?.toMap(),
@@ -79,7 +81,7 @@ abstract class DetailItem {
       'price': (map['Price'] ?? map['Reservable']?['Price'] ?? 0.0).toDouble(),
       'description': map['Description'] ?? '',
       'provider':
-          map['ProviderID']?['ProviderName'] ??
+          map['Provider']?['ProviderName'] ??
           (map['TourismCompany'] as List? ??
                   map['Reservable']?['Package']?['TourismCompany'] as List?)
               ?.map((company) => company['Name'] as String)

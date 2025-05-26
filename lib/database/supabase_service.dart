@@ -96,7 +96,7 @@ class SupabaseService {
 
   Future<void> createHotel(Hotel hotel) async {
     final facilityData = hotel.toMap();
-    final hotelData = {'starsNum': hotel.starsNum};
+    final hotelData = {'starsNum': hotel.starsNumber};
 
     await _client.from('facility').insert(facilityData);
     await _client.from('hotel').insert({'facilityId': hotel.id, ...hotelData});
@@ -104,7 +104,7 @@ class SupabaseService {
 
   Future<void> updateHotel(Hotel hotel) async {
     final facilityData = hotel.toMap();
-    final hotelData = {'starsNum': hotel.starsNum};
+    final hotelData = {'starsNum': hotel.starsNumber};
 
     await _client.from('facility').update(facilityData).eq('id', hotel.id);
     await _client.from('hotel').update(hotelData).eq('facilityId', hotel.id);
