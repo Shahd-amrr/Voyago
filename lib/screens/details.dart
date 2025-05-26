@@ -324,8 +324,8 @@ class _DetailScreenState extends State<DetailScreen> {
             ElevatedButton(
               onPressed: () => context.go('/profile'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.Plum,
-                foregroundColor: AppColors.SmokyWhite,
+                backgroundColor: AppColors.plum,
+                foregroundColor: AppColors.smokyWhite,
               ),
               child: const Text('Sign In'),
             ),
@@ -492,6 +492,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
       // Then upload images if any
       if (_selectedImages.isNotEmpty) {
+        if (!mounted) return;
         try {
           // Show upload progress
           ScaffoldMessenger.of(context).showSnackBar(
@@ -512,6 +513,7 @@ class _DetailScreenState extends State<DetailScreen> {
           review.imagesUrl = uploadedImageUrls;
         } catch (e) {
           print('Error uploading images: $e');
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to upload images: ${e.toString()}'),
@@ -579,6 +581,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
   Future<void> _openLink(String link) async {
     if (link.isEmpty) {
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Link not available')));
@@ -588,16 +591,16 @@ class _DetailScreenState extends State<DetailScreen> {
     try {
       // Check if the link is a file URI and handle it properly
       if (link.startsWith('file:')) {
-        // For file URIs, we need to handle them differently
         final file = File(link.replaceFirst('file://', ''));
         if (await file.exists()) {
-          // Handle file opening logic here if needed
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Local files cannot be opened directly'),
             ),
           );
         } else {
+          if (!mounted) return;
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(const SnackBar(content: Text('File not found')));
@@ -608,19 +611,17 @@ class _DetailScreenState extends State<DetailScreen> {
       // For web URLs, use the standard approach
       final Uri url = Uri.parse(link);
       if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-        if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Could not open link')));
-        }
+        if (!mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Could not open link')));
       }
     } catch (e) {
       print('Error opening link: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Invalid link format: $link')));
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Invalid link format: $link')));
     }
   }
 
@@ -635,7 +636,7 @@ class _DetailScreenState extends State<DetailScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.SmokyWhite,
+      backgroundColor: AppColors.smokyWhite,
       body: SafeArea(
         child: Stack(
           children: [
@@ -690,8 +691,8 @@ class _DetailScreenState extends State<DetailScreen> {
               return Container(
                 height: 250,
                 width: double.infinity,
-                color: AppColors.Platinum,
-                child: const Icon(Icons.image, color: AppColors.Fedora),
+                color: AppColors.platinum,
+                child: const Icon(Icons.image, color: AppColors.fedora),
               );
             },
           ),
@@ -709,7 +710,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 Shadow(
                   offset: const Offset(0, 1),
                   blurRadius: 3.0,
-                  color: Colors.black.withOpacity(0.5),
+                  color: Colors.black.withAlpha(125),
                 ),
               ],
             ),
@@ -723,7 +724,7 @@ class _DetailScreenState extends State<DetailScreen> {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.8),
+                color: Colors.white.withAlpha(200),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.close, size: 24),
@@ -750,7 +751,7 @@ class _DetailScreenState extends State<DetailScreen> {
             children: [
               Text(
                 item.provider,
-                style: TextStyle(fontSize: 16, color: AppColors.Fedora),
+                style: TextStyle(fontSize: 16, color: AppColors.fedora),
               ),
               Row(
                 children: [
@@ -787,7 +788,7 @@ class _DetailScreenState extends State<DetailScreen> {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(8),
-        child: Icon(icon, color: AppColors.Plum),
+        child: Icon(icon, color: AppColors.plum),
       ),
     );
   }
@@ -801,8 +802,8 @@ class _DetailScreenState extends State<DetailScreen> {
           context.push('/booking/${item.id}/${item.runtimeType}');
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.Plum,
-          foregroundColor: AppColors.SmokyWhite,
+          backgroundColor: AppColors.plum,
+          foregroundColor: AppColors.smokyWhite,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
@@ -847,7 +848,7 @@ class _DetailScreenState extends State<DetailScreen> {
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.Plum,
+                                    color: AppColors.plum,
                                   ),
                                 ),
                                 IconButton(
@@ -877,7 +878,7 @@ class _DetailScreenState extends State<DetailScreen> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.10),
+                  color: Colors.black.withAlpha(25),
                   blurRadius: 15,
                   offset: const Offset(0, 5),
                 ),
@@ -896,7 +897,7 @@ class _DetailScreenState extends State<DetailScreen> {
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.Plum,
+                          color: AppColors.plum,
                         ),
                       ),
                       Text(
@@ -964,7 +965,7 @@ class _DetailScreenState extends State<DetailScreen> {
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.Plum,
+                                color: AppColors.plum,
                               ),
                             ),
                             IconButton(
@@ -1095,7 +1096,7 @@ class _DetailScreenState extends State<DetailScreen> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.10),
+              color: Colors.black.withAlpha(25),
               blurRadius: 15,
               offset: const Offset(0, 5),
             ),
@@ -1114,7 +1115,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.Plum,
+                      color: AppColors.plum,
                     ),
                   ),
                   Text(
@@ -1199,7 +1200,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     '+${(item.amenities).length - 6} more',
                     style: TextStyle(
                       fontSize: 14,
-                      color: AppColors.Fedora,
+                      color: AppColors.fedora,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -1228,7 +1229,7 @@ class _DetailScreenState extends State<DetailScreen> {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.Plum,
+                color: AppColors.plum,
               ),
             ),
             const SizedBox(height: 12),
@@ -1249,10 +1250,10 @@ class _DetailScreenState extends State<DetailScreen> {
                         return Container(
                           height: 100,
                           width: 100,
-                          color: AppColors.Platinum,
+                          color: AppColors.platinum,
                           child: const Icon(
                             Icons.image,
-                            color: AppColors.Fedora,
+                            color: AppColors.fedora,
                           ),
                         );
                       },
@@ -1289,7 +1290,7 @@ class _DetailScreenState extends State<DetailScreen> {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.Plum,
+                color: AppColors.plum,
               ),
             ),
             ListView.separated(
@@ -1365,7 +1366,7 @@ class _DetailScreenState extends State<DetailScreen> {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.Plum,
+                color: AppColors.plum,
               ),
             ),
             const SizedBox(height: 12),

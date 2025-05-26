@@ -35,9 +35,10 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
 
   Future<Currency?> _getCurrency(BuildContext context) async {
     final supabaseService = SupabaseService();
-    final prefs = await SharedPreferences.getInstance();
     final userId =
         Provider.of<AuthProvider>(context, listen: false).user?.userID;
+
+    final prefs = await SharedPreferences.getInstance();
 
     if (userId != null) {
       return await supabaseService.getUserCurrency(userId);
@@ -71,6 +72,7 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
       setState(() {
         _loading = false;
       });
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error loading rents: ${e.toString()}'),
@@ -220,7 +222,7 @@ class _RentCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withAlpha(25),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),

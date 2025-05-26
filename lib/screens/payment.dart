@@ -37,9 +37,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   Future<Currency?> _getCurrency(BuildContext context) async {
     final supabaseService = SupabaseService();
-    final prefs = await SharedPreferences.getInstance();
     final userId =
         Provider.of<AuthProvider>(context, listen: false).user?.userID;
+    final prefs = await SharedPreferences.getInstance();
 
     if (userId != null) {
       return await supabaseService.getUserCurrency(userId);
@@ -273,7 +273,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           ),
                         ),
                       );
-                    }).toList(),
+                    }),
                   ],
                 ),
               ),

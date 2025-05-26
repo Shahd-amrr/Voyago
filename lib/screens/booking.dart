@@ -55,11 +55,11 @@ class _BookingScreenState extends State<BookingScreen> {
       _error = null;
     });
 
-    Future<Currency?> _getCurrency(BuildContext context) async {
+    Future<Currency?> getCurrency(BuildContext context) async {
       final supabaseService = SupabaseService();
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      final userId = authProvider.user?.userID;
       final prefs = await SharedPreferences.getInstance();
-      final userId =
-          Provider.of<AuthProvider>(context, listen: false).user?.userID;
 
       if (userId != null) {
         return await supabaseService.getUserCurrency(userId);
@@ -72,7 +72,7 @@ class _BookingScreenState extends State<BookingScreen> {
       }
     }
 
-    _userCurrency = await _getCurrency(context);
+    _userCurrency = await getCurrency(context);
 
     try {
       DetailItem? item;

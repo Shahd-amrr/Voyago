@@ -98,6 +98,7 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
       // Navigate to done screen
       String title = "New Trip Request Received!";
       String subTitle = "All Set! Someone will contact you shortly.";
+      if (!mounted) return;
       context.push('/done/$title/$subTitle');
     } catch (e) {
       print('Error saving customized package: $e');

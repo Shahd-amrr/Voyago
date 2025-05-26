@@ -38,7 +38,7 @@ class HomeTabBar extends StatelessWidget {
                           color:
                               isSelected
                                   ? primaryColor
-                                  : primaryColor.withOpacity(0.4),
+                                  : primaryColor.withAlpha(100),
                         ),
                       ),
                       const SizedBox(height: 4),

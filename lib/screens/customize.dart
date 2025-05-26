@@ -331,7 +331,7 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
                         Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.Plum,
+                        backgroundColor: AppColors.plum,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -419,15 +419,17 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
     }
 
     if (_selectedHotel == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a hotel')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please select a hotel')));
       return;
     }
 
     if (_selectedPlaces.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select at least one place to visit')),
+        const SnackBar(
+          content: Text('Please select at least one place to visit'),
+        ),
       );
       return;
     }
@@ -461,7 +463,7 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: AppColors.Plum,
+              primary: AppColors.plum,
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: Colors.black,

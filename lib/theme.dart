@@ -3,13 +3,13 @@ import 'font.dart';
 
 class AppColors {
   // Light Theme Colors
-  static const Plum = Color(0xFF8F5491);
-  static const AfricanViolet = Color(0xFFB57DB0);
-  static const Fedora = Color(0xFF7B6F7B);
-  static const Thistle = Color(0xFFD7B9D5);
-  static const CodGray = Color(0xFF151315);
-  static const SmokyWhite = Color(0xFFF2F2F2);
-  static const Platinum = Color(0xFFD9D9D9);
+  static const plum = Color(0xFF8F5491);
+  static const africanViolet = Color(0xFFB57DB0);
+  static const fedora = Color(0xFF7B6F7B);
+  static const thistle = Color(0xFFD7B9D5);
+  static const codGray = Color(0xFF151315);
+  static const smokyWhite = Color(0xFFF2F2F2);
+  static const platinum = Color(0xFFD9D9D9);
 
   // Dark Theme Colors
   static const darkPrimary = Color(0xFF8E44AD);
@@ -19,47 +19,47 @@ class AppColors {
 
 final ThemeData lightTheme = ThemeData(
   brightness: Brightness.light,
-  primaryColor: AppColors.Plum,
-  scaffoldBackgroundColor: AppColors.SmokyWhite,
+  primaryColor: AppColors.plum,
+  scaffoldBackgroundColor: AppColors.smokyWhite,
   appBarTheme: const AppBarTheme(
-    backgroundColor: AppColors.SmokyWhite,
+    backgroundColor: AppColors.smokyWhite,
     elevation: 0,
-    iconTheme: IconThemeData(color: AppColors.Plum),
+    iconTheme: IconThemeData(color: AppColors.plum),
     actionsIconTheme: IconThemeData(
-      color: AppColors.Thistle,
+      color: AppColors.thistle,
     ), // Unselected icon color
-    titleTextStyle: TextStyle(color: AppColors.Fedora, fontSize: 20),
+    titleTextStyle: TextStyle(color: AppColors.fedora, fontSize: 20),
   ),
-  textTheme: const TextTheme(bodyMedium: TextStyle(color: AppColors.CodGray)),
+  textTheme: const TextTheme(bodyMedium: TextStyle(color: AppColors.codGray)),
   colorScheme: const ColorScheme.light(
-    primary: AppColors.Plum,
-    surface: AppColors.SmokyWhite,
+    primary: AppColors.plum,
+    surface: AppColors.smokyWhite,
   ),
 );
 
 final ThemeData darkTheme = ThemeData(
   brightness: Brightness.dark,
   primaryColor: AppColors.darkPrimary,
-  scaffoldBackgroundColor: AppColors.SmokyWhite,
+  scaffoldBackgroundColor: AppColors.smokyWhite,
   appBarTheme: const AppBarTheme(
-    backgroundColor: AppColors.SmokyWhite,
+    backgroundColor: AppColors.smokyWhite,
     elevation: 0,
     iconTheme: IconThemeData(color: AppColors.darkPrimary),
     actionsIconTheme: IconThemeData(
-      color: AppColors.Thistle,
+      color: AppColors.thistle,
     ), // Unselected icon color
     titleTextStyle: TextStyle(color: AppColors.darkText, fontSize: 20),
   ),
   textTheme: TextTheme(
-    displayLarge: AppTextStyles.header.copyWith(color: AppColors.CodGray),
-    titleLarge: AppTextStyles.title.copyWith(color: AppColors.CodGray),
-    titleMedium: AppTextStyles.subtitleBold.copyWith(color: AppColors.CodGray),
-    bodyMedium: AppTextStyles.text.copyWith(color: AppColors.CodGray),
-    labelLarge: AppTextStyles.labelText.copyWith(color: AppColors.CodGray),
-    bodySmall: AppTextStyles.smallText.copyWith(color: AppColors.CodGray),
+    displayLarge: AppTextStyles.header.copyWith(color: AppColors.codGray),
+    titleLarge: AppTextStyles.title.copyWith(color: AppColors.codGray),
+    titleMedium: AppTextStyles.subtitleBold.copyWith(color: AppColors.codGray),
+    bodyMedium: AppTextStyles.text.copyWith(color: AppColors.codGray),
+    labelLarge: AppTextStyles.labelText.copyWith(color: AppColors.codGray),
+    bodySmall: AppTextStyles.smallText.copyWith(color: AppColors.codGray),
   ),
   colorScheme: const ColorScheme.dark(
-    primary: AppColors.Plum,
-    surface: AppColors.SmokyWhite,
+    primary: AppColors.plum,
+    surface: AppColors.smokyWhite,
   ),
 );

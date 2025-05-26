@@ -133,7 +133,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.SmokyWhite,
+      backgroundColor: AppColors.smokyWhite,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +185,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
                           Expanded(
                             child: Container(
                               decoration: BoxDecoration(
-                                color: AppColors.Platinum,
+                                color: AppColors.platinum,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: TextField(
@@ -217,7 +217,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
                           Expanded(
                             child: Container(
                               decoration: BoxDecoration(
-                                color: AppColors.Platinum,
+                                color: AppColors.platinum,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: TextField(

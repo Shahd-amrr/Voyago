@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../database/auth_provider.dart';
 import '../database/supabase_service.dart';
@@ -118,13 +119,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         });
 
         try {
-          // Upload the image to Supabase
-          final supabaseService = SupabaseService();
-          final imageUrl = await supabaseService.uploadProfilePicture(
+          final imageUrl = await _supabaseService.uploadProfilePicture(
             image.path,
           );
 
-          // Update the UI with the new profile picture
           setState(() {
             _profilePicUrl = imageUrl;
           });
@@ -177,12 +175,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     });
 
     try {
+      final userId =
+          Provider.of<AuthProvider>(context, listen: false).user?.userID;
+
       final updatedUser = TravelUser(
-        userID: '',
+        userID: userId!,
         name: _nameController.text,
         email: _emailController.text,
         password: "",
-        mobileNumber: '+1234567890',
+        mobileNumber: _mobileNumberController.text,
         address: _addressController.text,
         gender: _genderController.text,
         dateOfBirth: DateFormat(
@@ -191,6 +192,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         profilePic: _profilePicUrl ?? '',
         isBlocked: false,
         isVerified: true,
+        username: _usernameController.text,
       );
 
       await _supabaseService.updateUserData(updatedUser);
@@ -202,7 +204,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             backgroundColor: Colors.green,
           ),
         );
-        Navigator.pop(context);
+        context.pop();
       }
     } catch (e) {
       setState(() => _error = e.toString());
@@ -330,14 +332,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       controller: _emailController,
                       label: 'Email',
                       keyboardType: TextInputType.emailAddress,
-                      enabled: false, // Email cannot be changed
+                      enabled: false,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
                       controller: _usernameController,
                       label: 'Username',
                       keyboardType: TextInputType.name,
-                      enabled: false, // Username cannot be changed
+                      enabled: false,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(

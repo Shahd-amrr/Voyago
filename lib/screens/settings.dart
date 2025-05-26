@@ -13,6 +13,14 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _darkTheme = false;
 
+  Future<void> _handleSignOut(BuildContext context, AuthProvider authProvider) async {
+    final navigator = GoRouter.of(context);
+    await authProvider.signOut();
+    if (mounted) {
+      navigator.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
@@ -74,11 +82,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
-                    onPressed: () async {
-                      await authProvider.signOut();
-                      if (mounted) {
-                        context.pop();
-                      }
+                    onPressed: () {
+                      _handleSignOut(context, authProvider);
                     },
                     child: const Text(
                       'Log Out',
@@ -121,14 +126,8 @@ class _SettingsTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
-  final Widget? trailing;
 
-  const _SettingsTile({
-    required this.icon,
-    required this.label,
-    this.onTap,
-    this.trailing,
-  });
+  const _SettingsTile({required this.icon, required this.label, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -154,9 +153,7 @@ class _SettingsTile extends StatelessWidget {
                   ),
                 ),
               ),
-              if (trailing != null)
-                trailing!
-              else if (onTap != null)
+              if (onTap != null)
                 Icon(
                   Icons.arrow_forward_ios,
                   color: Colors.purple[300],

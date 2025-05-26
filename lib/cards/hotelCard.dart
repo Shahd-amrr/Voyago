@@ -26,11 +26,11 @@ class HotelCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
-          color: AppColors.SmokyWhite,
+          color: AppColors.smokyWhite,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.10),
+              color: Colors.black.withAlpha(25),
               blurRadius: 15,
               offset: const Offset(0, 5),
             ),
@@ -53,10 +53,10 @@ class HotelCard extends StatelessWidget {
                     return Container(
                       width: 120,
                       height: 120,
-                      color: AppColors.Platinum,
+                      color: AppColors.platinum,
                       child: const Icon(
                         Icons.image_not_supported,
-                        color: AppColors.Fedora,
+                        color: AppColors.fedora,
                       ),
                     );
                   },
@@ -71,7 +71,7 @@ class HotelCard extends StatelessWidget {
                     // Location
                     Text(
                       subTitle,
-                      style: TextStyle(fontSize: 14, color: AppColors.Fedora),
+                      style: TextStyle(fontSize: 14, color: AppColors.fedora),
                     ),
                     const SizedBox(height: 4),
                     // Hotel Name

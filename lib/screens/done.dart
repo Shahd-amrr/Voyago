@@ -10,7 +10,7 @@ class DoneScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.SmokyWhite,
+      backgroundColor: AppColors.smokyWhite,
       body: SafeArea(
         child: Column(
           children: [
@@ -76,7 +76,7 @@ class DoneScreen extends StatelessWidget {
                     subtitle,
                     style: const TextStyle(
                       fontSize: 16,
-                      color: AppColors.Fedora,
+                      color: AppColors.fedora,
                       fontWeight: FontWeight.w600,
                     ),
                     textAlign: TextAlign.center,
@@ -101,7 +101,7 @@ class DoneScreen extends StatelessWidget {
                       context.go('/'),
                     },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.Plum,
+                  backgroundColor: AppColors.plum,
                   minimumSize: const Size.fromHeight(55),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),
@@ -112,7 +112,7 @@ class DoneScreen extends StatelessWidget {
                 child: const Text(
                   'Finish',
                   style: TextStyle(
-                    color: AppColors.SmokyWhite,
+                    color: AppColors.smokyWhite,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),

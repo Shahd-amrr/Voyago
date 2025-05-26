@@ -905,7 +905,7 @@ class SupabaseService {
               .eq('EntityID', entityId)
               .single();
 
-      if (reservableResponse == null) {
+      if (reservableResponse.isEmpty) {
         throw Exception('Entity not found');
       }
 
@@ -1095,19 +1095,22 @@ class SupabaseService {
           .order('Date', ascending: false)
           .limit(2);
 
-      return (response as List).map((reservation) {
-        final reservable = reservation;
-        final entityType = reservable['Reservable']?['EntityType']?['Name'];
+      return (response as List)
+          .map((reservation) {
+            final reservable = reservation as Map<String, dynamic>;
+            final entityType = reservable['Reservable']?['EntityType']?['Name'];
 
-        if (entityType == 'Package') {
-          return Package.fromMap(reservable);
-        } else if (entityType == 'Hotel') {
-          return Hotel.fromMap(reservable);
-        } else if (entityType == 'Property') {
-          return Property.fromMap(reservable);
-        }
-        throw Exception('Unknown entity type: $entityType');
-      }).toList();
+            if (entityType == 'Package') {
+              return Package.fromMap(reservable);
+            } else if (entityType == 'Hotel') {
+              return Hotel.fromMap(reservable);
+            } else if (entityType == 'Property') {
+              return Property.fromMap(reservable);
+            }
+            return null;
+          })
+          .whereType<DetailItem>() // Remove nulls, enforce type
+          .toList();
     } catch (e) {
       print('Error fetching recent trips: $e');
       return [];

@@ -18,7 +18,7 @@ class ReviewCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.Thistle,
+        color: AppColors.thistle,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -114,7 +114,7 @@ class ReviewCard extends StatelessWidget {
                         Text(
                           timeago.format(review.date),
                           style: TextStyle(
-                            color: AppColors.CodGray,
+                            color: AppColors.codGray,
                             fontSize: 12,
                           ),
                         ),
@@ -149,7 +149,7 @@ class ReviewCard extends StatelessWidget {
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
                           width: 150,
-                          color: AppColors.Platinum,
+                          color: AppColors.platinum,
                           child: const Icon(Icons.broken_image),
                         );
                       },

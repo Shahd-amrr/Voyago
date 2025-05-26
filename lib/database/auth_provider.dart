@@ -87,8 +87,15 @@ class AuthProvider with ChangeNotifier {
       _error = null;
       notifyListeners();
 
-      await Supabase.instance.client.auth.signInWithOAuth(provider);
-      // On mobile, this will open a browser for OAuth flow.
+      await Supabase.instance.client.auth.signInWithOAuth(
+        provider,
+        redirectTo: 'https://adnltynysytmwxjtrnzv.supabase.co/auth/v1/callback',
+        authScreenLaunchMode: LaunchMode.externalApplication,
+        queryParams: {'redirect_to': 'voyago://login-callback'},
+      );
+
+      // The user will be available through the auth state listener
+      // which is already set up in the _init() method
     } catch (e) {
       _error = e.toString();
     } finally {
@@ -119,7 +126,10 @@ class AuthProvider with ChangeNotifier {
       _error = null;
       notifyListeners();
 
-      await Supabase.instance.client.auth.resetPasswordForEmail(email);
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: 'voyago://reset-password',
+      );
     } catch (e) {
       _error = e.toString();
     } finally {
@@ -128,18 +138,31 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updatePassword(String newPassword) async {
+  Future<void> updatePassword(String newPassword, String? resetCode) async {
     try {
       _isLoading = true;
       _error = null;
       notifyListeners();
 
+      if (resetCode == null) {
+        _error = 'Reset code not found. Please request a new password reset.';
+        return;
+      }
+
+      // Update the password using the stored code
       final response = await Supabase.instance.client.auth.updateUser(
         UserAttributes(password: newPassword),
       );
+
       if (response.user == null) {
         _error = 'Password update failed';
       }
+
+      // Clear the reset code
+      resetCode = "";
+
+      // Sign out after password update
+      await signOut();
     } on AuthException catch (e) {
       _error = e.message;
     } catch (e) {

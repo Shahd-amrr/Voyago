@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 // Your theme colors here
 
 class VerificationScreen extends StatefulWidget {
-  const VerificationScreen({Key? key}) : super(key: key);
+  const VerificationScreen({super.key});
 
   @override
   State<VerificationScreen> createState() => _VerificationScreenState();
@@ -42,10 +42,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                   children: [
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: const Text(
-                        'OTP',
-                        style: TextStyle(fontSize: 18),
-                      ),
+                      child: const Text('OTP', style: TextStyle(fontSize: 18)),
                     ),
                     const SizedBox(height: 8),
                     TextFormField(
@@ -61,8 +58,11 @@ class _VerificationScreenState extends State<VerificationScreen> {
                       ),
                       keyboardType: TextInputType.number,
                       onChanged: (val) => _otp = val,
-                      validator: (val) =>
-                          val != null && val.length >= 4 ? null : 'Enter a valid OTP',
+                      validator:
+                          (val) =>
+                              val != null && val.length >= 4
+                                  ? null
+                                  : 'Enter a valid OTP',
                     ),
                     const SizedBox(height: 32),
                     SizedBox(

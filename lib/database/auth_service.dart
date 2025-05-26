@@ -44,6 +44,7 @@ class AuthService {
         'isVerified': false,
         'mobileNumber': mobileNumber,
       },
+      emailRedirectTo: 'voyago://verify-email',
     );
 
     if (response.user == null) {
@@ -91,7 +92,10 @@ class AuthService {
 
   // Reset password
   Future<void> resetPassword(String email) async {
-    await _client.auth.resetPasswordForEmail(email);
+    await _client.auth.resetPasswordForEmail(
+      email,
+      redirectTo: 'voyago://reset-password',
+    );
   }
 
   // Update user profile

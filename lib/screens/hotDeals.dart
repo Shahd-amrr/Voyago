@@ -124,8 +124,8 @@ class HotDeals extends StatelessWidget {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.Plum,
-                foregroundColor: AppColors.SmokyWhite,
+                backgroundColor: AppColors.plum,
+                foregroundColor: AppColors.smokyWhite,
                 minimumSize: Size(double.infinity, 50),
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
@@ -170,8 +170,8 @@ class HotDeals extends StatelessWidget {
                     (context, error, stackTrace) => Container(
                       height: 120,
                       width: 80,
-                      color: AppColors.Platinum,
-                      child: const Icon(Icons.image, color: AppColors.Fedora),
+                      color: AppColors.platinum,
+                      child: const Icon(Icons.image, color: AppColors.fedora),
                     ),
               ),
             ),

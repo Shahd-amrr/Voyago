@@ -36,7 +36,6 @@ class HomeScreen extends StatelessWidget {
                     ),
                     child: GestureDetector(
                       onTap: () {
-                        // TODO: Add your action here
                         context.push('/search');
                       },
                       child: Row(

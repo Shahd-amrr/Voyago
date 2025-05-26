@@ -50,18 +50,18 @@ class _RentalScreenState extends State<RentalScreen> {
                       context.push('/addRent');
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.Plum,
+                      backgroundColor: AppColors.plum,
                       minimumSize: const Size(double.infinity, 48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
                       ),
                       elevation: 15,
-                      shadowColor: Colors.black.withOpacity(0.10),
+                      shadowColor: Colors.black.withAlpha(25),
                     ),
                     child: const Text(
                       'Add Rent',
                       style: TextStyle(
-                        color: AppColors.SmokyWhite,
+                        color: AppColors.smokyWhite,
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
                       ),

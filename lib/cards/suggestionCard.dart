@@ -29,10 +29,10 @@ class SuggestionCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          color: AppColors.SmokyWhite,
+          color: AppColors.smokyWhite,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.10),
+              color: Colors.black.withAlpha(25),
               blurRadius: 15,
               offset: const Offset(0, 4),
             ),
@@ -53,8 +53,8 @@ class SuggestionCard extends StatelessWidget {
                   return Container(
                     height: 200,
                     width: double.infinity,
-                    color: AppColors.Platinum,
-                    child: const Icon(Icons.image, color: AppColors.Fedora),
+                    color: AppColors.platinum,
+                    child: const Icon(Icons.image, color: AppColors.fedora),
                   );
                 },
               ),
@@ -69,7 +69,7 @@ class SuggestionCard extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
-                      color: AppColors.CodGray,
+                      color: AppColors.codGray,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -80,14 +80,14 @@ class SuggestionCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           subTitle,
-                          style: TextStyle(color: AppColors.Fedora),
+                          style: TextStyle(color: AppColors.fedora),
                         ),
                       ),
                       const SizedBox(width: 12),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.Plum,
-                          foregroundColor: AppColors.SmokyWhite,
+                          backgroundColor: AppColors.plum,
+                          foregroundColor: AppColors.smokyWhite,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30),
                           ),

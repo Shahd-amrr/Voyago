@@ -35,10 +35,13 @@ class PropertyCard extends StatelessWidget {
   });
 
   Future<Currency?> _getCurrency(BuildContext context) async {
+    // Capture all context-dependent values before any async operations
     final supabaseService = SupabaseService();
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final userId = authProvider.user?.userID;
+
+    // Now perform async operations
     final prefs = await SharedPreferences.getInstance();
-    final userId =
-        Provider.of<AuthProvider>(context, listen: false).user?.userID;
 
     if (userId != null) {
       return await supabaseService.getUserCurrency(userId);
@@ -65,11 +68,11 @@ class PropertyCard extends StatelessWidget {
           child: Container(
             margin: const EdgeInsets.symmetric(vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.SmokyWhite,
+              color: AppColors.smokyWhite,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.10),
+                  color: Colors.black.withAlpha(25),
                   blurRadius: 15,
                   offset: const Offset(0, 5),
                 ),
@@ -96,10 +99,10 @@ class PropertyCard extends StatelessWidget {
                               return Container(
                                 width: 120,
                                 height: 100,
-                                color: AppColors.Platinum,
+                                color: AppColors.platinum,
                                 child: const Icon(
                                   Icons.image_not_supported,
-                                  color: AppColors.Fedora,
+                                  color: AppColors.fedora,
                                 ),
                               );
                             },
@@ -140,7 +143,7 @@ class PropertyCard extends StatelessWidget {
                               children: [
                                 chooseIcon('bed', bedrooms),
                                 const SizedBox(width: 4),
-                                Text('${bedrooms} Bedroom'),
+                                Text('$bedrooms Bedroom'),
                               ],
                             ),
                             Row(
@@ -148,7 +151,7 @@ class PropertyCard extends StatelessWidget {
                               children: [
                                 chooseIcon('people', sleeps),
                                 const SizedBox(width: 4),
-                                Text('Sleeps ${sleeps}'),
+                                Text('Sleeps $sleeps'),
                               ],
                             ),
                             Row(
@@ -156,7 +159,7 @@ class PropertyCard extends StatelessWidget {
                               children: [
                                 chooseIcon('bathroom', bathrooms),
                                 const SizedBox(width: 4),
-                                Text('${bathrooms} Bathroom'),
+                                Text('$bathrooms Bathroom'),
                               ],
                             ),
                           ],
@@ -164,9 +167,8 @@ class PropertyCard extends StatelessWidget {
                         const SizedBox(height: 8),
                         GestureDetector(
                           onTap: () async {
-                            final url = '${locationLink}';
-                            if (await canLaunchUrl(Uri.parse(url))) {
-                              await launchUrl(Uri.parse(url));
+                            if (await canLaunchUrl(Uri.parse(locationLink))) {
+                              await launchUrl(Uri.parse(locationLink));
                             }
                           },
                           child: Row(
@@ -176,7 +178,7 @@ class PropertyCard extends StatelessWidget {
                               Text(
                                 'View on Maps',
                                 style: TextStyle(
-                                  color: AppColors.Plum,
+                                  color: AppColors.plum,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),

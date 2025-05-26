@@ -1,0 +1,429 @@
+CREATE TABLE "TourismCompany" (
+  "TourismCompID" UUID,
+  "Name" VARCHAR(100),
+  "MobileNum" VARCHAR(20),
+  "Address" VARCHAR(255),
+  "Email" VARCHAR(100),
+  "CreatedAt" timestamp with time zone,
+  "IsActive" BOOLEAN,
+  PRIMARY KEY ("TourismCompID")
+);
+
+CREATE TABLE "Package" (
+  "EntityID" UUID,
+  "Description" TEXT,
+  "StartDate" DATE,
+  "EndDate" DATE,
+  "Days" INT,
+  "Nights" INT,
+  "Status" ENUM('Active', 'InActive', 'Archived'),
+  "CreatedAt" timestamp with time zone,
+  PRIMARY KEY ("EntityID")
+);
+
+CREATE TABLE "TourismCompanyPackage" (
+  "TourismCompID" UUID,
+  "EntityID" UUID,
+  PRIMARY KEY ("TourismCompID", "EntityID"),
+  CONSTRAINT "FK_TourismCompanyPackage.TourismCompID"
+    FOREIGN KEY ("TourismCompID")
+      REFERENCES "TourismCompany"("TourismCompID"),
+  CONSTRAINT "FK_TourismCompanyPackage.EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Package"("EntityID")
+);
+
+CREATE TABLE "Currency" (
+  "CurrencyID" UUID,
+  "CountryID" UUID,
+  "CurrencyName" VARCHAR(255),
+  "CurrencySymbol" VARCHAR(255),
+  "CurrencyCode" VARCHAR(20),
+  PRIMARY KEY ("CurrencyID")
+);
+
+CREATE TABLE "Country" (
+  "CountryID" UUID,
+  "CountryName" VARCHAR(255),
+  "CountryCode" VARCHAR(20),
+  PRIMARY KEY ("CountryID")
+);
+
+CREATE TABLE "City" (
+  "CityID" UUID,
+  "CountryID" UUID,
+  "CityName" VARCHAR(255),
+  "CityCode" VARCHAR(20),
+  PRIMARY KEY ("CityID"),
+  CONSTRAINT "FK_City.CountryID"
+    FOREIGN KEY ("CountryID")
+      REFERENCES "Country"("CountryID")
+);
+
+CREATE TABLE "User" (
+  "UserID" UUID,
+  "CurrencyID" UUID,
+  "CityID" UUID,
+  "Name" VARCHAR(100),
+  "MobileNumber" VARCHAR(20),
+  "Address" VARCHAR(255),
+  "Username" VARCHAR(100),
+  "Email" VARCHAR(100),
+  "Password" TEXT,
+  "Gender" ENUM('Male','Female'),
+  "DateOfBirth" DATE,
+  "ProfilePic" TEXT,
+  "SignedUpAt" timestamp with time zone,
+  "IsBlocked" BOOLEAN,
+  "IsVerified" BOOLEAN,
+  PRIMARY KEY ("UserID"),
+  CONSTRAINT "FK_User.CurrencyID"
+    FOREIGN KEY ("CurrencyID")
+      REFERENCES "Currency"("CurrencyID"),
+  CONSTRAINT "FK_User.CityID"
+    FOREIGN KEY ("CityID")
+      REFERENCES "City"("CityID")
+);
+
+CREATE TABLE "Reservable" (
+  "EntityID" UUID,
+  "CityID" UUID,
+  "EntityTypeID" UUID,
+  "EntityName" VARCHAR(255),
+  "Price" DECIMAL(13,3),
+  "MainImage" TEXT,
+  PRIMARY KEY ("EntityID"),
+  CONSTRAINT "FK_Reservable.CityID"
+    FOREIGN KEY ("CityID")
+      REFERENCES "City"("CityID")
+);
+
+CREATE TABLE "Review" (
+  "ReviewID" UUID,
+  "UserID" UUID,
+  "EntityID" UUID,
+  "ReviewText" TEXT,
+  "Rating" DECIMAL(2,1),
+  "Date" timestamp with time zone,
+  PRIMARY KEY ("ReviewID"),
+  CONSTRAINT "FK_Review.UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID"),
+  CONSTRAINT "FK_Review.EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID")
+);
+
+CREATE TABLE "Payment" (
+  "PaymentID" UUID,
+  "UserID" UUID,
+  "CurrencyID" UUID,
+  "ReservationID" UUID,
+  "TotalCost" DECIMAL(13,3),
+  "PaymentStatus" ENUM('Pending', 'Paid', 'Failed', 'Refunded'),
+  "PaymentDate" timestamp with time zone,
+  "DiscountApplied" DECIMAL(10,1),
+  PRIMARY KEY ("PaymentID"),
+  CONSTRAINT "FK_Payment.UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID"),
+  CONSTRAINT "FK_Payment.CurrencyID"
+    FOREIGN KEY ("CurrencyID")
+      REFERENCES "Currency"("CurrencyID")
+);
+
+CREATE TABLE "PaymentMethod" (
+  "PaymentMethodID" UUID,
+  "PaymentName" VARCHAR(255),
+  "Description" TEXT,
+  "IsActive" BOOLEAN,
+  PRIMARY KEY ("PaymentMethodID")
+);
+
+CREATE TABLE "PaymentPerMethod" (
+  "PaymentID" UUID,
+  "PaymentMethodID" UUID,
+  "Amount" DECIMAL(13,3),
+  PRIMARY KEY ("PaymentID", "PaymentMethodID"),
+  CONSTRAINT "FK_PaymentPerMethod.PaymentID"
+    FOREIGN KEY ("PaymentID")
+      REFERENCES "Payment"("PaymentID"),
+  CONSTRAINT "FK_PaymentPerMethod.PaymentMethodID"
+    FOREIGN KEY ("PaymentMethodID")
+      REFERENCES "PaymentMethod"("PaymentMethodID")
+);
+
+CREATE TABLE "Transportation" (
+  "TransportationID" UUID,
+  "Capacity" INT,
+  "Name" VARCHAR(255),
+  PRIMARY KEY ("TransportationID")
+);
+
+CREATE TABLE "Schedule" (
+  "EntityID" UUID,
+  "TransportationID" UUID,
+  "DestinationCityID" UUID,
+  "DepartureTime" timestamp with time zone,
+  "DestinationTime" timestamp with time zone,
+  "TripDuration" INTERVAL,
+  "TripType" VARCHAR(255),
+  PRIMARY KEY ("EntityID"),
+  CONSTRAINT "FK_Schedule.TransportationID"
+    FOREIGN KEY ("TransportationID")
+      REFERENCES "Transportation"("TransportationID"),
+  CONSTRAINT "FK_Schedule.DestinationCityID"
+    FOREIGN KEY ("DestinationCityID")
+      REFERENCES "City"("CityID")
+);
+
+CREATE TABLE "Amenity " (
+  "AmenityID" UUID,
+  "AmenityName" VARCHAR(255),
+  "AmenityDescription" TEXT,
+  "AmenityIcon" TEXT,
+  PRIMARY KEY ("AmenityID")
+);
+
+CREATE TABLE "Hotel" (
+  "EntityID" UUID,
+  "StarsNum" INT,
+  PRIMARY KEY ("EntityID")
+);
+
+CREATE TABLE "PackageHotelOptions" (
+  "PackageID" UUID,
+  "EntityID" UUID,
+  "Price" DECIMAL(13,3),
+  PRIMARY KEY ("PackageID", "EntityID"),
+  CONSTRAINT "FK_PackageHotelOptions.EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Hotel"("EntityID"),
+  CONSTRAINT "FK_PackageHotelOptions.PackageID"
+    FOREIGN KEY ("PackageID")
+      REFERENCES "Package"("EntityID")
+);
+
+CREATE TABLE "PlaceToVisit" (
+  "PlaceID" UUID,
+  "CityID" UUID,
+  "Name" VARCHAR(255),
+  "Description" TEXT,
+  PRIMARY KEY ("PlaceID"),
+  CONSTRAINT "FK_PlaceToVisit.CityID"
+    FOREIGN KEY ("CityID")
+      REFERENCES "City"("CityID")
+);
+
+CREATE TABLE "PlaceToVisitPackage" (
+  "PlaceID" UUID,
+  "EntityID" UUID,
+  PRIMARY KEY ("PlaceID", "EntityID"),
+  CONSTRAINT "FK_PlaceToVisitPackage.EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Package"("EntityID"),
+  CONSTRAINT "FK_PlaceToVisitPackage.PlaceID"
+    FOREIGN KEY ("PlaceID")
+      REFERENCES "PlaceToVisit"("PlaceID")
+);
+
+CREATE TABLE "PackageSchedule" (
+  "ScheduleID" UUID,
+  "EntityID" UUID,
+  PRIMARY KEY ("ScheduleID", "EntityID"),
+  CONSTRAINT "FK_PackageSchedule.ScheduleID"
+    FOREIGN KEY ("ScheduleID")
+      REFERENCES "Schedule"("EntityID"),
+  CONSTRAINT "FK_PackageSchedule.EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Package"("EntityID")
+);
+
+CREATE TABLE "PackageCities" (
+  "CityID" UUID,
+  "EntityID" UUID,
+  PRIMARY KEY ("CityID", "EntityID"),
+  CONSTRAINT "FK_PackageCities.EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Package"("EntityID"),
+  CONSTRAINT "FK_PackageCities.CityID"
+    FOREIGN KEY ("CityID")
+      REFERENCES "City"("CityID")
+);
+
+CREATE TABLE "NotificationType" (
+  "NotificationTypeID" UUID,
+  "Type" VARCHAR(255),
+  PRIMARY KEY ("NotificationTypeID")
+);
+
+CREATE TABLE "Notifications" (
+  "NotificationID" UUID,
+  "NotificationTypeID" UUID,
+  "Title" VARCHAR(255),
+  "Body" TEXT,
+  "CreatedAt" timestamp with time zone,
+  PRIMARY KEY ("NotificationID"),
+  CONSTRAINT "FK_Notifications.NotificationTypeID"
+    FOREIGN KEY ("NotificationTypeID")
+      REFERENCES "NotificationType"("NotificationTypeID")
+);
+
+CREATE TABLE "FixedPackage" (
+  "EntityID" UUID,
+  PRIMARY KEY ("EntityID")
+);
+
+CREATE TABLE "Images" (
+  "ImageID" UUID,
+  "EntityID" UUID,
+  "ReviewID" Type,
+  "ImageURL" TEXT,
+  PRIMARY KEY ("ImageID"),
+  CONSTRAINT "FK_Images.ReviewID"
+    FOREIGN KEY ("ReviewID")
+      REFERENCES "Review"("ReviewID"),
+  CONSTRAINT "FK_Images.EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID")
+);
+
+CREATE TABLE "Saved" (
+  "SavedID" UUID,
+  "UserID" UUID,
+  "EntityID" UUID,
+  "Date" timestamp with time zone,
+  PRIMARY KEY ("SavedID"),
+  CONSTRAINT "FK_Saved.UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID"),
+  CONSTRAINT "FK_Saved.EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID")
+);
+
+CREATE TABLE "UserNotification" (
+  "NotificationID" UUID,
+  "UserID" UUID,
+  "IsRead" BOOLEAN,
+  "ReadAt" timestamp with time zone,
+  PRIMARY KEY ("NotificationID", "UserID"),
+  CONSTRAINT "FK_UserNotification.UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID"),
+  CONSTRAINT "FK_UserNotification.NotificationID"
+    FOREIGN KEY ("NotificationID")
+      REFERENCES "Notifications"("NotificationID")
+);
+
+CREATE TABLE "Provider" (
+  "ProviderID" UUID,
+  "ProviderName" VARCHAR(255),
+  PRIMARY KEY ("ProviderID")
+);
+
+CREATE TABLE "Facility" (
+  "EntityID" UUID,
+  "ProviderID" UUID,
+  "MobileNumber" VARCHAR(50),
+  "IsAvailable" BOOLEAN,
+  "CreatedAt" timestamp with time zone,
+  "Description" TEXT,
+  "Weather" TEXT,
+  "LocationLink" TEXT,
+  PRIMARY KEY ("EntityID"),
+  CONSTRAINT "FK_Facility.ProviderID"
+    FOREIGN KEY ("ProviderID")
+      REFERENCES "Provider"("ProviderID")
+);
+
+CREATE TABLE "PackageFacility" (
+  "EntityID" UUID,
+  "FacilityID" UUID,
+  PRIMARY KEY ("EntityID", "FacilityID"),
+  CONSTRAINT "FK_PackageFacility.EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Package"("EntityID"),
+  CONSTRAINT "FK_PackageFacility.FacilityID"
+    FOREIGN KEY ("FacilityID")
+      REFERENCES "Facility"("EntityID")
+);
+
+CREATE TABLE "EntityType" (
+  "EntityTypeID" UUID,
+  "Name" VARCHAR(255),
+  PRIMARY KEY ("EntityTypeID")
+);
+
+CREATE TABLE "CustomizedPackage" (
+  "EntityID" UUID,
+  "RequestedBy" UUID,
+  PRIMARY KEY ("EntityID"),
+  CONSTRAINT "FK_CustomizedPackage.RequestedBy"
+    FOREIGN KEY ("RequestedBy")
+      REFERENCES "User"("UserID")
+);
+
+CREATE TABLE "Reservation" (
+  "ReservationID" UUID,
+  "UserID" UUID,
+  "EntityID" UUID,
+  "From" UUID,
+  "To" UUID,
+  "EntityTypeID" UUID,
+  "CurrencyID" UUID,
+  "Date" timestamp with time zone,
+  "StartDate" DATE,
+  "EndDate" DATE,
+  "Status" ENUM('Pending', 'Confirmed', 'Canceled', 'Completed'),
+  "Notes" TEXT,
+  "Rooms" INT,
+  "Adults" INT,
+  "Children" INT,
+  "TotalPrice" <type>,
+  PRIMARY KEY ("ReservationID"),
+  CONSTRAINT "FK_Reservation.UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID"),
+  CONSTRAINT "FK_Reservation.EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Reservable"("EntityID"),
+  CONSTRAINT "FK_Reservation.CurrencyID"
+    FOREIGN KEY ("CurrencyID")
+      REFERENCES "Currency"("CurrencyID")
+);
+
+CREATE TABLE "FacilityAmenity " (
+  "AmenityID" UUID,
+  "EntityID" UUID,
+  PRIMARY KEY ("AmenityID", "EntityID"),
+  CONSTRAINT "FK_FacilityAmenity .EntityID"
+    FOREIGN KEY ("EntityID")
+      REFERENCES "Facility"("EntityID"),
+  CONSTRAINT "FK_FacilityAmenity .AmenityID"
+    FOREIGN KEY ("AmenityID")
+      REFERENCES "Amenity "("AmenityID")
+);
+
+CREATE TABLE "Rentals" (
+  "EntityID" UUID,
+  "SecurityDeposit" DECIMAL(13,3),
+  "Bathrooms" INT,
+  "Bedrooms" INT,
+  "Sleeps" INT,
+  PRIMARY KEY ("EntityID")
+);
+
+CREATE TABLE "UserNotificationPreferences" (
+  "NotificationTypeID" UUID,
+  "UserID" UUID,
+  "IsOn" BOOLEAN,
+  PRIMARY KEY ("NotificationTypeID", "UserID"),
+  CONSTRAINT "FK_UserNotificationPreferences.UserID"
+    FOREIGN KEY ("UserID")
+      REFERENCES "User"("UserID"),
+  CONSTRAINT "FK_UserNotificationPreferences.NotificationTypeID"
+    FOREIGN KEY ("NotificationTypeID")
+      REFERENCES "NotificationType"("NotificationTypeID")
+);
+

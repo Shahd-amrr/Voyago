@@ -211,7 +211,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             'Log in',
                             style: TextStyle(
                               fontSize: 18,
-                              color: AppColors.SmokyWhite,
+                              color: AppColors.smokyWhite,
                             ),
                           ),
                 ),
@@ -227,10 +227,10 @@ class _SignInScreenState extends State<SignInScreen> {
                       placeholderBuilder:
                           (context) => Container(
                             height: 36,
-                            color: AppColors.Platinum,
+                            color: AppColors.platinum,
                             child: const Icon(
                               Icons.image_not_supported,
-                              color: AppColors.Fedora,
+                              color: AppColors.fedora,
                             ),
                           ),
                     ),

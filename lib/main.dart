@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'navigation/router.dart'; // Updated import for go_router configuration
+import 'navigation/router.dart' show router, navigatorKey;
 import 'theme.dart';
 import 'database/supabase_config.dart';
 import 'database/auth_provider.dart';
@@ -60,31 +60,31 @@ class _MyAppState extends State<MyApp> {
   DeepLinkService? _deepLinkService;
 
   @override
-  void initState() {
-    super.initState();
-    // Initialize deep link service after the first frame is rendered
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _deepLinkService = DeepLinkService(context);
-    });
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+      ],
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: ThemeMode.system,
+        routerConfig: router,
+        builder: (context, child) {
+          // Initialize deep link service after the router is available
+          if (_deepLinkService == null) {
+            _deepLinkService = DeepLinkService(context, navigatorKey);
+          }
+          return child!;
+        },
+      ),
+    );
   }
 
   @override
   void dispose() {
     _deepLinkService?.dispose();
     super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => AuthProvider())],
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        theme: lightTheme,
-        darkTheme: darkTheme,
-        themeMode: ThemeMode.system,
-        routerConfig: router, // Using go_router configuration
-      ),
-    );
   }
 }

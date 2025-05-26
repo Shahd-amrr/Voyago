@@ -1,12 +1,17 @@
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/material.dart';
 import 'home.dart';
 import '../screens/allScreens.dart';
 import '../screens/packages.dart';
 import '../models/rentalProperty.dart';
 import 'homeNavigation.dart';
 
+// Make the navigator key accessible to other files
+final navigatorKey = GlobalKey<NavigatorState>();
+
 final GoRouter router = GoRouter(
+  navigatorKey: navigatorKey,
   initialLocation: '/home/hot-deals',
   routes: [
     ShellRoute(
@@ -86,8 +91,8 @@ final GoRouter router = GoRouter(
       builder: (context, state) {
         final extraData = state.extra as Map<String, dynamic>?;
         return SignInScreen(
-          reservation: extraData!['reservation'] as Map<String, Object?>?,
-          extra: extraData!['extra'] as Map<String, dynamic>?,
+          reservation: extraData?['reservation'] as Map<String, Object?>?,
+          extra: extraData?['extra'] as Map<String, dynamic>?,
         );
       },
     ),
@@ -101,6 +106,31 @@ final GoRouter router = GoRouter(
       builder: (context, state) {
         final token = state.uri.queryParameters['token'];
         return VerifyEmailScreen(token: token ?? '');
+      },
+    ),
+    // Error route
+    GoRoute(
+      path: '/error',
+      builder: (context, state) {
+        final message =
+            state.uri.queryParameters['message'] ?? 'An error occurred';
+        return ErrorScreen(
+          message: Uri.decodeComponent(message),
+          onRetry: () => context.go('/'),
+        );
+      },
+    ),
+    // New Password route - outside ShellRoute to prevent navigation issues
+    GoRoute(
+      path: '/newPassword',
+      builder: (context, state) {
+        final code = state.uri.queryParameters['code'];
+        if (code == null) {
+          return const ErrorScreen(
+            message: 'Reset code not found. Please request a new password reset.',
+          );
+        }
+        return NewPasswordScreen();
       },
     ),
     // Other routes
@@ -189,13 +219,16 @@ final GoRouter router = GoRouter(
         );
       },
     ),
-    GoRoute(path: '/addRent', builder: (context, state) => AddRentScreen(property: state.extra as Property?)),
+    GoRoute(
+      path: '/addRent',
+      builder:
+          (context, state) => AddRentScreen(property: state.extra as Property?),
+    ),
     GoRoute(
       path: '/editProfile',
       builder: (context, state) => EditProfileScreen(),
     ),
     GoRoute(path: '/myRents', builder: (context, state) => MyRentsScreen()),
-    GoRoute(path: '/newPassword', builder: (context, state) => NewPasswordScreen()),
     GoRoute(
       path: '/notifications',
       builder: (context, state) => NotificationsScreen(),

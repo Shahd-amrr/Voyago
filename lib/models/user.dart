@@ -1,5 +1,3 @@
-import 'package:intl/intl.dart';
-
 class TravelUser {
   final String userID;
   final String name;

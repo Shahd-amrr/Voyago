@@ -30,3 +30,4 @@ export 'resetPassword.dart';
 export 'settings.dart';
 export 'verify.dart';
 export 'verify_email.dart';
+export 'error_screen.dart';

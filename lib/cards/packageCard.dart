@@ -15,9 +15,8 @@ class PackageCard extends StatelessWidget {
     this.title = "",
     this.top = "",
     this.buttom = "",
-    this.onTap ,
+    this.onTap,
   });
-
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +29,7 @@ class PackageCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withAlpha(25),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),

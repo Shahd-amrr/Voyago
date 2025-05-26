@@ -35,13 +35,14 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     try {
       final isAuthenticated =
           Provider.of<AuthProvider>(context, listen: false).isAuthenticated;
+      final userId =
+          Provider.of<AuthProvider>(context, listen: false).user?.userID;
       final prefs = await _prefs;
 
       if (isAuthenticated) {
         // Fetch from database for authenticated users
-        final userId =
-            Provider.of<AuthProvider>(context, listen: false).user?.userID;
         if (userId == null) {
+          if (!mounted) return;
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(const SnackBar(content: Text('User not logged in')));
@@ -124,6 +125,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       }
     } catch (e) {
       print('Error loading preferences: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error loading preferences: $e')));
@@ -135,12 +137,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     try {
       final isAuthenticated =
           Provider.of<AuthProvider>(context, listen: false).isAuthenticated;
+      final userId =
+          Provider.of<AuthProvider>(context, listen: false).user?.userID;
       final prefs = await _prefs;
 
       if (isAuthenticated) {
         // Update in database for authenticated users
-        final userId =
-            Provider.of<AuthProvider>(context, listen: false).user?.userID;
         if (userId == null) return;
 
         await _supabaseService.updateUserPreferences(
@@ -155,7 +157,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         await prefs.setString('CityID', _selectedCity!.cityID);
         await prefs.setBool('dark_theme', _darkTheme);
       }
-
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Preferences updated successfully'),
