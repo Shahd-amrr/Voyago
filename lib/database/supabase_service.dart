@@ -206,9 +206,8 @@ class SupabaseService {
 
   Future<void> createProperty(Property property) async {
     try {
-      final entityID = const Uuid().v4();
       final reservableData = {
-        'EntityID': entityID,
+        'EntityID': property.id,
         'CityID': property.city?.cityID,
         'EntityTypeID': '9253681e-de97-45eb-b2a4-0c44b51d7794',
         'Price': property.price,
@@ -217,7 +216,7 @@ class SupabaseService {
       };
 
       final facilityData = {
-        'EntityID': entityID,
+        'EntityID': property.id,
         'ProviderID': property.provider,
         'MobileNumber': property.mobileNumber,
         'IsAvailable': property.isAvailable,
@@ -226,7 +225,7 @@ class SupabaseService {
         'LocationLink': property.locationLink,
       };
       final rentalData = {
-        'EntityID': entityID,
+        'EntityID': property.id,
         'SecurityDeposit': property.securityDeposit,
         'Bathrooms': property.bathrooms,
         'Bedrooms': property.bedrooms,
@@ -1603,6 +1602,35 @@ class SupabaseService {
     } catch (e) {
       print('Error deleting image: $e');
       rethrow;
+    }
+  }
+
+  Future<String> uploadMainImage(File image) async {
+    try {
+      // Check if user is authenticated
+      final user = _client.auth.currentUser;
+      if (user == null) {
+        throw Exception('User must be authenticated to upload images');
+      }
+
+      // Generate a unique filename
+      final fileName = 'main_${const Uuid().v4()}${path.extension(image.path)}';
+
+      // Upload file to Supabase storage
+      await _client.storage.from('mainimages').upload(fileName, image);
+
+      // Get public URL for the uploaded file
+      final publicUrl = _client.storage
+          .from('mainimages')
+          .getPublicUrl(fileName);
+
+      return publicUrl;
+    } on StorageException catch (e) {
+      print('Storage error uploading main image: ${e.message}');
+      throw Exception('Failed to upload main image: ${e.message}');
+    } catch (e) {
+      print('Error uploading main image: $e');
+      throw Exception('Failed to upload main image: $e');
     }
   }
 }

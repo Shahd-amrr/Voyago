@@ -89,15 +89,18 @@ class AuthProvider with ChangeNotifier {
 
       await Supabase.instance.client.auth.signInWithOAuth(
         provider,
-        redirectTo: 'https://adnltynysytmwxjtrnzv.supabase.co/auth/v1/callback',
+        redirectTo: 'voyago://login-callback',
         authScreenLaunchMode: LaunchMode.externalApplication,
-        queryParams: {'redirect_to': 'voyago://login-callback'},
+        queryParams: {
+          'skip_browser_redirect': 'true',
+        },
       );
 
       // The user will be available through the auth state listener
       // which is already set up in the _init() method
     } catch (e) {
       _error = e.toString();
+      print('OAuth error: $_error'); // Add logging for debugging
     } finally {
       _isLoading = false;
       notifyListeners();

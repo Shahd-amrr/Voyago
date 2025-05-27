@@ -50,7 +50,7 @@ class _AddRentScreenState extends State<AddRentScreen> {
     }
   }
 
-  File? _mainImage;
+  String? _mainImage;
   List<File> _previewImages = [];
   final ImagePicker _picker = ImagePicker();
   final supabaseService = SupabaseService();
@@ -234,11 +234,14 @@ class _AddRentScreenState extends State<AddRentScreen> {
 
   Future<void> _pickMainImage() async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      setState(() {
-        _mainImage = File(image.path);
-      });
-    }
+    final mainImageUrl = await supabaseService.uploadMainImage(
+      File(image!.path),
+    );
+
+    setState(() {
+      _mainImage = mainImageUrl;
+      widget.property?.mainImage = mainImageUrl;
+    });
   }
 
   Future<void> _pickPreviewImages() async {
@@ -596,7 +599,11 @@ class _AddRentScreenState extends State<AddRentScreen> {
                           image:
                               _mainImage != null
                                   ? DecorationImage(
-                                    image: FileImage(_mainImage!),
+                                    image:
+                                        _mainImage!.startsWith('http')
+                                            ? NetworkImage(_mainImage!)
+                                            : FileImage(File(_mainImage!))
+                                                as ImageProvider,
                                     fit: BoxFit.cover,
                                   )
                                   : widget.property?.mainImage != null
@@ -867,7 +874,7 @@ class _AddRentScreenState extends State<AddRentScreen> {
                             ),
                           ),
                         );
-                      }).toList(),
+                      }),
                   ],
                 ),
               ),

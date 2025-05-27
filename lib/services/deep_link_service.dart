@@ -59,6 +59,17 @@ class DeepLinkService {
     // Handle Supabase auth redirects
     if (uri.host == 'adnltynysytmwxjtrnzv.supabase.co') {
       debugPrint('Handling Supabase auth redirect');
+      
+      // Handle error URLs
+      if (uri.queryParameters.containsKey('error')) {
+        final error = uri.queryParameters['error'];
+        final errorCode = uri.queryParameters['error_code'];
+        final errorDescription = uri.queryParameters['error_description'];
+        debugPrint('Handling Supabase error: $error, $errorCode, $errorDescription');
+        _handleAuthError(errorCode, errorDescription);
+        return;
+      }
+
       if (uri.path.contains('/auth/v1/verify')) {
         final token = uri.queryParameters['token'];
         final type = uri.queryParameters['type'];
@@ -210,7 +221,7 @@ class DeepLinkService {
   void _handleAuthError(
     String? errorCode,
     String? errorDescription, {
-    required bool isPasswordReset,
+    bool isPasswordReset = false,
   }) {
     String errorMessage;
     switch (errorCode) {
@@ -232,9 +243,104 @@ class DeepLinkService {
       case 'access_denied':
         errorMessage = errorDescription ?? 'Access denied. Please try again.';
         break;
+      case 'bad_oauth_state':
+        errorMessage = 'Authentication session expired. Please try signing in again.';
+        break;
+      case 'invalid_oauth_state':
+        errorMessage = 'Invalid authentication state. Please try signing in again.';
+        break;
+      case 'invalid_oauth_provider':
+        errorMessage = 'Invalid authentication provider. Please try a different sign-in method.';
+        break;
+      case 'invalid_oauth_code':
+        errorMessage = 'Invalid authentication code. Please try signing in again.';
+        break;
+      case 'invalid_oauth_token':
+        errorMessage = 'Invalid authentication token. Please try signing in again.';
+        break;
+      case 'invalid_oauth_scope':
+        errorMessage = 'Invalid authentication scope. Please try signing in again.';
+        break;
+      case 'invalid_oauth_redirect_uri':
+        errorMessage = 'Invalid redirect URL. Please try signing in again.';
+        break;
+      case 'invalid_oauth_client_id':
+        errorMessage = 'Invalid client ID. Please try signing in again.';
+        break;
+      case 'invalid_oauth_client_secret':
+        errorMessage = 'Invalid client secret. Please try signing in again.';
+        break;
+      case 'invalid_oauth_grant_type':
+        errorMessage = 'Invalid grant type. Please try signing in again.';
+        break;
+      case 'invalid_oauth_response_type':
+        errorMessage = 'Invalid response type. Please try signing in again.';
+        break;
+      case 'invalid_oauth_response_mode':
+        errorMessage = 'Invalid response mode. Please try signing in again.';
+        break;
+      case 'invalid_oauth_nonce':
+        errorMessage = 'Invalid nonce. Please try signing in again.';
+        break;
+      case 'invalid_oauth_prompt':
+        errorMessage = 'Invalid prompt. Please try signing in again.';
+        break;
+      case 'invalid_oauth_max_age':
+        errorMessage = 'Invalid max age. Please try signing in again.';
+        break;
+      case 'invalid_oauth_id_token':
+        errorMessage = 'Invalid ID token. Please try signing in again.';
+        break;
+      case 'invalid_oauth_id_token_hint':
+        errorMessage = 'Invalid ID token hint. Please try signing in again.';
+        break;
+      case 'invalid_oauth_login_hint':
+        errorMessage = 'Invalid login hint. Please try signing in again.';
+        break;
+      case 'invalid_oauth_acr_values':
+        errorMessage = 'Invalid ACR values. Please try signing in again.';
+        break;
+      case 'invalid_oauth_claims':
+        errorMessage = 'Invalid claims. Please try signing in again.';
+        break;
+      case 'invalid_oauth_request':
+        errorMessage = 'Invalid request. Please try signing in again.';
+        break;
+      case 'invalid_oauth_request_uri':
+        errorMessage = 'Invalid request URI. Please try signing in again.';
+        break;
+      case 'invalid_oauth_request_object':
+        errorMessage = 'Invalid request object. Please try signing in again.';
+        break;
+      case 'invalid_oauth_registration':
+        errorMessage = 'Invalid registration. Please try signing in again.';
+        break;
+      case 'invalid_oauth_registration_uri':
+        errorMessage = 'Invalid registration URI. Please try signing in again.';
+        break;
+      case 'invalid_oauth_registration_object':
+        errorMessage = 'Invalid registration object. Please try signing in again.';
+        break;
+      case 'invalid_oauth_registration_metadata':
+        errorMessage = 'Invalid registration metadata. Please try signing in again.';
+        break;
+      case 'invalid_oauth_registration_metadata_uri':
+        errorMessage = 'Invalid registration metadata URI. Please try signing in again.';
+        break;
+      case 'invalid_oauth_registration_metadata_object':
+        errorMessage = 'Invalid registration metadata object. Please try signing in again.';
+        break;
+      case 'invalid_oauth_registration_metadata_claims':
+        errorMessage = 'Invalid registration metadata claims. Please try signing in again.';
+        break;
+      case 'invalid_oauth_registration_metadata_claims_uri':
+        errorMessage = 'Invalid registration metadata claims URI. Please try signing in again.';
+        break;
+      case 'invalid_oauth_registration_metadata_claims_object':
+        errorMessage = 'Invalid registration metadata claims object. Please try signing in again.';
+        break;
       default:
-        errorMessage =
-            errorDescription ?? 'An error occurred during authentication.';
+        errorMessage = errorDescription ?? 'An error occurred during authentication.';
     }
     debugPrint('Navigating to error screen with message: $errorMessage');
     _navigateTo('/error?message=${Uri.encodeComponent(errorMessage)}');
