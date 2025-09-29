@@ -6,7 +6,7 @@ import 'theme.dart';
 import 'database/supabase_config.dart';
 import 'database/auth_provider.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'services/deep_link_service.dart';
+
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -57,7 +57,7 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  DeepLinkService? _deepLinkService;
+  
 
   @override
   Widget build(BuildContext context) {
@@ -73,9 +73,7 @@ class _MyAppState extends State<MyApp> {
         routerConfig: router,
         builder: (context, child) {
           // Initialize deep link service after the router is available
-          if (_deepLinkService == null) {
-            _deepLinkService = DeepLinkService(context, navigatorKey);
-          }
+          
           return child!;
         },
       ),
@@ -84,7 +82,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void dispose() {
-    _deepLinkService?.dispose();
+    
     super.dispose();
   }
 }

@@ -11,6 +11,8 @@ import '../models/package.dart';
 import '../models/currency.dart';
 import '../database/auth_provider.dart';
 import '../database/supabase_service.dart';
+import 'package:voyago/theme.dart';
+
 
 class BookingScreen extends StatefulWidget {
   final String itemID;
@@ -303,15 +305,15 @@ class _BookingScreenState extends State<BookingScreen> {
                 },
                 calendarStyle: CalendarStyle(
                   rangeStartDecoration: BoxDecoration(
-                    color: Colors.purple[200],
+                    color:AppColors.thistle ,
                     shape: BoxShape.circle,
                   ),
                   rangeEndDecoration: BoxDecoration(
-                    color: Colors.purple[200],
+                    color: AppColors.thistle,
                     shape: BoxShape.circle,
                   ),
                   withinRangeDecoration: BoxDecoration(
-                    color: Colors.purple[100],
+                    color: AppColors.thistle,
                     shape: BoxShape.circle,
                   ),
                   todayDecoration: BoxDecoration(
@@ -324,11 +326,11 @@ class _BookingScreenState extends State<BookingScreen> {
                   titleCentered: true,
                   leftChevronIcon: Icon(
                     Icons.chevron_left,
-                    color: Colors.purple,
+                    color: AppColors.plum,
                   ),
                   rightChevronIcon: Icon(
                     Icons.chevron_right,
-                    color: Colors.purple,
+                    color: AppColors.plum,
                   ),
                 ),
               ),
@@ -357,7 +359,7 @@ class _BookingScreenState extends State<BookingScreen> {
                       decoration: BoxDecoration(
                         color:
                             _selectedHotelIndex == index
-                                ? Colors.purple[200]
+                                ? AppColors.thistle
                                 : Colors.white,
                         borderRadius: BorderRadius.circular(30),
                         border: Border.all(color: Colors.grey[300]!, width: 1),
@@ -372,13 +374,13 @@ class _BookingScreenState extends State<BookingScreen> {
                               border: Border.all(
                                 color:
                                     _selectedHotelIndex == index
-                                        ? Colors.purple[700]!
+                                        ? AppColors.plum!
                                         : Colors.grey[400]!,
                                 width: 2,
                               ),
                               color:
                                   _selectedHotelIndex == index
-                                      ? Colors.purple[700]
+                                      ? AppColors.plum
                                       : Colors.white,
                             ),
                             child:
@@ -478,7 +480,7 @@ class _BookingScreenState extends State<BookingScreen> {
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _createReservation,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple[500],
+                    backgroundColor: AppColors.plum,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -517,10 +519,10 @@ class _BookingScreenState extends State<BookingScreen> {
           height: 40,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.purple[300]!),
+            border: Border.all(color: AppColors.thistle!),
           ),
           child: IconButton(
-            icon: Icon(Icons.add, size: 20, color: Colors.purple[500]),
+            icon: Icon(Icons.add, size: 20, color:AppColors.plum),
             padding: EdgeInsets.zero,
             onPressed: value < maxValue ? () => onChanged(value + 1) : null,
           ),
@@ -539,10 +541,10 @@ class _BookingScreenState extends State<BookingScreen> {
           height: 40,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.purple[300]!),
+            border: Border.all(color: AppColors.plum!),
           ),
           child: IconButton(
-            icon: Icon(Icons.remove, size: 20, color: Colors.purple[500]),
+            icon: Icon(Icons.remove, size: 20, color: AppColors.plum),
             padding: EdgeInsets.zero,
             onPressed: value > minValue ? () => onChanged(value - 1) : null,
           ),

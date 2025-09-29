@@ -7,6 +7,8 @@ import '../database/supabase_service.dart';
 import '../models/currency.dart';
 import '../models/rentalProperty.dart';
 import '../database/auth_provider.dart';
+import 'package:voyago/theme.dart';
+
 
 class MyRentsScreen extends StatefulWidget {
   const MyRentsScreen({super.key});
@@ -85,9 +87,9 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor:AppColors.smokyWhite,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF5F5F5),
+        backgroundColor:AppColors.smokyWhite,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black, size: 28),
@@ -171,7 +173,7 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
                       height: 56,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF9C4DCC),
+                          backgroundColor:AppColors.plum,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(28),
                           ),
@@ -187,7 +189,7 @@ class _MyRentsScreenState extends State<MyRentsScreen> {
                           'Add Rent',
                           style: TextStyle(
                             fontSize: 18,
-                            color: Colors.white,
+                            color: AppColors.smokyWhite,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -254,7 +256,7 @@ class _RentCard extends StatelessWidget {
                         color: Colors.grey[300],
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.image, color: Colors.grey),
+                      child: const Icon(Icons.image, color:AppColors.fedora),
                     );
                   },
                 ),
@@ -269,7 +271,7 @@ class _RentCard extends StatelessWidget {
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        color: Colors.black,
+                        color: AppColors.codGray,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -280,14 +282,14 @@ class _RentCard extends StatelessWidget {
                         const Icon(
                           Icons.bed_outlined,
                           size: 16,
-                          color: Colors.grey,
+                          color: AppColors.fedora,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             '${property.bedrooms} Bedroom',
                             style: const TextStyle(
-                              color: Colors.grey,
+                              color: AppColors.fedora,
                               fontSize: 14,
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -297,14 +299,14 @@ class _RentCard extends StatelessWidget {
                         const Icon(
                           Icons.people_outline,
                           size: 16,
-                          color: Colors.grey,
+                          color: AppColors.fedora,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             'Sleeps ${property.sleeps}',
                             style: const TextStyle(
-                              color: Colors.grey,
+                              color: AppColors.fedora,
                               fontSize: 14,
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -318,14 +320,14 @@ class _RentCard extends StatelessWidget {
                         const Icon(
                           Icons.shower_outlined,
                           size: 16,
-                          color: Colors.grey,
+                          color: AppColors.fedora,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             '${property.bathrooms} Bathroom',
                             style: const TextStyle(
-                              color: Colors.grey,
+                              color: AppColors.fedora,
                               fontSize: 14,
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -341,7 +343,7 @@ class _RentCard extends StatelessWidget {
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
-                            color: Colors.black,
+                            color: AppColors.codGray,
                           ),
                         ),
                       ],
@@ -357,7 +359,7 @@ class _RentCard extends StatelessWidget {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF9C4DCC),
+                    backgroundColor: AppColors.plum,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -383,7 +385,7 @@ class _RentCard extends StatelessWidget {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF9C4DCC),
+                    backgroundColor: AppColors.plum,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),

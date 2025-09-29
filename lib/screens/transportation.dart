@@ -170,10 +170,8 @@ class _TransportationScreenState extends State<TransportationScreen> {
     }
 
     // If price is entered, validate it
-    if (minPriceController.text.isNotEmpty ||
-        maxPriceController.text.isNotEmpty) {
-      if (!_isNumeric(minPriceController.text) ||
-          !_isNumeric(maxPriceController.text)) {
+      if ((!_isNumeric(minPriceController.text) && minPriceController.text.isNotEmpty) ||
+          (!_isNumeric(maxPriceController.text) && maxPriceController.text.isNotEmpty)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Please enter valid price values'),
@@ -182,7 +180,7 @@ class _TransportationScreenState extends State<TransportationScreen> {
         );
         return false;
       }
-    }
+    
 
     // If dates are entered, validate them
     if (departureDateController.text.isNotEmpty &&
@@ -448,23 +446,23 @@ class _TransportationScreenState extends State<TransportationScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: minPriceController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: InputDecoration(
-                        hintText: 'Minimum',
-                        fillColor: Colors.grey[300],
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(15),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
+                  // Expanded(
+                  //   child: TextField(
+                  //     controller: minPriceController,
+                  //     keyboardType: TextInputType.number,
+                  //     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  //     decoration: InputDecoration(
+                  //       hintText: 'Minimum',
+                  //       fillColor: Colors.grey[300],
+                  //       filled: true,
+                  //       border: OutlineInputBorder(
+                  //         borderRadius: BorderRadius.circular(15),
+                  //         borderSide: BorderSide.none,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  // const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
                       controller: maxPriceController,

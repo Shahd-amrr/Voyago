@@ -208,9 +208,7 @@ class _SavedScreenState extends State<SavedScreen> {
                         title: pkg.name,
                         top: pkg.provider,
                         buttom: '${pkg.days} days/${pkg.nights} nights',
-                        onTap: () {
-                          context.push('/details/${pkg.id}/Package');
-                        },
+                        
                       ),
                     ),
                   ),

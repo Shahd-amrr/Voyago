@@ -1380,9 +1380,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     title: item.middle,
                     top: item.top,
                     buttom: item.buttom,
-                    onTap: () {
-                      context.push('/details/${item.id}/Package');
-                    },
+                    
                   );
                 } else if (item is Hotel) {
                   return HotelCard(

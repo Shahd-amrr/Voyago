@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../database/auth_provider.dart';
 import '../models/city.dart';
 import '../database/supabase_service.dart';
+import 'package:voyago/theme.dart';
+
 
 final class ConfirmationScreen extends StatefulWidget {
   final Map<String, Object?> reservation;
@@ -311,8 +313,8 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                                 }
                               },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purple[500],
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.plum,
+                        foregroundColor: AppColors.smokyWhite,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(30),
@@ -350,7 +352,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.purple[300]!),
+          border: Border.all(color:AppColors.plum),
           borderRadius: BorderRadius.circular(30),
         ),
         child: Column(
@@ -358,7 +360,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
           children: [
             Text(
               label,
-              style: TextStyle(fontSize: 16, color: Colors.purple[700]),
+              style: TextStyle(fontSize: 16, color:AppColors.plum),
             ),
             const SizedBox(height: 4),
             Text(
@@ -376,7 +378,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.purple[300]!),
+        border: Border.all(color: AppColors.plum),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Column(
@@ -384,7 +386,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 16, color: Colors.purple[700]),
+            style: TextStyle(fontSize: 16, color: AppColors.plum),
           ),
           const SizedBox(height: 4),
           Text(
@@ -400,7 +402,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.purple[300]!),
+        border: Border.all(color: AppColors.plum),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
@@ -408,7 +410,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 16, color: Colors.purple[700]),
+            style: TextStyle(fontSize: 16, color: AppColors.plum),
           ),
           const SizedBox(width: 20),
           Text(

@@ -182,37 +182,37 @@ class _FiltersScreenState extends State<FiltersScreen> {
                       Row(
                         children: [
                           // Minimum price
-                          Expanded(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: AppColors.platinum,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: TextField(
-                                controller: _minPriceController,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 16,
-                                  ),
-                                  border: InputBorder.none,
-                                ),
-                                onTap: () {
-                                  if (_minPriceController.text == 'Minimum') {
-                                    _minPriceController.clear();
-                                  }
-                                },
-                                onEditingComplete: () {
-                                  if (_minPriceController.text.isEmpty ||
-                                      _minPriceController.text == '0') {
-                                    _minPriceController.text = 'Minimum';
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
+                          // Expanded(
+                          //   child: Container(
+                          //     decoration: BoxDecoration(
+                          //       color: AppColors.platinum,
+                          //       borderRadius: BorderRadius.circular(12),
+                          //     ),
+                          //     child: TextField(
+                          //       controller: _minPriceController,
+                          //       keyboardType: TextInputType.number,
+                          //       decoration: const InputDecoration(
+                          //         contentPadding: EdgeInsets.symmetric(
+                          //           horizontal: 16,
+                          //           vertical: 16,
+                          //         ),
+                          //         border: InputBorder.none,
+                          //       ),
+                          //       onTap: () {
+                          //         if (_minPriceController.text == 'Minimum') {
+                          //           _minPriceController.clear();
+                          //         }
+                          //       },
+                          //       onEditingComplete: () {
+                          //         if (_minPriceController.text.isEmpty ||
+                          //             _minPriceController.text == '0') {
+                          //           _minPriceController.text = 'Minimum';
+                          //         }
+                          //       },
+                          //     ),
+                          //   ),
+                          // ),
+                          // const SizedBox(width: 16),
                           // Maximum price
                           Expanded(
                             child: Container(

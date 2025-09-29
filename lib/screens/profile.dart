@@ -251,9 +251,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   title: trip.middle,
                                   top: trip.top,
                                   buttom: trip.buttom,
-                                  onTap: () {
-                                    context.push('/details/${trip.id}/Package');
-                                  },
+                                  
                                 );
                               } else if (trip is Hotel) {
                                 return HotelCard(

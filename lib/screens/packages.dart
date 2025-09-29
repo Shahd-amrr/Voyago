@@ -48,9 +48,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
                 title: packages[index].middle,
                 top: packages[index].top,
                 buttom: packages[index].duration,
-                onTap: () {
-                  context.push('/details/${packages[index].id}/Package');
-                },
+                
               ),
         );
       },

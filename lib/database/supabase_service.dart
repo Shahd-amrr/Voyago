@@ -41,7 +41,7 @@ class SupabaseService {
         .from('Package')
         .select('''
           *, 
-          Reservable(*, Images(*), City(*, Country(*)), Reviews:Review(*, Images(*)) ), 
+          Reservable!inner(*, Images(*), City(*, Country(*)), Reviews:Review(*, Images(*)) ), 
           PackageHotelOptions(*), 
           PlaceToVisitPackage(*),
           TourismCompany(*),
@@ -898,6 +898,8 @@ class SupabaseService {
           .eq('Reservable.EntityName', entityName)
           .neq('EntityID', currentPackageId)
           .limit(5);
+
+          print(response);
 
       return (response as List)
           .map((json) => Package.fromMap(json as Map<String, dynamic>))

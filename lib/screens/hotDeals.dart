@@ -40,11 +40,12 @@ class HotDeals extends StatelessWidget {
 
     final suggestionDeal = Package(
       id: "sample-id",
-      mainImage: "https://example.com/image.jpg",
-      name: "Sample Package",
+      mainImage: "https://imageio.forbes.com/specials-images/imageserve/5fc3d3bb7d9e947b0a28891b/Pura-Ulun-Danu-Bratan-Temple-in-Bali--Indonesia-/960x0.jpg?format=jpg&width=960.jpg",
+      name: "Tabanan Hotel",
       price: 500,
       days: 5,
       nights: 5,
+  
       description: "Sample description",
       hotelOptions: const [],
       startDate: DateTime.now(),
@@ -52,16 +53,16 @@ class HotDeals extends StatelessWidget {
       city: City(
         cityCode: "sc",
         cityID: "city-1",
-        cityName: "Sample City",
+        cityName: "Bali",
         countryID: "country-1",
       ),
       country: Country(
         countryID: "country-1",
-        countryName: "Sample Country",
+        countryName: "Indonsia",
         countryCode: "SC",
       ),
       placesToVisit: const [],
-      provider: "Sample Provider",
+      provider: "Intrips",
       reviews: const [],
       amenities: const [],
       imagesUrl: const [],

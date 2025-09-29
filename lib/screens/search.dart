@@ -423,11 +423,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     title: pkg.name,
                                     top: pkg.provider,
                                     buttom: pkg.duration,
-                                    onTap: () {
-                                      context.push(
-                                        '/details/${pkg.id}/Package',
-                                      );
-                                    },
+                                    
                                   );
                                 },
                               ),

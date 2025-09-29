@@ -25,7 +25,7 @@ class _HomeNavigationState extends State<HomeNavigation> {
     ),
     (
       path: '/saved',
-      label: 'Saved',
+      label: 'Wish list',
       icon: Icons.favorite_border,
       selectedIcon: Icons.favorite,
     ),

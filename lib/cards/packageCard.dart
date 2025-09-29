@@ -6,7 +6,6 @@ class PackageCard extends StatelessWidget {
   final String title;
   final String top;
   final String buttom;
-  final Function()? onTap;
 
   const PackageCard({
     super.key,
@@ -15,13 +14,11 @@ class PackageCard extends StatelessWidget {
     this.title = "",
     this.top = "",
     this.buttom = "",
-    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
